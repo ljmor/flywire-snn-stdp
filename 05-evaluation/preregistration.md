@@ -146,7 +146,11 @@ From the pilot we expect E3-NO. On seeds 0 to 9, with the gains calibrated for `
 
 ## Deviations
 
-None so far.
+**16 December 2026, before any confirmatory run.** We tried the stimulus check of E3 on the pilot seeds 0 to 2, to make sure the script worked. Check 3 failed for a reason that has nothing to do with the pulses.
+
+`audio.envelope()` takes the Hilbert transform with the FFT, which treats each 500 ms sound as if it repeated. The onset of the first pulse then leaks into the last 4.6 ms of the sound, at up to 91% of the peak. It happens in every task, the published one included. Every song starts with a pulse at time zero, and the songs of one repetition share its jitter. So the echo is the same for all five classes and tells the readout nothing. It also falls outside the 250 ms window.
+
+We changed only the way check 3 finds the end of a song. It now ignores the stretches that start in the last 5 ms of the sound and reports them apart. No threshold changed.
 
 ---
 

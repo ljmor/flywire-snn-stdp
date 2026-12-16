@@ -212,6 +212,22 @@ Two things came out of these tests. The first is about energy. The published est
 
 ---
 
+## Experiment E3, step 1: checking the new songs (16 December 2026)
+
+E3 asks whether the networks read the interval between pulses. Before any network ran, [`e3_stimulus_check.py`](e3_stimulus_check.py) checked the songs alone, on the 80 confirmatory seeds and with the same training and test songs the networks will hear. The five checks and their limits come from the preregistration.
+
+The published songs show the problem that started E3. Their peak rate grows from 117 Hz at 25 ms to 288 Hz at 65 ms. Within the first 250 ms the classes also get different numbers of input spikes (from 1,195 to 1,321), because the mean rate is fixed over the whole 500 ms and not over the window the readout uses. A readout that sees only the total input count already scores 0.440. That is double chance, and a stronger cue than the 0.223 we published as the ceiling.
+
+The songs with one pulse strength and full-length trains are worse. A fast song brings more pulses, and the total count alone names the class 98% of the time. We do not use them.
+
+The two new tasks passed every check. In `interval4` (four pulses, read at 250 ms) the five classes get 904 to 908 expected input spikes and exactly the same peak rate. The slowest song ends at 221 ms. The readout on the 123 input neurons scores 0.203, and the total count 0.199, both at chance. In `interval_rand` (3 to 7 pulses, read at 500 ms) the figures are 1,260 to 1,265 spikes, an end at 416 ms, and 0.204 and 0.199. A readout that sees the input in 25 time bins still names every song, so the interval is there for a network that can use timing.
+
+The check also turned up a detail of the encoder. `audio.envelope()` takes the Hilbert transform with the FFT, which treats each 500 ms sound as if it repeated. The onset of the first pulse therefore leaks into the last 4.6 ms of every sound, at up to 91% of the peak. It is the same in all classes, since every song starts with a pulse at time zero and the songs of one repetition share its jitter. It also lies outside the 250 ms window. We noted it as a deviation in the preregistration, because check 3 had to learn to ignore it. We found it on pilot seeds, before the confirmatory run.
+
+![The songs of E3](../docs/figures/04-revision-interval-stimuli.png)
+
+---
+
 ## Where the phase stands
 
 ```
@@ -230,6 +246,7 @@ Two things came out of these tests. The first is about energy. The published est
   revision_specs.py              arms of the 2027 revision, written as data
   revision_runner.py             runs them in parallel and resumes if stopped
   input_ceiling_runner.py        input-only ceiling, read like the networks
+  e3_stimulus_check.py           checks the songs of E3 before any network runs
   results.md                     findings of the phase
   research-log.md                this document
   outputs/                       every result, in JSON
