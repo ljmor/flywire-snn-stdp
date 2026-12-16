@@ -1,7 +1,7 @@
 # Dependencies of the framework, with minimum versions.
 # This file is enough to run and extend the code. To reproduce the numbers of
 # this repository exactly, install requirements-lock.txt instead: it pins the
-# 124 packages of the environment we tested (Python 3.14.6 on macOS).
+# 129 packages of the environment we tested (Python 3.14.6 on macOS).
 # Details and how to cite these packages: 06-deployment/README.md.
 #
 #   python -m venv env && source env/bin/activate
@@ -18,6 +18,7 @@ jupyter>=1.0          # running the notebooks
 nbformat>=5.10
 nbconvert>=7.16
 Pillow>=10.0          # figure check in 06-deployment/verify_outputs.py
+statsmodels>=0.15     # repeated-measures ANOVA and mixed models (snnlib/stats.py)
 
 # Optional: only used by the comparison with conventional (second-generation)
 # networks in phase 04 (04-modeling/baseline_ann.py), which the full pipeline runs

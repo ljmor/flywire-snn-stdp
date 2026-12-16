@@ -102,16 +102,35 @@ The summary table still said the inhibition was swept on two topologies, and two
 
 ---
 
+## Revision round: one more reason for the factor of two (16 December 2026)
+
+This log says above that the connectome needs about twice the input gain of the random network. It puts that down to where the connections are placed. That may not be the reason. Omar Ruiz-Vivanco, co-author of the article, reviewed the manuscript and pointed out that the controls also change the weights. Each control draws every weight from the whole polarity, so a connection forgets which neuron it leaves.
+
+That matters at the input. The excitatory connections that leave the input layer are weak in the connectome, with a mean weight of 0.53 against 1.02 for the rest. In the controls they become average, about 0.96. The input layer then pushes the controls almost twice as hard for the same gain. In his C version of the model, the connectome with its weights drawn like the controls reached 10 Hz with about 5.2 nA instead of 10.1. We have not checked that number in Brian2 yet. The calibration of that arm belongs to experiment E1 of the revision.
+
+For the revision we wrote [`calibrate_revision.py`](calibrate_revision.py). It applies the same rule as `calibrate.py` to the new arms and writes `outputs/operating_point_revision.json`. The published `outputs/operating_point.json` is not touched. We copied its six arms into the new file, so that every gain of the revision is read from one place. The calibration functions in `snnlib/calibration.py` gained four options. All of them are off by default, so the published calibration does not change.
+
+- The songs to use.
+- The window over which the rate is measured.
+- The channel mapping.
+- A second search up to 80 nA when 40 is not enough.
+
+The new songs need the second option. Their pulses end early, so the rate is measured over the window the readout uses (250 or 500 ms) and the silence after the song does not count. We tested the script on one arm, the static connectome with the four-pulse song and three seeds. It reached 9.97 Hz with 15.06 nA. The real calibration uses seeds 0 to 4 and runs with E3.
+
+---
+
 ## Where the phase stands
 
 ```
 03-data-preparation/
   01-calibration.ipynb        the five decisions, with sweeps over several seeds
   calibrate.py                matching of the operating point, runnable on its own
+  calibrate_revision.py       the same matching for the arms of the 2027 revision
   results.md                  findings of the phase
   research-log.md             this document
   outputs/
     operating_point.json      calibrated input gains of the six arms
+    operating_point_revision.json   gains of the 2027 revision, published arms included
     wta_sweep.csv             sweep of the lateral inhibition
 ```
 

@@ -1,0 +1,94 @@
+"""The experiments of the 2027 revision, written as data.
+
+Everything here was fixed in 05-evaluation/preregistration.md before the runs.
+An arm is a task, a wiring, a mode and a channel mapping. Its key, for example
+'interval4|connectome|stdp|subtype', names it in the operating-point file
+(03-data-preparation/outputs/operating_point_revision.json) and in the outputs
+(04-modeling/outputs/revision/).
+
+Tasks
+  original       the published songs
+  omar_level     every pulse at the same strength, trains as long as the sound.
+                 Used only to check the input, where the pulse count gives the class away
+  interval4      four pulses at the same strength. Only the spacing differs
+  interval_rand  3 to 7 pulses at the same strength, drawn for each repetition and
+                 shared by the five songs, so neither the count nor the length of
+                 the song gives the class away
+
+Modes
+  static     no WTA, no STDP
+  wta        WTA without STDP, with the input gain of the stdp arm of the same wiring
+  wta_recal  WTA without STDP, with its own gain for 10 Hz
+  stdp       STDP and WTA
+
+Gain rules
+  calibrated     the arm's own entry in the operating-point file
+  from:<mode>    the gain of another mode of the same task, wiring and mapping
+  x<m>           m times the calibrated gain (tuning runs of the matched optimization)
+  best           the multiplier that won the tuning runs (see revision_runner.py --select-best)
+"""
+from __future__ import annotations
+
+TASKS = {
+    'original': None,
+    'omar_level': {'level': 'fixed'},
+    'interval4': {'level': 'fixed', 'n_pulses': 4},
+    'interval_rand': {'level': 'fixed', 'n_pulses_range': (3, 7)},
+}
+# Window the readout uses for the main accuracy, and window over which the
+# calibration measures the rate. None means the whole presentation (500 ms),
+# which is what the published calibration did.
+READ_WINDOW_MS = {'original': 250.0, 'omar_level': 250.0, 'interval4': 250.0, 'interval_rand': 500.0}
+CALIBRATION_WINDOW_MS = {'original': None, 'omar_level': 250.0, 'interval4': 250.0, 'interval_rand': 500.0}
+
+MODES = {'static': (False, False), 'wta': (False, True), 'wta_recal': (False, True), 'stdp': (True, True)}
+WIRINGS = ['connectome', 'connectome_shuffled_weights', 'configuration',
+           'configuration_tied_weights', 'er', 'er_dale']
+TARGET_HZ = 10.0
+WTA_INH = 0.6
+SEEDS = {'calibration': range(0, 5), 'exploratory': range(0, 15),
+         'confirmatory': range(15, 95), 'tuning': range(100, 110)}
+MULTIPLIERS = (0.5, 0.75, 1.0, 1.5, 2.0)
+
+
+def key(task, wiring, mode, mapping='subtype'):
+    return f'{task}|{wiring}|{mode}|{mapping}'
+
+
+def parse(k):
+    task, wiring, mode, mapping = k.split('|')[:4]
+    return task, wiring, mode, mapping
+
+
+def _arms(task, wirings, modes, rule=None, mapping='subtype'):
+    out = []
+    for w in wirings:
+        for m in modes:
+            r = rule or ('from:stdp' if m == 'wta' else 'calibrated')
+            out.append((key(task, w, m, mapping), r))
+    return out
+
+
+def _tuning(task, wirings, modes):
+    return [(key(task, w, m), f'x{x}') for w in wirings for m in modes for x in MULTIPLIERS]
+
+
+K, KS, F, FT, R, RD = WIRINGS
+EXPERIMENTS = {
+    # E3. Does the network read the interval?
+    'e3_main': _arms('interval4', [K, F, R], ['static', 'stdp']) + _arms('interval4', [K, F], ['wta']),
+    'e3_tuning': _tuning('interval4', [K, F], ['static', 'stdp']),
+    'e3_best': _arms('interval4', [K, F], ['static', 'stdp'], rule='best'),
+    'e3_rand': _arms('interval_rand', [K, F], ['static', 'stdp']),
+    # E1. Wiring, weights, WTA and STDP, one at a time (original task)
+    'e1': _arms('original', [K, KS, F, FT, R], ['static', 'wta', 'wta_recal', 'stdp']),
+    'e1_tuning': _tuning('original', [K, F], ['static', 'stdp']),
+    'e1_best': _arms('original', [K, F], ['static', 'stdp'], rule='best'),
+    # E4 and E5, only if phase 7 asks for them
+    'e4': _arms('original', [K, F], ['static', 'stdp'], mapping='random'),
+    'e5': _arms('original', [RD], ['static', 'stdp']),
+}
+
+# Arms that need their own calibration, per experiment.
+def arms_to_calibrate(experiment):
+    return sorted({k for k, rule in EXPERIMENTS[experiment] if rule == 'calibrated'})

@@ -7,6 +7,7 @@ Modules:
     network      three-channel LIF model, STDP and sparse WTA on Brian2
     calibration  matched operating point (bisection on the input gain)
     evaluation   classification protocol (train/test) and evaluation metrics
+    stats        paired contrasts and the preregistered tests of the 2027 revision
 """
 from pathlib import Path
 

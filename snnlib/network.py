@@ -60,7 +60,7 @@ def _namespace(p):
 
 def simulate(C, indices, times, duration_ms, topology='connectome', stdp=False,
              wta=False, w_initial=None, seed=0, topology_seed=0,
-             params=None, dt_ms=0.1, record_weights=False):
+             params=None, dt_ms=0.1, record_weights=False, record_wta=False):
     """Runs one simulation and returns the spikes, the final and initial weights and the weight trace.
 
     `indices`/`times` are the input spike train on the JO neurons of the input
@@ -71,6 +71,12 @@ def simulate(C, indices, times, duration_ms, topology='connectome', stdp=False,
     `w_initial` starts from weights that were already learned (evaluation with
     frozen weights). If it is None, the run starts from the initial weights of
     the chosen topology.
+
+    Added in 2027, for the exact count of synaptic events. The result also gives
+    the out-degree of every neuron in the wiring that was simulated, and the
+    out-degree of every neuron of the WTA pool. With `record_wta=True` it also
+    returns the spikes of the pool (`wta_t`, `wta_i`). A monitor only reads the
+    spikes, so it does not change the run.
     """
     p = dict(P, **(params or {}))
     start_scope()
@@ -145,6 +151,9 @@ def simulate(C, indices, times, duration_ms, topology='connectome', stdp=False,
                          namespace={'wta_inh': p['wta_inh'] * nA})
         s_i2e.connect(p=p['wta_p'])
         objects += [Gw, s_e2i, s_i2e]
+        if record_wta:
+            mon_wta = SpikeMonitor(Gw)
+            objects.append(mon_wta)
 
     mon = SpikeMonitor(G)
     objects.append(mon)
@@ -162,8 +171,16 @@ def simulate(C, indices, times, duration_ms, topology='connectome', stdp=False,
 
     net.run(duration_ms * ms, report=None)
     w_final = {k: np.array(s.w[:]) for k, s in synapses.items()}
-    return dict(t=np.array(mon.t / ms), i=np.array(mon.i), w=w_final,
-                w0=w0, trace=np.array(trace) if trace else None)
+    out_degree = np.bincount(np.concatenate([v[0] for v in wiring.values()]), minlength=C.N)
+    result = dict(t=np.array(mon.t / ms), i=np.array(mon.i), w=w_final,
+                  w0=w0, trace=np.array(trace) if trace else None,
+                  out_degree=out_degree, wta_out_degree=None, wta_t=None, wta_i=None)
+    if wta:
+        result['wta_out_degree'] = np.bincount(np.array(s_i2e.i[:]), minlength=p['wta_n'])
+        if record_wta:
+            result['wta_t'] = np.array(mon_wta.t / ms)
+            result['wta_i'] = np.array(mon_wta.i)
+    return result
 
 
 def counts_per_window(t, i, windows, N):

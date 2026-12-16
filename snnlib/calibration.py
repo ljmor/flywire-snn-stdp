@@ -27,32 +27,55 @@ from . import network as NET
 
 
 def mean_rate(C, topology, stdp, wta, w_input, seed, n_stimuli=5,
-              params=None, window_ms=None):
-    """Mean firing rate of the network for a short sequence of songs."""
-    stim = E.Stimuli()
-    mapping = C.channel_map(A.N_CHANNELS)
+              params=None, window_ms=None, stimulus=None, map_mode='subtype',
+              split=False):
+    """Mean firing rate of the network for a short sequence of songs.
+
+    The options added in 2027 keep the published behavior by default.
+    `stimulus` chooses the songs (see evaluation.Stimuli), `map_mode` the
+    channel mapping (with 'random', the mapping seed is the run seed, as in
+    run_experiments.py). With `split=True` the function returns a dict with
+    the rate of the whole circuit, of the input layer and of the readout
+    population.
+    """
+    stim = E.Stimuli(stimulus=stimulus)
+    mapping = C.channel_map(A.N_CHANNELS, mode=map_mode, seed=seed)
     I, T, V, y, dur = E.build_sequence(stim, mapping, 1, seed * 100, seed)
     p = dict(params or {}, w_input=w_input)
     r = NET.simulate(C, I, T, dur, topology=topology, stdp=stdp, wta=wta,
                      seed=seed, topology_seed=seed, params=p)
     width = window_ms or A.DURATION * 1000
     M = NET.counts_per_window(r['t'], r['i'], [(t0, t0 + width) for t0, t1 in V], C.N)
-    return float(M.sum() / C.N / (len(V) * width / 1000.0))
+    seconds = len(V) * width / 1000.0
+    rate = float(M.sum() / C.N / seconds)
+    if not split:
+        return rate
+    return dict(rate=rate, input_rate=float(M[:, C.is_input].sum() / C.N_input / seconds),
+                readout_rate=float(M[:, ~C.is_input].sum() / (~C.is_input).sum() / seconds))
 
 
 def tune_w_input(C, topology, stdp, wta, target_hz, seeds=(0, 1, 2),
-                 lo=0.1, hi=40.0, tol=0.05, max_iter=18, params=None, verbose=False):
+                 lo=0.1, hi=40.0, tol=0.05, max_iter=18, params=None, verbose=False,
+                 stimulus=None, window_ms=None, map_mode='subtype', retry_hi=None):
     """Bisection on w_input until the mean rate matches the target.
 
     The rate grows monotonically with the input gain, so the bisection is
     stable. Each step averages several seeds, so the calibration does not
     depend on one particular realization.
+
+    Added in 2027, all off by default: `stimulus`, `window_ms` and `map_mode`
+    go to mean_rate(). If the target is out of reach at `hi` and `retry_hi` is
+    given, the search starts again with that upper bound.
     """
     def f(w):
-        return float(np.mean([mean_rate(C, topology, stdp, wta, w, s, params=params)
+        return float(np.mean([mean_rate(C, topology, stdp, wta, w, s, params=params,
+                                        window_ms=window_ms, stimulus=stimulus,
+                                        map_mode=map_mode)
                               for s in seeds]))
 
     t_lo, t_hi = f(lo), f(hi)
+    if t_hi < target_hz and retry_hi:
+        hi, t_hi = retry_hi, f(retry_hi)
     if t_hi < target_hz:
         return hi, t_hi, False
     if t_lo > target_hz:

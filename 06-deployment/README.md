@@ -10,6 +10,10 @@ The heart of the phase is a pipeline, a chain of steps that goes from the raw fi
 |---|---|
 | `pipeline.py` | runs the seven stages of the project in order, numbered 0 to 6 |
 | `verify_outputs.py` | checks the outputs once the pipeline has finished |
+| `check_backward_compat.py` | checks that the code of the 2027 revision leaves the published results as they were (Section 6) |
+| `check_wirings.py` | measures what each control network keeps from the connectome (Section 6) |
+| `check_stats.py` | tests the statistics of the revision against SciPy, statsmodels and the published numbers (Section 6) |
+| `reference_hashes.json` | fingerprints of the published wirings and songs, used by `check_backward_compat.py` |
 | `demo/` | interactive web page that plays the songs to three of the six networks |
 | `README.md` | this guide |
 | `../requirements.txt`, `../requirements-lock.txt` | the Python packages, with minimum and with exact versions (Section 2) |
@@ -39,8 +43,8 @@ pip install -r requirements-lock.txt      # exact versions, as in our runs
 
 Two files list the packages, and they serve different purposes.
 
-- `requirements-lock.txt` pins all 124 packages of the environment we worked in, with their exact versions. We rebuilt that environment from scratch with this file and re-ran the whole pipeline. Every stored output came out the same, apart from the run times that some of them record. Use it to reproduce the numbers.
-- `requirements.txt` lists only the packages that the code imports, with minimum versions. They are Brian2, NumPy, pandas, SciPy, scikit-learn, NetworkX, Matplotlib, Jupyter, nbformat, nbconvert, Pillow and PyTorch. It is the better choice if you want to build on the code with newer packages. Results may then differ from ours in the last decimals. PyTorch is only used by one script of phase 04, the comparison with conventional networks, but the full pipeline runs that script.
+- `requirements-lock.txt` pins all 129 packages of the environment we worked in, with their exact versions. We rebuilt that environment from scratch with this file and re-ran the whole pipeline. Every stored output came out the same, apart from the run times that some of them record. Use it to reproduce the numbers. In the 2027 revision we added statsmodels, for the repeated-measures analyses, together with the four small packages it pulls in. None of the pinned versions changed, and no earlier number depends on them.
+- `requirements.txt` lists only the packages that the code imports, with minimum versions. They are Brian2, NumPy, pandas, SciPy, scikit-learn, NetworkX, Matplotlib, Jupyter, nbformat, nbconvert, Pillow, statsmodels and PyTorch. It is the better choice if you want to build on the code with newer packages. Results may then differ from ours in the last decimals. PyTorch is only used by one script of phase 04, the comparison with conventional networks, but the full pipeline runs that script.
 
 The pipeline runs the notebooks with the Python of the active environment. If you open a notebook yourself, start Jupyter from the activated environment (`jupyter lab`). Its default kernel, `python3`, then uses the same Python and the same packages.
 
@@ -133,6 +137,22 @@ Stage 6 runs this script, and you can also run it on its own at any time. It che
 The script ends with `All checks passed` or with the number of failures. Warnings are listed but do not count as failures. With at least one failure it exits with code 1, so it can run in continuous integration, the automatic checks that a code-hosting service runs after every change. On the current repository it passes with no warnings and finds 30 figures.
 
 The script does not compare the numbers of the experiments. Each phase report quotes the numbers that its notebook prints, and the notebooks are in the repository with their outputs.
+
+### Checks added in the 2027 revision
+
+In the revision of the article we added new control networks and new songs to `snnlib/`, plus a few extra measures. Three scripts check that work. Each prints one line per check and exits with code 1 if one fails.
+
+```bash
+python 06-deployment/check_backward_compat.py     # about 5 min
+python 06-deployment/check_wirings.py             # a few seconds
+python 06-deployment/check_stats.py               # a few seconds
+```
+
+`check_backward_compat.py` makes sure the new code still gives the published results. It hashes the wirings of the three published networks for seeds 0 to 4, the channel maps and the rate maps of the five songs, and compares them with `reference_hashes.json`. We wrote that file with the code of commit `ad98603`, before the revision changed anything. Then it simulates five published runs again and compares every stored field. Two of those runs switch on the new measures, to show that they do not move the old ones. With `--hashes` it skips the simulations.
+
+`check_wirings.py` prints a table with one row per network. It counts the connections of each sign and the neurons that send both signs, and it measures how close the degrees are to those of the connectome. It also gives the mean weight of the excitatory connections that leave the input layer, which is 0.53 in the connectome and about 0.95 in the published controls. It fails if a network loses connections, if a shuffled copy changes its connections, or if a neuron of `er_dale` sends both signs.
+
+`check_stats.py` tests every function of `snnlib/stats.py` against an independent computation. It also recomputes two published numbers from the stored runs, the decisive contrast and its interaction with plasticity.
 
 ## 7. How the framework is organized
 

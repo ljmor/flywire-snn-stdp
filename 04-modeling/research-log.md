@@ -186,6 +186,32 @@ The check also corrected a few readings.
 
 ---
 
+## Revision round, step 1: getting the code ready (16 December 2026)
+
+In December 2026 Omar Ruiz-Vivanco sent us a review of the manuscript. He is a co-author of the article, and he wrote it the way a referee would. He had also built his own version of the model in C and run it with new seeds. Three of his points concern this phase.
+
+Plasticity helps the configuration model too, not only the connectome. The input-only ceiling of 0.223 was measured under easier conditions than the networks face. And the control networks change more than the wiring, because each of their weights is drawn at random from the whole polarity.
+
+We checked each point with our own code before touching anything. His simulator gives exactly our fifteen published static runs. Our Brian2 code, reading the input layer over 250 ms after its LIF neurons, gives 0.37 to 0.47 for the ceiling, the values he found. The weights are a real difference too. In the connectome, the excitatory connections that leave the input layer have a mean weight of 0.53. The other excitatory connections average 1.02. In the controls the first group becomes average, about 0.96.
+
+Those checks were pilots, run outside the repository, and nothing here depends on them. The runs that will decide what we report are fixed in [`../05-evaluation/preregistration.md`](../05-evaluation/preregistration.md), on seeds that nobody has seen yet.
+
+This step only prepares the code. These are the changes in `snnlib/`.
+
+- `graph.py` has three new wirings. `connectome_shuffled_weights` keeps the real wiring and draws the weights the way the controls do. `configuration_tied_weights` keeps the connections of the configuration model and gives each one a real weight of its sending neuron. `er_dale` is a random graph in which every neuron keeps the sign of its outputs. A table in the module docstring says what each wiring keeps.
+- `audio.py` can make songs with a fixed number of pulses, and songs in which every pulse has the same strength.
+- `evaluation.experiment()` has a `stimulus` option, to choose the songs, and an `extended` option. With `extended`, a run also reports the readout on the input neurons inside the network and the rates of the input layer and of the readout population. It also counts the synaptic events exactly, WTA pool included.
+- `evaluation.input_ceiling()` is new. It reads the input layer alone the way the networks are read, for every window and every input gain.
+- `network.py` returns the out-degree of each neuron and, when asked, the spikes of the WTA pool.
+
+Three scripts run the new experiments. `revision_specs.py` writes every arm of the revision as data. `revision_runner.py` runs them in parallel, picks up where it stopped and refuses to run from uncommitted code. `input_ceiling_runner.py` does the same for the ceiling.
+
+Every new option has a default that gives the old behavior. We tested that with `06-deployment/check_backward_compat.py`. The published wirings, channel maps and songs give the same hashes as before the changes. Five published runs, simulated again, come out identical to the stored ones, field by field. Two of them had the new metrics switched on, one with the WTA pool recorded, and still did not move.
+
+Two things came out of these tests. The first is about energy. The published estimate multiplies the spikes by the mean out-degree, 16.19. Counted neuron by neuron, the static connectome (seed 0) needs 62,246 synaptic events per song at 250 ms, not about 52,300. That is 19% more, because the neurons that fire carry more connections than the average neuron. The WTA pool, still missing from that figure, adds more in the plastic arms. The energy frontier will be computed again in a later step of the revision. The second is a check of the new songs. The four-pulse song reproduces the pilot run exactly (static connectome, seed 0, accuracy 0.51). At 250 ms it gives the input layer the same number of spikes for every class, between 1,693 and 1,709, so the spike count no longer names the song.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -201,9 +227,13 @@ The check also corrected a few readings.
   plot_threshold_validation.py   figure of the threshold validation
   energy_frontier.py             energy-accuracy frontier of the SNN
   baseline_ann.py                energy-accuracy frontier of conventional networks
+  revision_specs.py              arms of the 2027 revision, written as data
+  revision_runner.py             runs them in parallel and resumes if stopped
+  input_ceiling_runner.py        input-only ceiling, read like the networks
   results.md                     findings of the phase
   research-log.md                this document
   outputs/                       every result, in JSON
+  outputs/revision/              runs of the 2027 revision, one JSON line per run
 ```
 
 ---

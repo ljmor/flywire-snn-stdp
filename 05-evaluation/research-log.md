@@ -144,11 +144,22 @@ None of this changes the verdict. The rank test agrees with the t-test, and the 
 
 ---
 
+## Revision round: the rules come first (16 December 2026)
+
+Omar Ruiz-Vivanco, co-author of the article, reviewed the manuscript and asked for new runs (see the [phase 04 log](../04-modeling/research-log.md)). The decisive contrast of this phase was already the weakest point of the work. It reached significance only after we added seeds, and only at two of the five windows. So this time we wrote down every rule of the analysis before running anything.
+
+[`preregistration.md`](preregistration.md) holds those rules. The claims will rest on 80 new seeds, 15 to 94. The published seeds, 0 to 14, are reported apart. The paired t-test stays as the main test, now with its confidence interval and the paired effect size dz in every contrast. A Wilcoxon test and a bootstrap interval come with it. Saying that one network has no advantage over another now needs a test of its own. The difference must stay below 0.05, five of the 100 test songs, with 90% confidence. Holm's correction applies within each experiment. A repeated-measures ANOVA, with the seed as subject, replaces the one-way ANOVA that ignored the shared seeds. The file also fixes the design of experiment E3, including what result would count as a yes and what as a no. The sections for the other experiments will be added before each of them runs.
+
+The tests are in `snnlib/stats.py`. `06-deployment/check_stats.py` compares each function with SciPy, with statsmodels or with a worked example. It also recomputes two published numbers from the stored runs. The decisive contrast comes out at +0.107 (p = 0.0167, CI from +0.023 to +0.192, Wilcoxon p = 0.0084). The interaction with the configuration model comes out at +0.194 (p = 0.0988, five pairs). Both match the report. The repeated-measures models need statsmodels, which we added to the environment. Installing it changed none of the pinned packages.
+
+---
+
 ## Where the phase stands
 
 ```
 05-evaluation/
   01-comparative-evaluation.ipynb   every metric and the verdict
+  preregistration.md                rules of the 2027 revision, written before its runs
   results.md                        findings of the phase and next steps
   research-log.md                   this document
 ```

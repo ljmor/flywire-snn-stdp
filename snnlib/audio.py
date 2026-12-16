@@ -190,7 +190,7 @@ PULSE_WIDTH_MS = 10.0     # duration of each song pulse
 
 
 def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
-               duration=DURATION, sr=SR, jitter_ms=0.0, seed=None):
+               duration=DURATION, sr=SR, jitter_ms=0.0, seed=None, n_pulses=None):
     """Courtship song: a train of song pulses separated by a fixed interval.
 
     The Drosophila melanogaster male courts with a pulse song. The
@@ -209,6 +209,11 @@ def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
 
     `jitter_ms` shifts each pulse at random, so the readout cannot memorize a
     particular temporal alignment.
+
+    `n_pulses` (added in 2027). By default the train fills the whole sound, so a
+    slow song has fewer pulses than a fast one. With an integer, the train stops
+    after that many pulses, and every class gets the same number. Only the
+    spacing between pulses then tells the songs apart.
     """
     t = np.linspace(0, duration, int(sr * duration), endpoint=False)
     x = np.zeros_like(t)
@@ -218,7 +223,7 @@ def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
     rng = np.random.RandomState(seed)
     step = ipi_ms / 1000.0
     k = 0
-    while True:
+    while n_pulses is None or k < n_pulses:
         t0 = k * step
         if jitter_ms:
             t0 += rng.uniform(-jitter_ms, jitter_ms) / 1000.0
@@ -231,11 +236,52 @@ def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
     return x / m if m > 0 else x
 
 
-def song_rates(ipi_ms, jitter_seed=None, jitter_ms=2.0, **kw):
-    """Shortcut: inter-pulse interval -> rate matrix."""
+_FIXED_SCALE = {}
+
+
+def fixed_level_scale(sr=SR):
+    """Rate per unit of activation that the 45 ms song gets in the original task.
+
+    With level='fixed' every song uses this one scale, so a pulse has the same
+    strength in all classes. We take it from the middle class, sung without
+    jitter, so that its pulses keep the level they have in the published task.
+    """
+    if sr not in _FIXED_SCALE:
+        act = inner_hair_cell(envelope(gammatone_filterbank(pulse_song(45.0, sr=sr), sr=sr)))
+        _FIXED_SCALE[sr] = float((MEAN_RATE - MIN_RATE) / act.mean())
+    return _FIXED_SCALE[sr]
+
+
+def song_rates(ipi_ms, jitter_seed=None, jitter_ms=2.0, level='mean',
+               n_pulses=None, n_pulses_range=None, **kw):
+    """Shortcut: inter-pulse interval -> rate matrix.
+
+    The defaults give the published stimulus. The other options were added in
+    2027 to test whether the networks read the interval or something else.
+
+    level='mean'   (default) every song gets the same mean rate. A slow song has
+                   fewer pulses, so each of its pulses comes out stronger, with a
+                   peak rate that grows from 115.8 Hz at 25 ms to 285.3 Hz at 65 ms.
+    level='fixed'  every pulse gets the same strength (see fixed_level_scale).
+    n_pulses       a fixed number of pulses per song (see pulse_song).
+    n_pulses_range (low, high): the number of pulses is drawn for each
+                   repetition, from low to high inclusive. The draw depends on
+                   the repetition seed and never on the class, so the five songs
+                   of one repetition share it.
+    """
+    if n_pulses_range is not None:
+        if jitter_seed is None:
+            raise ValueError('n_pulses_range needs a jitter_seed (one per repetition)')
+        low, high = n_pulses_range
+        n_pulses = int(np.random.RandomState([int(jitter_seed), 1]).randint(low, high + 1))
     y = gammatone_filterbank(pulse_song(ipi_ms, jitter_ms=jitter_ms,
-                                        seed=jitter_seed))
-    return envelope_to_rates(inner_hair_cell(envelope(y)), **kw)
+                                        seed=jitter_seed, n_pulses=n_pulses))
+    activation = inner_hair_cell(envelope(y))
+    if level == 'mean':
+        return envelope_to_rates(activation, **kw)
+    if level == 'fixed':
+        return MIN_RATE + fixed_level_scale() * activation
+    raise ValueError(f'unknown level: {level}')
 
 
 def spike_trains(rates, channel_map, seed, duration=DURATION, dt=DT):

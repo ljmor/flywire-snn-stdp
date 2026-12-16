@@ -1,19 +1,34 @@
 """Loading of the canonical subgraph and generation of the control topologies.
 
-The three topologies share exactly the number of neurons, the number of
-connections of each polarity and the input layer, and the controls draw their
-weights from the weight distribution of the connectome.
-Only the WIRING changes, and it is the independent variable of the experiment.
+Every topology has the same neurons, the same input layer and the same number
+of connections of each polarity. They differ in who connects to whom, and also
+in how the weights are given out. That second point was missing from an earlier
+version of this text, which said that only the wiring changed. It does not.
+The three published controls draw each weight at random from the weights of
+its polarity, so a connection forgets which neuron it leaves. In the connectome
+the excitatory connections that leave the input layer are weak (mean weight
+0.53, against 1.02 for the rest), and in the controls they become average
+(about 0.96). The two controls added in 2027 separate the two effects.
 
-  connectome     real biological topology (FlyWire v783)
-  er             Erdős–Rényi, keeps only the density
-  configuration  configuration model, also keeps the degree sequence
-                 (a control that the data-understanding phase argued for and
-                 that had not been used until then)
+  topology                     wiring            signs per neuron   weights
+  connectome                   real              one              real, each on its own connection
+  connectome_shuffled_weights  real              one              drawn at random within the polarity
+  configuration                degrees kept      one (almost)     drawn at random within the polarity
+  configuration_tied_weights   as configuration  one (almost)     the real weights of the sending neuron
+  er                           at random         mixed            drawn at random within the polarity
+  er_dale                      at random         one              drawn at random within the polarity
+
+"Degrees kept" means that each neuron keeps its number of incoming and
+outgoing connections, almost exactly. In er, a neuron may send excitatory and
+inhibitory connections at once, so it breaks Dale's principle. In er_dale each
+polarity is sent only by the neurons that send it in the connectome.
 
 Changes from an earlier version. The configuration model became a full
 experimental arm. The ER generator now produces exactly m edges: self-loops
-and repeated pairs are drawn again instead of being dropped.
+and repeated pairs are drawn again instead of being dropped. In the 2027
+revision we added connectome_shuffled_weights, configuration_tied_weights and
+er_dale. The three published topologies give exactly the same graphs as before
+(06-deployment/check_backward_compat.py tests it).
 """
 from __future__ import annotations
 
@@ -58,7 +73,28 @@ class Connectome:
         if topology == 'connectome':
             return {p: (self.pre[m], self.post[m], self.w[m])
                     for p, m in self.mask.items() if m.sum()}
-        if topology == 'er':
+        if topology == 'connectome_shuffled_weights':
+            # Real wiring, weights given out like the controls do it: drawn with
+            # replacement from the weights of the same polarity.
+            rng = np.random.RandomState(seed)
+            return {p: (self.pre[m], self.post[m], rng.choice(self.w[m], size=int(m.sum()), replace=True))
+                    for p, m in self.mask.items() if m.sum()}
+        if topology == 'configuration_tied_weights':
+            # Exactly the connections of the configuration model for this seed.
+            # Each one takes a real weight of its sending neuron, so a neuron keeps
+            # its own weights. The weights come from a separate generator.
+            base = self.wiring('configuration', seed)
+            rng = np.random.RandomState([seed, 2])
+            out, self.tied_weights_fallbacks = {}, {}
+            for p, (pre, post, _) in base.items():
+                m = self.mask[p]
+                w, n_fallback = _tie_weights(pre, self.pre[m], self.w[m], rng)
+                out[p] = (pre, post, w)
+                self.tied_weights_fallbacks[p] = n_fallback
+            return out
+        if topology == 'er_dale':
+            gen = self._er_dale
+        elif topology == 'er':
             gen = self._er
         elif topology == 'configuration':
             gen = self._configuration
@@ -81,6 +117,26 @@ class Connectome:
         while len(pre) < m:
             missing = m - len(pre)
             a = rng.randint(0, self.N, size=missing * 2)
+            b = rng.randint(0, self.N, size=missing * 2)
+            for i, j in zip(a, b):
+                if i == j or (i, j) in seen:
+                    continue
+                seen.add((i, j)); pre.append(i); post.append(j)
+                if len(pre) == m:
+                    break
+        return np.array(pre, np.int32), np.array(post, np.int32)
+
+    def _er_dale(self, m, pre_bio, post_bio, rng):
+        """Like _er, but each connection starts at a neuron that sends this polarity in the connectome.
+
+        Every neuron keeps the sign of its outputs (Dale's principle). The number
+        of outputs per neuron is random, as in _er.
+        """
+        senders = np.unique(pre_bio)
+        seen, pre, post = set(), [], []
+        while len(pre) < m:
+            missing = m - len(pre)
+            a = senders[rng.randint(0, len(senders), size=missing * 2)]
             b = rng.randint(0, self.N, size=missing * 2)
             for i, j in zip(a, b):
                 if i == j or (i, j) in seen:
@@ -161,6 +217,33 @@ class Connectome:
         mapping = np.empty(n, dtype=int)
         mapping[self.input_order(mode, seed)] = blocks
         return mapping
+
+
+def _tie_weights(pre_new, pre_bio, w_bio, rng):
+    """Gives each new connection one of the real weights of its sending neuron.
+
+    Each neuron gets a shuffled bag with its own weights, and its new connections
+    take them one by one, without replacement. The configuration model copies
+    the out-degrees almost exactly, so a bag can run out (or not exist) for a
+    few neurons. Those connections take a weight drawn from the whole polarity,
+    and the function counts them.
+    """
+    order = np.argsort(pre_bio, kind='stable')
+    pre_sorted, w_sorted = pre_bio[order], w_bio[order]
+    starts = np.searchsorted(pre_sorted, np.arange(pre_sorted.max() + 2))
+    bags = {}
+    for i in np.unique(pre_sorted):
+        bags[int(i)] = list(rng.permutation(w_sorted[starts[i]:starts[i + 1]]))
+    w = np.empty(len(pre_new))
+    n_fallback = 0
+    for k, i in enumerate(pre_new):
+        bag = bags.get(int(i))
+        if bag:
+            w[k] = bag.pop()
+        else:
+            w[k] = rng.choice(w_bio)
+            n_fallback += 1
+    return w, n_fallback
 
 
 def load(directory=None):
