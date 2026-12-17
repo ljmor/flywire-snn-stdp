@@ -156,6 +156,15 @@ We changed only the way check 3 finds the end of a song. It now ignores the stre
 
 So we ran the two STDP arms of E3.4 at 0.25 and 0.375 times their calibrated gains, on the tuning seeds 100 to 109 only (`e3_tuning_low`). This run is exploratory. H3.2 and the verdict of E3 still use the grid fixed above. We report the new points so that a reader can see how much the edge of the grid matters.
 
+**16 December 2026, after `e3_tuning_low`.** The connectome kept improving as the gain went down (0.726 at 0.375, 0.763 at 0.25). The configuration model was already falling (0.534 at 0.375, 0.436 at 0.25). So we go one step further, for the connectome only, and we fix the next step before running it.
+
+1. The connectome with STDP + WTA runs at 0.125 and 0.1875 times its calibrated gain, on the tuning seeds 100 to 109.
+2. Over the whole grid, from 0.125 to 2.0, we take the multiplier with the highest mean accuracy at 250 ms. On a tie we take the larger one.
+3. That gain runs on seeds 15 to 94 (`e3_low_check`).
+4. We compare it, seed by seed, with the configuration model with STDP + WTA at its preregistered best gain (E3.4). We report the difference with its 95% CI and the TOST against ±0.05.
+
+This contrast is exploratory, because we chose it after seeing the confirmatory results. It does not change the verdict of E3.
+
 ---
 
 ## References
