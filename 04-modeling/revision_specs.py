@@ -80,6 +80,10 @@ EXPERIMENTS = {
     'e3_tuning': _tuning('interval4', [K, F], ['static', 'stdp']),
     'e3_best': _arms('interval4', [K, F], ['static', 'stdp'], rule='best'),
     'e3_rand': _arms('interval_rand', [K, F], ['static', 'stdp']),
+    # Added after the confirmatory run, exploratory (see the deviations in the
+    # preregistration). The connectome with STDP did best at 0.5, the lowest
+    # multiplier of the grid, so the grid is extended downward for both STDP arms.
+    'e3_tuning_low': [(key('interval4', w, 'stdp'), f'x{x}') for w in [K, F] for x in (0.25, 0.375)],
     # E1. Wiring, weights, WTA and STDP, one at a time (original task)
     'e1': _arms('original', [K, KS, F, FT, R], ['static', 'wta', 'wta_recal', 'stdp']),
     'e1_tuning': _tuning('original', [K, F], ['static', 'stdp']),

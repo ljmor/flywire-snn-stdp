@@ -152,6 +152,10 @@ From the pilot we expect E3-NO. On seeds 0 to 9, with the gains calibrated for `
 
 We changed only the way check 3 finds the end of a song. It now ignores the stretches that start in the last 5 ms of the sound and reports them apart. No threshold changed.
 
+**16 December 2026, after the confirmatory run of E3.** In the tuning runs the connectome with STDP + WTA did best at 0.5 times its calibrated gain. That is the lowest multiplier of the grid, and its accuracy was still going up as the gain went down (0.402 at 2.0, 0.705 at 0.5). The grid may have stopped before its best gain.
+
+So we ran the two STDP arms of E3.4 at 0.25 and 0.375 times their calibrated gains, on the tuning seeds 100 to 109 only (`e3_tuning_low`). This run is exploratory. H3.2 and the verdict of E3 still use the grid fixed above. We report the new points so that a reader can see how much the edge of the grid matters.
+
 ---
 
 ## References
