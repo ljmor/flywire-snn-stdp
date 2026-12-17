@@ -335,6 +335,78 @@
   "seconds": 36.4,
   "source": "calibrate_revision.py"
  },
+ "original|configuration_tied_weights|static|subtype": {
+  "task": "original",
+  "wiring": "configuration_tied_weights",
+  "mode": "static",
+  "mapping": "subtype",
+  "w_input": 5.7109375,
+  "rate": 10.117191283292978,
+  "rate_sd": 4.305934306336825,
+  "input_rate": 34.390894308943096,
+  "readout_rate": 7.441863799283153,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 35.5,
+  "source": "calibrate_revision.py"
+ },
+ "original|configuration_tied_weights|stdp|subtype": {
+  "task": "original",
+  "wiring": "configuration_tied_weights",
+  "mode": "stdp",
+  "mapping": "subtype",
+  "w_input": 15.0625,
+  "rate": 9.97326876513317,
+  "rate_sd": 0.8610329978443271,
+  "input_rate": 43.18048780487805,
+  "readout_rate": 6.313333333333334,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 32.2,
+  "source": "calibrate_revision.py"
+ },
+ "original|configuration_tied_weights|wta_recal|subtype": {
+  "task": "original",
+  "wiring": "configuration_tied_weights",
+  "mode": "wta_recal",
+  "mapping": "subtype",
+  "w_input": 35.0125,
+  "rate": 9.852590799031477,
+  "rate_sd": 0.17578360163200263,
+  "input_rate": 88.93658536585365,
+  "readout_rate": 1.1363440860215055,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 30.3,
+  "source": "calibrate_revision.py"
+ },
  "original|configuration|static|subtype": {
   "task": "original",
   "wiring": "configuration",
@@ -376,6 +448,102 @@
    4
   ],
   "source": "operating_point.json"
+ },
+ "original|configuration|wta_recal|subtype": {
+  "task": "original",
+  "wiring": "configuration",
+  "mode": "wta_recal",
+  "mapping": "subtype",
+  "w_input": 25.0375,
+  "rate": 10.07044390637611,
+  "rate_sd": 0.2463204819983136,
+  "input_rate": 69.19869918699187,
+  "readout_rate": 3.5536200716845876,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 30.3,
+  "source": "calibrate_revision.py"
+ },
+ "original|connectome_shuffled_weights|static|subtype": {
+  "task": "original",
+  "wiring": "connectome_shuffled_weights",
+  "mode": "static",
+  "mapping": "subtype",
+  "w_input": 5.243359375000001,
+  "rate": 10.0082001614205,
+  "rate_sd": 0.5485397743444004,
+  "input_rate": 31.919999999999998,
+  "readout_rate": 7.593189964157706,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 43.3,
+  "source": "calibrate_revision.py"
+ },
+ "original|connectome_shuffled_weights|stdp|subtype": {
+  "task": "original",
+  "wiring": "connectome_shuffled_weights",
+  "mode": "stdp",
+  "mapping": "subtype",
+  "w_input": 12.568750000000001,
+  "rate": 9.863567393058918,
+  "rate_sd": 0.43318653908190924,
+  "input_rate": 35.17918699186991,
+  "readout_rate": 7.0734050179211465,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 33.6,
+  "source": "calibrate_revision.py"
+ },
+ "original|connectome_shuffled_weights|wta_recal|subtype": {
+  "task": "original",
+  "wiring": "connectome_shuffled_weights",
+  "mode": "wta_recal",
+  "mapping": "subtype",
+  "w_input": 20.05,
+  "rate": 9.502114608555287,
+  "rate_sd": 0.18640598959643986,
+  "input_rate": 59.32617886178862,
+  "readout_rate": 4.010752688172042,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 19.7,
+  "source": "calibrate_revision.py"
  },
  "original|connectome|static|subtype": {
   "task": "original",
@@ -419,6 +587,30 @@
   ],
   "source": "operating_point.json"
  },
+ "original|connectome|wta_recal|subtype": {
+  "task": "original",
+  "wiring": "connectome",
+  "mode": "wta_recal",
+  "mapping": "subtype",
+  "w_input": 30.025,
+  "rate": 10.096335754640839,
+  "rate_sd": 0.14126020049010957,
+  "input_rate": 79.94341463414635,
+  "readout_rate": 2.398136200716846,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 23.5,
+  "source": "calibrate_revision.py"
+ },
  "original|er|static|subtype": {
   "task": "original",
   "wiring": "er",
@@ -460,5 +652,29 @@
    4
   ],
   "source": "operating_point.json"
+ },
+ "original|er|wta_recal|subtype": {
+  "task": "original",
+  "wiring": "er",
+  "mode": "wta_recal",
+  "mapping": "subtype",
+  "w_input": 30.025,
+  "rate": 10.203325262308313,
+  "rate_sd": 0.20175371245014137,
+  "input_rate": 80.44162601626016,
+  "readout_rate": 2.4620071684587814,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 23.0,
+  "source": "calibrate_revision.py"
  }
 }

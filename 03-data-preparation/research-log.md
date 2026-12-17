@@ -138,6 +138,24 @@ The arms with WTA and no STDP were not calibrated on their own. They take the ga
 
 ---
 
+## Operating points of experiment E1 (17 December 2026)
+
+E1 goes back to the published songs and adds two wirings. One is the connectome with its weights drawn like the controls draw them (Ks). The other is the configuration model with the real weights of each sending neuron (Ft). Each of the five wirings also runs with the WTA pool and no STDP at its own gain for 10 Hz (`wta_recal`). That made nine new calibrations, with the published rule, 10 Hz over the whole presentation and seeds 0 to 4. All nine converged, between 9.50 and 10.12 Hz.
+
+| Wiring | Static | STDP + WTA | WTA only, recalibrated |
+|---|---|---|---|
+| Connectome (K) | 10.08 nA (published) | 17.56 nA (published) | 30.03 nA |
+| Connectome, shuffled weights (Ks) | 5.24 nA | 12.57 nA | 20.05 nA |
+| Configuration model, tied weights (Ft) | 5.71 nA | 15.06 nA | 35.01 nA |
+| Configuration model (F) | 6.33 nA (published) | 15.06 nA (published) | 25.04 nA |
+| Erdős–Rényi (R) | 5.09 nA (published) | 15.06 nA (published) | 30.03 nA |
+
+This answers the question left open in the revision entry above, on the factor of two. With its weights shuffled, the static connectome needs 5.24 nA, half of its 10.08. Omar's C version had predicted 5.2. So the factor of two is not about where the connections go. It is not about the weights alone either. The configuration model with the weights of the connectome needs 5.71 nA, close to the 6.33 of the plain configuration model, although its input layer keeps the same weak connections. Only the real weights on the real wiring need the double gain.
+
+One arm deserves a caution. The static configuration model with tied weights reaches 10.12 Hz on average, but its five seeds spread widely, with a standard deviation of 4.31 Hz against 0.46 for the connectome. Each seed draws a new wiring, and with the real weights some draws fire much more than others. The calibration only fixes the mean.
+
+---
+
 ## Where the phase stands
 
 ```
