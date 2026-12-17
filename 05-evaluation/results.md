@@ -1,6 +1,6 @@
 # Phase 05 results: comparative evaluation of the three wirings
 
-Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the nine `docs/figures/05-*.png`, shown in their sections
+Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the ten `docs/figures/05-*.png`, shown in their sections
 
 ---
 
@@ -24,6 +24,8 @@ Each topology runs without plasticity (static) and with STDP + WTA. The static a
 
 **The input-only ceiling is 0.223.** Before comparing architectures we measured how much the input layer solves on its own, by applying the same readout to the 123 input neurons with no network in between. It barely beats chance, so any accuracy above that value is computed by the network.
 
+**Update, December 2026.** That ceiling read the Poisson input over 500 ms. Read the way the networks are read, through the LIF input neurons, over 250 ms and at the gain of each arm, the input alone scores 0.350 to 0.453 (Section 13.2).
+
 ---
 
 ## 2. How to read the numbers
@@ -38,7 +40,7 @@ Each topology runs without plasticity (static) and with STDP + WTA. The static a
 
 ## 3. Classification accuracy
 
-Five-class task, integration window of 250 ms. **Chance = 0.200. Input-only ceiling = 0.223.**
+Five-class task, integration window of 250 ms. **Chance = 0.200. Input-only ceiling = 0.223** as published, and 0.350 to 0.453 depending on the arm when measured like the networks (Section 13.2).
 
 | Arm | n | Accuracy | Rate (Hz) | Spikes per correct classification | Selectivity |
 |---|---|---|---|---|---|
@@ -269,7 +271,7 @@ The pair of songs that sets a typical *D. melanogaster* interval against one in 
 
 The accuracy of the connectome holds across seeds, channel mappings and contact thresholds, within the limits listed below, and it is always measured against a known input-only ceiling. The accuracy reported is computed by the network, not information that arrived already solved.
 
-**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only.
+**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only. The revision also measured the input-only ceiling the way the networks are read, and it is higher than 0.223. The connectome with STDP + WTA stays far above its own, by 0.429. The Erdős–Rényi graph with STDP + WTA does not beat its own (Section 13.2).
 
 ---
 
@@ -331,6 +333,76 @@ This part is exploratory. Before 250 ms the pulses have not all arrived, so the 
 - **The connectome keeps an edge in cost.** It reaches almost the same accuracy with fewer spikes per correct answer. That is 32% fewer than the configuration model at the preregistered best gains, and 47% fewer at 0.25 times its gain.
 - **The pair of species stays easy.** At the best gains the 35 vs 55 ms pair reaches 0.970 in the connectome and 0.947 in the configuration model.
 
+### 13.2 How much the input tells on its own (E2)
+
+Figure: `docs/figures/05-revision-ceiling-by-window.png`
+
+The published ceiling, 0.223, read the Poisson spikes of the input over the whole 500 ms of a song. The networks are read another way. Their input neurons are LIF neurons, driven at the gain of each arm, and the readout counts spikes over 250 ms. Experiment E2 measures the ceiling the way the networks are read. It runs the network with every recurrent weight at zero and no WTA pool, so only the 123 input neurons fire. It does this at the five gains of the six published arms, with the published songs. The six arms ran again on seeds 0 to 94, and their 60 published runs came out the same, number for number.
+
+#### The ceiling is higher than we published
+
+| Gain (nA) | Arm | 25 ms | 50 ms | 100 ms | 250 ms | 500 ms |
+|---|---|---|---|---|---|---|
+| 5.088 | Erdős–Rényi · static | 0.484 | 0.331 | 0.280 | 0.354 | 0.413 |
+| 6.334 | Configuration model · static | 0.520 | 0.368 | 0.306 | 0.350 | 0.282 |
+| 10.075 | Connectome · static | 0.509 | 0.361 | 0.296 | 0.397 | 0.442 |
+| 15.062 | Configuration model and Erdős–Rényi · STDP + WTA | 0.517 | 0.376 | 0.310 | 0.424 | 0.464 |
+| 17.556 | Connectome · STDP + WTA | 0.510 | 0.368 | 0.306 | 0.453 | 0.511 |
+
+Readout on the 123 input neurons, mean over seeds 15 to 94. Chance is 0.200.
+
+At 250 ms the input alone names 0.350 to 0.453 of the songs, and more at a higher gain. Two things kept the published number low. It used a 500 ms window, where the Poisson readout falls to 0.201 (at 250 ms it gives 0.310). And it read the input before the LIF neurons, which change what the input tells, as shown further down.
+
+#### Five arms of six compute beyond their input
+
+Each row is one arm minus its own ceiling, seed by seed, at 250 ms. The p-values are corrected with Holm's method over the six rows.
+
+| Test | Arm | Network | Its ceiling | Difference [95% CI] | dz | p (Holm) | Seeds won by the network |
+|---|---|---|---|---|---|---|---|
+| H2.1 | Connectome · static | 0.548 | 0.397 | +0.151 [+0.139, +0.163] | 2.83 | 4.8 × 10⁻³⁹ | 80 of 80 |
+| H2.2 | Connectome · STDP + WTA | 0.882 | 0.453 | +0.429 [+0.417, +0.441] | 8.03 | 6.4 × 10⁻⁷³ | 80 of 80 |
+| H2.3 | Configuration model · static | 0.576 | 0.350 | +0.226 [+0.207, +0.245] | 2.61 | 9.9 × 10⁻³⁷ | 80 of 80 |
+| H2.4 | Configuration model · STDP + WTA | 0.801 | 0.424 | +0.377 [+0.354, +0.400] | 3.62 | 1.1 × 10⁻⁴⁶ | 80 of 80 |
+| H2.5 | Erdős–Rényi · static | 0.426 | 0.354 | +0.072 [+0.055, +0.089] | 0.95 | 1.9 × 10⁻¹² | 66 of 80 |
+| H2.6 | Erdős–Rényi · STDP + WTA | 0.449 | 0.424 | +0.025 [−0.001, +0.050] | 0.22 | 0.055 | 47 of 80 |
+
+Five hold. The Erdős–Rényi graph with STDP + WTA does not, and the rank test agrees (p = 0.15). On the published seeds, 0 to 14, it sits 0.001 above its ceiling. By the rule fixed beforehand, we no longer say that this arm computes anything beyond its input.
+
+![Each network against its own input](../docs/figures/05-revision-ceiling-by-window.png)
+
+Solid lines are the networks, dashed lines their own input read alone at the same gain and window. The grey dotted line is the published ceiling.
+
+#### In short windows the input wins
+
+At 25 ms the input alone beats every network, by 0.044 for the static Erdős–Rényi graph and up to 0.193 for the Erdős–Rényi graph with STDP + WTA. Every published song starts with a pulse, and a slow song has stronger pulses. In the first 25 ms each song has played about one pulse, and its strength names the class. The networks do not pass that on. By 50 ms the connectome and the configuration model are ahead of their input again. The static Erdős–Rényi graph is level with it, and the one with STDP + WTA still trails it by 0.075.
+
+#### One number does better than 123
+
+This part is exploratory. A cruder readout of the input, one feature that sums every spike of the input layer, does better than the readout of the 123 neurons. It names 0.65 to 0.69 of the songs at 25 ms, 0.44 to 0.55 at 250 ms and 0.38 to 0.74 at 500 ms. The 123-neuron readout has 100 training songs to fit 123 weights per class. The single sum needs one.
+
+| Arm | Network − total count, 250 ms | Network − total count, 500 ms |
+|---|---|---|
+| Connectome · static | +0.065 [+0.053, +0.077] | −0.093 [−0.107, −0.079] |
+| Connectome · STDP + WTA | +0.330 [+0.316, +0.344] | +0.150 [+0.137, +0.164] |
+| Configuration model · static | +0.132 [+0.112, +0.151] | +0.195 [+0.176, +0.213] |
+| Configuration model · STDP + WTA | +0.338 [+0.315, +0.361] | +0.172 [+0.149, +0.194] |
+| Erdős–Rényi · static | −0.015 [−0.031, +0.000] | −0.133 [−0.152, −0.115] |
+| Erdős–Rényi · STDP + WTA | −0.014 [−0.036, +0.008] | −0.124 [−0.151, −0.097] |
+
+The total is informative because of the LIF input neurons. Every song has the same mean Poisson rate, so the Poisson total over 500 ms stays at chance (0.20). The LIF neurons do not keep that balance. The 65 ms song, with the strongest pulses, ends up with 9 to 13% fewer input spikes than the others. So in the published songs the class is carried in how much input arrives, and not only in when. That fits what E3 found (Section 13.1). At 250 ms the connectome and the configuration model beat the single number and the two Erdős–Rényi arms do not.
+
+#### The input neurons inside the network
+
+This part is secondary. Inside the networks with STDP + WTA, the 123 input neurons read better than they do alone, 0.628 against 0.453 in the connectome and 0.606 against 0.424 in the configuration model, at 250 ms. There they also get feedback from the circuit and from the WTA pool.
+
+#### What changes in our conclusions
+
+- **The ceiling of 0.223 goes.** Each arm is read against its own, measured through the LIF input neurons at the gain of the arm and over the same 250 ms. That gives 0.350 to 0.453.
+- **"Every network computes something" goes.** Five arms of six do. The Erdős–Rényi graph with STDP + WTA stays at the level of its input.
+- **In short windows the input alone beats the networks.** At 25 ms it does so with the readout of the networks, by 0.04 to 0.19, and with a single sum of spikes, by 0.21 to 0.36.
+- **The comparisons between wirings stay as they were.** E2 changes the yardstick, not the runs. The connectome with STDP + WTA is still the arm furthest above its own input.
+- **A lesson of method.** A ceiling is a fair yardstick only if it is measured like the networks, with the same window, the same input neurons and the same gain.
+
 ---
 
 ## Scope and limitations
@@ -341,6 +413,7 @@ This part is exploratory. Before 250 ms the pulses have not all arrived, so the 
 
 - **The task is a proxy.** The selectivity of the fly for the inter-pulse interval appears downstream of the circuit we model (Section 2).
 - **The lead of the connectome depends on the songs.** With pulses of equal strength it no longer beats the configuration model (Section 13).
+- **The published ceiling was measured another way.** It read the Poisson input over 500 ms. Read like the networks, the input alone scores 0.350 to 0.453 at 250 ms, and at 25 ms it beats every network (Section 13.2).
 - **The operating point is matched before learning, not after.** The arms with plasticity end between 17.74 and 33.94 Hz, against 10.32 to 12.74 Hz for the static ones, so accuracy has to be read together with the spikes per correct classification.
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier, synthetic songs.** The result should be checked with other carriers and with recorded natural songs.

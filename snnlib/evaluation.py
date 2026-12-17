@@ -27,8 +27,9 @@ Two corrections from the 2027 revision. First, the 0.223 counts the Poisson
 spikes of the whole 500 ms presentation, before they reach any neuron. The
 networks are read over 250 ms, after their LIF neurons, so that number is not a
 fair yardstick for them. `input_ceiling()` measures the input layer under the
-same conditions as the networks. Second, the songs differ in more than their
-timing. Every song has the same mean rate, so a slow song packs the same spikes
+same conditions as the networks. With the published songs it gives 0.350 to
+0.453 at 250 ms, depending on the gain (05-evaluation/results.md, Section
+13.2). Second, the songs differ in more than their timing. Every song has the same mean rate, so a slow song packs the same spikes
 into fewer pulses, and each pulse comes out stronger (peak rate 115.8 Hz at
 25 ms, 285.3 Hz at 65 ms). A network could tell the songs apart by that
 strength. The `stimulus` option builds songs in which only the interval

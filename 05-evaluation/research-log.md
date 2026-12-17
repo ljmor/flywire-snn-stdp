@@ -180,6 +180,18 @@ Last, the next steps in the results gained a note on what the configuration mode
 
 ---
 
+## Experiment E2: the analysis (17 December 2026)
+
+Part 2 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers E2. It first checks that the 60 published runs, run again, give the same numbers. They do.
+
+The published ceiling of 0.223 was too low as a yardstick. It read the Poisson input over 500 ms, before the LIF neurons. Read the way the networks are read, the input alone names 0.350 to 0.453 of the songs at 250 ms, and more at a higher gain. Five of the six published arms beat their own ceiling after Holm. The connectome with STDP + WTA is the furthest above, by 0.429. The Erdős–Rényi graph with STDP + WTA is not, at +0.025 with p = 0.055. By the rule we fixed first, we dropped the claim that it computes anything beyond its input.
+
+Two findings were not among the tests. At 25 ms the input alone beats every network. And one feature, the total spike count of the input layer, does better than the readout of all 123 input neurons. It names 0.44 to 0.55 of the songs at 250 ms. Only the connectome and the configuration model beat it there. Every published song has the same mean Poisson rate, so this cue appears in the LIF input neurons. They give the song with the strongest pulses 9 to 13% fewer spikes. So the published songs carry their class in how much input arrives, which agrees with E3.
+
+The results are in Section 13.2 of [`results.md`](results.md). Sections 1, 3 and 12 now carry a note on the ceiling, and the limitations gained one bullet. The figure is `docs/figures/05-revision-ceiling-by-window.png`. The README, the phase 01 and phase 04 reports and the docstring of `snnlib/evaluation.py` say the same. The web demo still shows 0.223. It will be brought up to date with the rest of the revision, once E1 is in.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -191,7 +203,7 @@ Last, the next steps in the results gained a note on what the configuration mode
   research-log.md                   this document
 ```
 
-Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`.
+Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only` and `05-revision-ceiling-by-window`.
 
 ---
 
@@ -200,7 +212,8 @@ Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-
 - **The operating point is matched before learning**, not after, so accuracy must always be read together with the spikes per correct classification.
 - **The advantage over the degree-preserving control is the narrowest** of the set (+0.107). It is significant with fifteen seeds, but it should always be reported with its effect size.
 - **The readout is linear.** A non-linear decoder could change the order of the topologies, and not necessarily in the same way for all of them.
-- **Where does the published lead come from?** With songs that differ only in the interval it disappears. E1 and E2 look for its source in the published songs.
+- **Where does the published lead come from?** With songs that differ only in the interval it disappears. In the published songs the class is also carried by how much input arrives (E2). E1 looks for the source of the lead.
+- **Is the readout short of training songs?** It fits one weight per neuron and class from 100 songs. On the input layer, a single sum of spikes beats the full readout of the 123 neurons. A readout with fewer features, or more training songs, might read the networks differently.
 
 ---
 

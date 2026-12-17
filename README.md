@@ -40,13 +40,13 @@ The background, the objectives and the scope of the project are in [`01-problem-
 
 **The design.** Each of the three wirings runs without plasticity (static) and with STDP + WTA, which makes six **arms**. The static arms have neither STDP nor the WTA pool, so the effect of plasticity reported below is that of the two together. We repeated the arms with plasticity with 15 **seeds** and the static arms with 5. A seed is the number that fixes the random draws, so that a run can be repeated exactly.
 
-**Reading the numbers.** Accuracy is the fraction of unseen test songs that the readout names correctly. With five classes, guessing gets 0.200 right, the **chance level**. The same readout applied to the input layer alone, with no network in between, reaches 0.223. We call that the **input-only ceiling**. Whatever a network scores above it, the network computed. Values are means ± the standard deviation across seeds. Two arms are compared seed by seed with a two-sided paired t-test. Its **p-value** is the probability of a difference at least this large if there were none. **Cohen's d** gives the size of a difference in units of standard deviation (Cohen, 1988/2013).
+**Reading the numbers.** Accuracy is the fraction of unseen test songs that the readout names correctly. With five classes, guessing gets 0.200 right, the **chance level**. The same readout applied to the input layer alone, with no network in between, gives the **input-only ceiling**. Whatever a network scores above it, the network computed. We first measured it on the raw input over 500 ms and got 0.223. In the 2027 revision we measured it the way the networks are read, through the LIF input neurons, over 250 ms and at the gain of each network. Then it lies between 0.350 and 0.453, depending on the network. Values are means ± the standard deviation across seeds. Two arms are compared seed by seed with a two-sided paired t-test. Its **p-value** is the probability of a difference at least this large if there were none. **Cohen's d** gives the size of a difference in units of standard deviation (Cohen, 1988/2013).
 
 ---
 
 ## Key results
 
-Five-class accuracy with a 250 ms window. Chance = 0.200, input-only ceiling = 0.223.
+Five-class accuracy with a 250 ms window. Chance = 0.200. Input-only ceiling = 0.350 to 0.453 depending on the network (0.223 as first published).
 
 | Topology | Static (5 seeds) | STDP + WTA (15 seeds) |
 |---|---|---|
@@ -121,8 +121,8 @@ A co-author reviewed the manuscript the way a referee would, and some of his poi
 | Experiment | Question | Status |
 |---|---|---|
 | E3 | Does the connectome keep its lead when only the interval differs? | Done. It does not. At the best input gain of each wiring the connectome and the configuration model are equivalent, and the connectome needs fewer spikes per correct answer |
-| E2 | How much does the input tell on its own, read the way the networks are read? | Running |
-| E1 | What do the wiring, the weights, the WTA pool and STDP each add, on the published songs? | Next |
+| E2 | How much does the input tell on its own, read the way the networks are read? | Done. The ceiling is 0.350 to 0.453, not 0.223. Five of the six published networks beat their own. The Erdős–Rényi graph with STDP does not, and at 25 ms the input alone beats every network |
+| E1 | What do the wiring, the weights, the WTA pool and STDP each add, on the published songs? | In progress. Its six published arms are done |
 | E4 and E5 | A random channel mapping, and a random graph in which every neuron keeps one sign | E4 will not run, given E3. E5 is decided after E1 |
 
 **Where things are.** One set of scripts runs every experiment of the revision. [`04-modeling/revision_specs.py`](04-modeling/revision_specs.py) lists every arm as data, [`revision_runner.py`](04-modeling/revision_runner.py) runs them and [`input_ceiling_runner.py`](04-modeling/input_ceiling_runner.py) measures the input-only ceilings. The runs go to [`04-modeling/outputs/revision/`](04-modeling/outputs/revision/). One notebook, [`05-evaluation/02-revision-analysis.ipynb`](05-evaluation/02-revision-analysis.ipynb), analyses them, with a section for each experiment. The results are in [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-2027-revision). The published scripts, notebooks and outputs stay as they were.
@@ -176,7 +176,7 @@ flywire-snn-stdp/
 ├── 05-evaluation/                two notebooks (published evaluation, 2027 revision), preregistration.md, results.md, research-log.md
 ├── 06-deployment/                pipeline.py, verify_outputs.py, the revision checks, README.md (reproduction guide)
 │   └── demo/                     interactive web page (React, Three.js, Vite)
-└── docs/figures/                 the 32 figures, prefixed with the phase that draws them
+└── docs/figures/                 the 33 figures, prefixed with the phase that draws them
 ```
 
 ---

@@ -30,6 +30,8 @@ An earlier version of the project asked the networks to classify six pure tones.
 
 The interval between pulses removes that ceiling. The **input-only ceiling** is the accuracy of the same readout applied to the input layer itself, with no network in between. For the song task it is **0.223**, against a chance level of 0.200, which leaves a headroom of 0.777 for the networks. The value 0.223 is the mean over the sixty runs of the experiment, and it counts the input spikes over the whole presentation, which if anything favors the input. Over the five seeds of the static arms it is 0.226, and the single measurement in Section 5 of the audio-encoding notebook, with twenty presentations per song, gives 0.250. All three say the same thing, that the input barely beats chance. We use **0.223** throughout because it rests on the largest sample.
 
+**Update, December 2026.** The 2027 revision found that the whole presentation does not favor the input. Read over 500 ms, the Poisson input names fewer songs than over 250 ms (0.201 against 0.310). The networks are also read after their LIF input neurons, at their own gain. Measured that way, the input alone scores 0.350 to 0.453 at 250 ms, depending on the arm. The details are in Section 13.2 of the [phase 05 results](../05-evaluation/results.md#132-how-much-the-input-tells-on-its-own-e2).
+
 Two songs with the same carrier have the same spectrum. The cosine between their per-channel profiles is **0.99996**, so the interval is not present in the rate code of the input. It can only be recovered through the dynamics of the network.
 
 **The readout counts spikes in a window, with no temporal resolution.** The **linear readout** is a logistic regression (Pedregosa et al., 2011) that names the song from how many spikes each neuron fired, in the spirit of reservoir computing, where a recurrent network stays fixed and only a linear readout is trained (Maass et al., 2002). Counting is deliberate. A readout with temporal resolution would read the interval straight from the input and bring the ceiling back to where it started. Because it counts, the network has to **turn temporal structure into differences in firing rate**.
@@ -56,7 +58,7 @@ The statistics are simple. Means are reported ± the standard deviation across s
 ## 4. Main result
 
 Integration window of 250 ms. Mean ± standard deviation over the seeds of each arm (15 with plasticity, 5 static).
-**Chance = 0.200. Input-only ceiling = 0.223.**
+**Chance = 0.200. Input-only ceiling = 0.223** (0.350 to 0.453 when measured like the networks, see the update in Section 2).
 
 | Topology | Plasticity | n | Accuracy | Rate (Hz) | Spikes per correct classification |
 |---|---|---|---|---|---|
@@ -324,6 +326,8 @@ Data in [`outputs/baseline_ann.json`](outputs/baseline_ann.json) and [`outputs/e
 ### Update from the 2027 revision (December 2026)
 
 The revision repeated the main comparison with songs whose pulses all have the same strength, so that only the interval tells them apart. There the connectome with STDP no longer beats the configuration model. At the best gain of each wiring the two are equivalent (0.706 against 0.725), and at the gains for 10 Hz the configuration model wins by 0.21. A lower gain for the connectome, tried afterwards, does not change that. Conclusions 1 and 2 above therefore hold for the published songs only. Plasticity still helps the two wirings that keep the degree sequence and does nothing for the Erdős–Rényi graph. The details are in Section 13 of the [phase 05 results](../05-evaluation/results.md#131-songs-that-differ-only-in-the-interval-e3).
+
+The revision also measured the input-only ceiling the way the networks are read, with the published songs. It is 0.350 to 0.453 at 250 ms, not 0.223. Five of the six arms beat their own ceiling. The Erdős–Rényi graph with STDP stays at its level (+0.025, p = 0.055). At 25 ms the input alone beats every network ([Section 13.2](../05-evaluation/results.md#132-how-much-the-input-tells-on-its-own-e2)).
 
 ---
 

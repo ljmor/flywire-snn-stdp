@@ -247,6 +247,18 @@ The analysis is in phase 05, in [`02-revision-analysis.ipynb`](../05-evaluation/
 
 ---
 
+## Experiment E2: the runs (17 December 2026)
+
+E2 goes back to the published songs. It asks how much the input layer tells on its own when it is read like the networks. Its rules were written into the preregistration before the runs, together with those of E1.
+
+Two runs were needed. [`input_ceiling_runner.py`](input_ceiling_runner.py) read the input layer alone with the published songs, at the five gains of the six published arms, on seeds 0 to 94. That made 475 runs in 54 minutes. Then [`revision_runner.py`](revision_runner.py) ran the six published arms again, with the published code and gains, on the same seeds. These arms are also six of the twenty arms of E1, so they went into `outputs/revision/e1.jsonl`. That made 570 runs in 110 minutes on six processes. No run used uncommitted code.
+
+The first thing we checked was that nothing had moved. Seeds 0 to 14 of the plastic arms and 0 to 4 of the static ones are the 60 published runs. Run again with the code of the revision, all 60 gave the same accuracy, the same spike counts and the same accuracy at every window. So the options that the revision added to `snnlib` leave the published task alone, as the hash check of [`check_backward_compat.py`](../06-deployment/check_backward_compat.py) had already suggested.
+
+The ceiling came out between 0.350 and 0.453 at 250 ms, and the Erdős–Rényi graph with STDP did not beat its own. A single sum of the input spikes did even better than the readout of the 123 input neurons. The analysis is in Part 2 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.2 of the [phase 05 results](../05-evaluation/results.md#132-how-much-the-input-tells-on-its-own-e2).
+
+---
+
 ## Where the phase stands
 
 ```

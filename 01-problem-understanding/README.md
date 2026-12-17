@@ -70,6 +70,8 @@ The network covers only the first stage of the song pathway, the JO neurons and 
 
 With five classes, guessing gets one answer in five right, so the **chance level** is 0.200. Before comparing networks we measure how much the input already solves. The same readout applied to the input neurons alone, with no network in between, reaches 0.223. We call this the **input-only ceiling**. The readout counts spikes without looking at when they occur, which is why the ceiling stays this low. Anything a network scores above it is computed by the network.
 
+**Update, December 2026.** The 0.223 read the input before its LIF neurons and over 500 ms. Read the way the networks are read, over 250 ms and at the gain of each network, the input alone scores 0.350 to 0.453. See [Section 13.2 of the phase 05 results](../05-evaluation/results.md#132-how-much-the-input-tells-on-its-own-e2).
+
 We did not start with this task. An earlier version of the project asked the networks to classify pure tones, and the input layer alone already solved that task perfectly, so no network could improve on it. Since then every experiment reports the input-only ceiling, and the song interval replaced the tones. The full story is in [Why this task and not pure tones](../04-modeling/results.md#why-this-task-and-not-pure-tones).
 
 ---
