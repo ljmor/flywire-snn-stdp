@@ -323,7 +323,7 @@ Data in [`outputs/baseline_ann.json`](outputs/baseline_ann.json) and [`outputs/e
 
 ### Update from the 2027 revision (December 2026)
 
-The revision repeated the main comparison with songs whose pulses all have the same strength, so that only the interval tells them apart. There the connectome with STDP no longer beats the configuration model. At the best gain of each wiring the two are equivalent (0.706 against 0.725), and at the gains for 10 Hz the configuration model wins by 0.21. A lower gain for the connectome, tried afterwards, does not change that. Conclusions 1 and 2 above therefore hold for the published songs only. Plasticity still helps the two wirings that keep the degree sequence and does nothing for the Erdős–Rényi graph. The details are in Section 13 of the [phase 05 results](../05-evaluation/results.md#13-the-2027-revision-songs-that-differ-only-in-the-interval).
+The revision repeated the main comparison with songs whose pulses all have the same strength, so that only the interval tells them apart. There the connectome with STDP no longer beats the configuration model. At the best gain of each wiring the two are equivalent (0.706 against 0.725), and at the gains for 10 Hz the configuration model wins by 0.21. A lower gain for the connectome, tried afterwards, does not change that. Conclusions 1 and 2 above therefore hold for the published songs only. Plasticity still helps the two wirings that keep the degree sequence and does nothing for the Erdős–Rényi graph. The details are in Section 13 of the [phase 05 results](../05-evaluation/results.md#131-songs-that-differ-only-in-the-interval-e3).
 
 ---
 
