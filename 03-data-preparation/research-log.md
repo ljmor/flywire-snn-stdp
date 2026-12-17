@@ -119,6 +119,25 @@ The new songs need the second option. Their pulses end early, so the rate is mea
 
 ---
 
+## Operating points of experiment E3 (16 December 2026)
+
+Experiment E3 uses new songs, so its ten arms were calibrated again with [`calibrate_revision.py`](calibrate_revision.py). The rule is the published one, a mean of 10 Hz over seeds 0 to 4. This time the rate is measured over the window the readout uses. That is 250 ms for the songs with four pulses and 500 ms for the songs with 3 to 7. All ten arms converged, between 9.54 and 10.37 Hz.
+
+| Arm | Four pulses (250 ms) | 3 to 7 pulses (500 ms) | Published songs |
+|---|---|---|---|
+| Connectome, static | 15.06 nA | 25.04 nA | 10.08 nA |
+| Connectome, STDP + WTA | 30.03 nA | 50.04 nA | 17.56 nA |
+| Configuration model, static | 8.83 nA | 15.06 nA | 6.33 nA |
+| Configuration model, STDP + WTA | 25.04 nA | 37.51 nA | 15.06 nA |
+| Erdős–Rényi, static | 6.33 nA | not run | 5.09 nA |
+| Erdős–Rényi, STDP + WTA | 25.04 nA | not run | 15.06 nA |
+
+The new songs need more gain than the published ones. Within 250 ms they bring the input layer about 906 spikes, against 1,195 to 1,321 for the published songs. The connectome again needs the most. Its static arm takes 1.7 times the gain of the static configuration model, close to the published 1.6. With STDP + WTA the ratio drops to 1.2 with four pulses and 1.3 with 3 to 7.
+
+The arms with WTA and no STDP were not calibrated on their own. They take the gain of the STDP arm of their wiring and run at about 8 Hz. The tuning runs of phase 04 later tried each of four arms at other gains too.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -141,7 +160,7 @@ The configuration fixed in this phase is a three-channel LIF neuron (time consta
 ## Open questions
 
 - **The operating point is matched before learning, not after.** Plasticity moves it, and the plastic arms end between 17.74 and 33.94 Hz. Phase 04 compensates by reading the accuracy together with the spikes per correct classification and with the energy frontier, and a calibration that fixed the rate after learning would bring its own confound, one that the results judge worse than the problem (see the limitations in [`results.md`](results.md)).
-- **The 10 Hz target is a reasoned choice**, not a value taken from recordings of these neurons. No such rates have been published, and repeating the factorial design at other targets is the control that is still missing.
+- **The 10 Hz target is a reasoned choice**, not a value taken from recordings of these neurons. No such rates have been published, and repeating the factorial design at other targets is the control that is still missing. Experiment E3 of the revision shows why it matters. With the new songs, the gain for 10 Hz left the connectome with STDP far from its best gain (see the [phase 04 log](../04-modeling/research-log.md)).
 
 ---
 

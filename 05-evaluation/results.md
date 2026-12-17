@@ -1,6 +1,6 @@
 # Phase 05 results: comparative evaluation of the three wirings
 
-Notebook: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb) · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the eight `docs/figures/05-*.png`, shown in their sections
+Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the nine `docs/figures/05-*.png`, shown in their sections
 
 ---
 
@@ -269,6 +269,60 @@ The pair of songs that sets a typical *D. melanogaster* interval against one in 
 
 The accuracy of the connectome holds across seeds, channel mappings and contact thresholds, within the limits listed below, and it is always measured against a known input-only ceiling. The accuracy reported is computed by the network, not information that arrived already solved.
 
+**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only.
+
+---
+
+## 13. The 2027 revision: songs that differ only in the interval
+
+Notebook: [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) · Rules: [`preregistration.md`](preregistration.md) · Runs: [`../04-modeling/outputs/revision/`](../04-modeling/outputs/revision/) · Figure: `docs/figures/05-revision-interval-only.png`
+
+The sections above use the published songs. In them a slow song has fewer pulses, and each pulse is stronger, so its peak rate is 288 Hz against 117 Hz for the fastest song. A network could tell the classes apart by strength and not by interval. Experiment E3 of the revision takes that cue away. Every pulse has the same strength, and every song has four pulses, read at 250 ms (`interval4`). A second set of songs has 3 to 7 pulses, drawn for each repetition, and is read at 500 ms (`interval_rand`). Before any network ran, a script checked that the five classes get the same input spikes and the same peak rate, and that the input layer alone stays at chance. The rules of the analysis were written down before the runs. The claims rest on 80 new seeds, 15 to 94.
+
+### The connectome loses its lead
+
+Each row compares the connectome with the configuration model, both with STDP + WTA, seed by seed. The p-values are corrected with Holm's method over the three rows.
+
+| Test | Songs and gains | Connectome | Configuration model | Difference [95% CI] | dz | p (Holm) | Seeds won by the connectome |
+|---|---|---|---|---|---|---|---|
+| H3.1 | `interval4`, gains for 10 Hz | 0.538 | 0.745 | −0.207 [−0.237, −0.177] | −1.54 | 1.9 × 10⁻²² | 4 of 80 |
+| H3.2 | `interval4`, best gain of each | 0.706 | 0.725 | −0.019 [−0.053, +0.014] | −0.13 | 0.26 | 28 of 80 |
+| H3.3 | `interval_rand`, gains for 10 Hz | 0.382 | 0.600 | −0.217 [−0.238, −0.196] | −2.31 | 4.6 × 10⁻³³ | 0 of 80 |
+
+At the gains that bring each network to 10 Hz, the configuration model wins by about 0.21 with both sets of songs. When each wiring gets its best gain, the two come out equivalent. The difference stays inside ±0.05, five test songs out of 100, with 90% confidence (TOST p = 0.037). The rank test of H3.2 gives p = 0.02, so the configuration model may still be a little ahead there, by 0.053 at most. By the rules fixed beforehand this is **E3-NO**. When only the interval tells the songs apart, the connectome has no advantage over the configuration model.
+
+![Songs that differ only in the interval](../docs/figures/05-revision-interval-only.png)
+
+### The networks do read the interval
+
+The input layer alone stays near chance. We read it the way the networks are read, as LIF neurons driven at each of the 13 gains of E3. Its 123 neurons then score between 0.203 and 0.226, and its total spike count between 0.199 and 0.265. Every arm of every run beats the ceiling of its own gain, seed by seed, by +0.18 to +0.54, with the paired 95% CI above zero. So the result is valid. The networks compute something that their input does not give away.
+
+### Where the gap at 10 Hz comes from
+
+The connectome depends much more on its input gain. On the tuning seeds its accuracy with STDP + WTA goes from 0.402 at twice its 10 Hz gain to 0.705 at half of it. The configuration model peaks at 0.75 times its gain (0.736) and moves less. The calibration to 10 Hz, kept from the published work, therefore puts the connectome far from its best in this task. That is why H3.2 gives each wiring its own best gain.
+
+The best gain of the connectome sat at the lowest point of the grid, so after the confirmatory run we went further down. This step is exploratory, and its rule was written into the preregistration first. On the tuning seeds the connectome peaked at 0.25 times its 10 Hz gain, with 0.763. On the 80 confirmatory seeds that gain gives 0.696. It stays 0.029 behind the configuration model at its best gain (95% CI from −0.060 to +0.003, p = 0.071), and no better than the connectome at 0.5 (−0.010, p = 0.45). The 0.763 was partly luck in the choice. A lower gain does not rescue the connectome.
+
+### What plasticity adds
+
+At the best gains, STDP + WTA adds +0.246 to the connectome and +0.231 to the configuration model, each against its own static arm. At the gains for 10 Hz it adds +0.061 to the connectome and +0.270 to the configuration model. The Erdős–Rényi graph gets nothing from it (−0.008, p = 0.64), as with the published songs, and it ends 0.295 below the configuration model.
+
+Without learning, the wirings are close. The static connectome and the static configuration model differ by +0.002 at 10 Hz (p = 0.79), by +0.012 with 3 to 7 pulses (p = 0.12) and by −0.035 at their best gains (p = 0.0001).
+
+At the best gains the connectome is the cheaper of the two. It needs 7,188 spikes per correct answer against 10,549 for the configuration model (difference −3,361, p = 8 × 10⁻⁶). At 0.25 times its gain it needs 5,579. It then fires at 12.3 Hz, against 22.8 Hz for the configuration model at its best gain. So the connectome reaches almost the same accuracy with about half the spikes. At the gains for 10 Hz it needs more, 12,012 against 10,785.
+
+### A hint about the published lead
+
+This part is exploratory. Before 250 ms the pulses have not all arrived, so the number heard so far still names the class. At 100 ms the 25 ms song has had four pulses and the 65 ms song two. In that window, at the best gains, the connectome is ahead by +0.104 (p = 1.4 × 10⁻¹¹), and at 50 ms by +0.082. Once every pulse is in and only the timing is left, the lead is gone. This fits the idea that the connectome is good at reading how much input arrives, and that part of its published lead came from the strength of the pulses. Experiments E1 and E2 of the revision test this with the published songs.
+
+### What changes in our conclusions
+
+- **The connectome with STDP beats the configuration model only with the published songs**, where the strength of the pulses changes with the class. When only the interval changes, the two are equivalent at their best gains, and the connectome is worse at the published operating point. A lower gain, tried afterwards, does not change this.
+- **Plasticity does not pay off only on the biological wiring.** With these songs it helps the configuration model as much as the connectome, or more.
+- **What holds is narrower.** In both tasks, STDP + WTA helps the two wirings that keep the degree sequence of the connectome and does nothing for the Erdős–Rényi graph. The networks score far above their own input, so they compute.
+- **The connectome keeps an edge in cost.** It reaches almost the same accuracy with fewer spikes per correct answer. That is 32% fewer than the configuration model at the preregistered best gains, and 47% fewer at 0.25 times its gain.
+- **The pair of species stays easy.** At the best gains the 35 vs 55 ms pair reaches 0.970 in the connectome and 0.947 in the configuration model.
+
 ---
 
 ## Scope and limitations
@@ -278,6 +332,7 @@ The accuracy of the connectome holds across seeds, channel mappings and contact 
 **Limitations.**
 
 - **The task is a proxy.** The selectivity of the fly for the inter-pulse interval appears downstream of the circuit we model (Section 2).
+- **The lead of the connectome depends on the songs.** With pulses of equal strength it no longer beats the configuration model (Section 13).
 - **The operating point is matched before learning, not after.** The arms with plasticity end between 17.74 and 33.94 Hz, against 10.32 to 12.74 Hz for the static ones, so accuracy has to be read together with the spikes per correct classification.
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier, synthetic songs.** The result should be checked with other carriers and with recorded natural songs.

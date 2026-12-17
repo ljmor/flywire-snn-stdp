@@ -321,11 +321,16 @@ Data in [`outputs/baseline_ann.json`](outputs/baseline_ann.json) and [`outputs/e
 
 **Before comparing architectures, measure how much information is already in the input.** That check, now reported in every experiment, is what separates "this architecture adds nothing" from "this task leaves no room for any architecture to add anything". Without it, this project would have concluded that the biological wiring is useless, when the real problem was that it was being asked the wrong question.
 
+### Update from the 2027 revision (December 2026)
+
+The revision repeated the main comparison with songs whose pulses all have the same strength, so that only the interval tells them apart. There the connectome with STDP no longer beats the configuration model. At the best gain of each wiring the two are equivalent (0.706 against 0.725), and at the gains for 10 Hz the configuration model wins by 0.21. A lower gain for the connectome, tried afterwards, does not change that. Conclusions 1 and 2 above therefore hold for the published songs only. Plasticity still helps the two wirings that keep the degree sequence and does nothing for the Erdős–Rényi graph. The details are in Section 13 of the [phase 05 results](../05-evaluation/results.md#13-the-2027-revision-songs-that-differ-only-in-the-interval).
+
 ---
 
 ## Limitations
 
 - **The task is a proxy.** In the fly, selectivity for the inter-pulse interval appears downstream of the circuit we model (Section 2). We impose the task on an early-stage circuit to compare wirings, not to model its biological function.
+- **The lead of the connectome depends on the songs.** In the published songs the strength of the pulses changes with the class. With pulses of equal strength the connectome no longer beats the configuration model (2027 revision, phase 05).
 - **The operating point is matched before learning, not after.** The arms with plasticity end between 17.74 and 33.94 Hz, against 10.32 to 12.74 Hz for the static ones, so comparisons of accuracy across plasticity conditions should be read together with the spikes per correct classification. The 10 Hz target itself is a reasoned choice that we did not sweep ([phase 03 results](../03-data-preparation/results.md)).
 - **The advantage over the degree-preserving control is the narrowest** (+0.107, p = 0.0167, d = 1.02). It is significant with fifteen seeds, but it should be reported with its effect size and not with the p-value alone. Part of that narrowness is the variance of the control itself, which is the most seed-sensitive arm already in the inhibition sweep of phase 03, not only in the task.
 - **The p-values are not corrected for multiple comparisons.** Over the five contrasts of the connectome with plasticity, the Holm procedure keeps all of them below 0.05. The stricter Bonferroni correction raises the decisive one to 0.0836 (phase 05).

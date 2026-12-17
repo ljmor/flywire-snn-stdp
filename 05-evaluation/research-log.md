@@ -154,17 +154,34 @@ The tests are in `snnlib/stats.py`. `06-deployment/check_stats.py` compares each
 
 ---
 
+## Experiment E3: the analysis (16 December 2026)
+
+[`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) is the second notebook of this phase. It reads the runs of the revision and applies the rules of the preregistration. It runs no simulation. Its first part covers E3, and the later experiments will get their own sections.
+
+The verdict is E3-NO. With songs that differ only in the interval, the connectome with STDP has no advantage over the configuration model. At the gains for 10 Hz it is 0.21 behind with both sets of songs (Holm p below 10⁻²¹). At the best gain of each wiring the two are equivalent, −0.019, with a 90% CI from −0.048 to +0.009. Every network still scores well above its own input-only ceiling, so the verdict does not come from a task the networks cannot do.
+
+Two details deserve a note. The rank test of H3.2 gives p = 0.02 in favor of the configuration model, although the t-test does not. And the best gain of the connectome with STDP lay at the edge of the tuning grid. So we went below the grid, as an exploratory step whose rule we fixed first. On the tuning seeds the connectome peaked at 0.25 times its gain. On the confirmatory seeds that gain gave 0.696, still 0.029 behind the configuration model. A lower gain does not change the verdict.
+
+The connectome does keep one edge, and it is about cost. At its best gains it needs 7,188 spikes per correct answer against 10,549 for the configuration model, and 5,579 at the lower gain. Spikes per correct answer were a secondary measure in the preregistration.
+
+The results are written up in Section 13 of [`results.md`](results.md). Section 12 now carries a note, because its conclusions hold for the published songs only. The figure is `docs/figures/05-revision-interval-only.png`.
+
+The next experiments go back to the published songs. E2 measures the input-only ceiling the way the networks are read. E1 changes the wiring, the weights, the WTA pool and STDP one at a time, to find where the published lead comes from.
+
+---
+
 ## Where the phase stands
 
 ```
 05-evaluation/
   01-comparative-evaluation.ipynb   every metric and the verdict
+  02-revision-analysis.ipynb        analysis of the 2027 revision, one section per experiment
   preregistration.md                rules of the 2027 revision, written before its runs
   results.md                        findings of the phase and next steps
   research-log.md                   this document
 ```
 
-Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation` and `05-weight-change-vs-accuracy`.
+Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`.
 
 ---
 
@@ -173,6 +190,7 @@ Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-
 - **The operating point is matched before learning**, not after, so accuracy must always be read together with the spikes per correct classification.
 - **The advantage over the degree-preserving control is the narrowest** of the set (+0.107). It is significant with fifteen seeds, but it should always be reported with its effect size.
 - **The readout is linear.** A non-linear decoder could change the order of the topologies, and not necessarily in the same way for all of them.
+- **Where does the published lead come from?** With songs that differ only in the interval it disappears. E1 and E2 look for its source in the published songs.
 
 ---
 

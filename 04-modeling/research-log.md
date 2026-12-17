@@ -228,6 +228,25 @@ The check also turned up a detail of the encoder. `audio.envelope()` takes the H
 
 ---
 
+## Experiment E3, steps 2 to 4: the runs (16 December 2026)
+
+The ten arms were calibrated first (see the [phase 03 log](../03-data-preparation/research-log.md)). Then [`revision_runner.py`](revision_runner.py) ran the experiment in four parts, all from committed code.
+
+- **Main run.** Eight arms on `interval4`, seeds 15 to 94. 640 runs.
+- **Tuning.** Four arms at 0.5, 0.75, 1, 1.5 and 2 times their gain, on seeds 100 to 109. 200 runs. `--select-best` then wrote the winning gain of each arm into the operating-point file.
+- **Best gains.** Those four gains on seeds 15 to 94. 320 runs.
+- **Random pulse count.** Four arms on `interval_rand`, seeds 15 to 94. 320 runs.
+
+[`input_ceiling_runner.py`](input_ceiling_runner.py) then read the input layer alone at each of the 13 gains, on the same seeds. That took 1,040 more runs. The network runs needed about four and a half hours on nine processes, and the ceilings almost two hours on six. We stopped once for an hour to let the computer cool. The runners pick up where they left off, so the pause changed nothing.
+
+The tuning held a surprise. The connectome with STDP + WTA did best at the lowest multiplier, 0.5, and its accuracy fell steadily as the gain rose, from 0.705 to 0.402. The configuration model with STDP + WTA peaked at 0.75 (0.736) and moved much less. So the gain that brings the connectome to 10 Hz, 30.0 nA, is far from its best. At that gain its input layer fires at 37.8 Hz, against 23.8 Hz in the configuration model. One likely reason is the weak connections that leave its input layer (see the revision entry above). They force a high gain, and the input then drives the learning rule too hard. Experiment E1 will test the weights directly.
+
+Since the best gain sat at the edge of the grid, we added an exploratory run after the confirmatory one. `e3_tuning_low` tried the two STDP arms at 0.25 and 0.375 times their gain, on the tuning seeds only. The connectome kept improving down to 0.25 (0.763) and fell below it (0.709 at 0.1875, 0.653 at 0.125). The configuration model was already falling (0.534 at 0.375, 0.436 at 0.25). Following a rule we wrote down first, the connectome then ran at 0.25 on seeds 15 to 94 (`e3_low_check`, 80 runs). There it scored 0.696. That is no better than at 0.5, and still behind the configuration model. Both steps are recorded as deviations in the preregistration and do not enter the verdict.
+
+The analysis is in phase 05, in [`02-revision-analysis.ipynb`](../05-evaluation/02-revision-analysis.ipynb) and Section 13 of its [results](../05-evaluation/results.md). In short, the connectome loses its lead. With the gains for 10 Hz the configuration model wins by about 0.21 on both sets of songs. With the best gain of each, the two are equivalent. Every network still scores well above its own input.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -261,6 +280,7 @@ The check also turned up a detail of the encoder. `audio.envelope()` takes the H
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier.** The result should be checked with other carriers and with recorded natural songs.
 - **No synaptic delays.** In a temporal task, delays proportional to anatomical distance would give the spatial structure of the connectome an extra dynamic consequence.
+- **Why does the connectome need so little gain in E3?** With STDP it does best at a quarter to a half of the gain that brings it to 10 Hz. The weak connections that leave its input layer are one candidate. E1 tests them.
 
 ---
 

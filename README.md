@@ -8,6 +8,8 @@ We copied the hearing circuit of the fruit fly into a simulated network, neuron 
 
 This repository holds the whole study. Every stored result sits next to the notebook that prints it. A single pipeline rebuilds everything from the raw data, and a web demo lets you hear the songs the networks heard.
 
+**Update, December 2026.** We are revising this work, and the first new experiment narrows the claim. In the published songs a slow song also has stronger clicks. So we made songs whose clicks all have the same strength, where only the interval tells them apart. With those songs the fly's wiring no longer beats the random network that keeps the number of connections of each neuron. At the best input gain of each network the two score about the same, 0.706 and 0.725. The numbers above come from the published songs. The new results are in Section 13 of [`05-evaluation/results.md`](05-evaluation/results.md#13-the-2027-revision-songs-that-differ-only-in-the-interval), and the rules we fixed before running them are in [`05-evaluation/preregistration.md`](05-evaluation/preregistration.md).
+
 ---
 
 ## The question
