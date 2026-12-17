@@ -86,6 +86,9 @@ EXPERIMENTS = {
     # and then further down for the connectome alone, which was still improving.
     'e3_tuning_low': [(key('interval4', w, 'stdp'), f'x{x}') for w in [K, F] for x in (0.25, 0.375)]
                      + [(key('interval4', K, 'stdp'), f'x{x}') for x in (0.125, 0.1875)],
+    # The best multiplier of the connectome over that whole grid, picked by the rule
+    # written in the preregistration before the runs at 0.125 and 0.1875.
+    'e3_low_check': [(key('interval4', K, 'stdp'), 'x0.25')],
     # E1. Wiring, weights, WTA and STDP, one at a time (original task)
     'e1': _arms('original', [K, KS, F, FT, R], ['static', 'wta', 'wta_recal', 'stdp']),
     'e1_tuning': _tuning('original', [K, F], ['static', 'stdp']),
