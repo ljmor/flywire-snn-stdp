@@ -8,7 +8,7 @@ We copied the hearing circuit of the fruit fly into a simulated network, neuron 
 
 This repository holds the whole study. Every stored result sits next to the notebook that prints it. A single pipeline rebuilds everything from the raw data, and a web demo lets you hear the songs the networks heard.
 
-**Update, December 2026.** We are revising this work, and the first new experiment narrows the claim. In the published songs a slow song also has stronger clicks. So we made songs whose clicks all have the same strength, where only the interval tells them apart. With those songs the fly's wiring no longer beats the random network that keeps the number of connections of each neuron. At the best input gain of each network the two score about the same, 0.706 and 0.725. The numbers above come from the published songs. The new results are in Section 13 of [`05-evaluation/results.md`](05-evaluation/results.md#13-the-2027-revision-songs-that-differ-only-in-the-interval), and the rules we fixed before running them are in [`05-evaluation/preregistration.md`](05-evaluation/preregistration.md).
+**Update, December 2026.** We are revising this work, and the first new experiment narrows the claim. In the published songs a slow song also has stronger clicks. So we made songs whose clicks all have the same strength, where only the interval tells them apart. With those songs the fly's wiring no longer beats the random network that keeps the number of connections of each neuron. At the best input gain of each network the two score about the same, 0.706 and 0.725. The numbers above come from the published songs. The revision is summarized in [The 2027 revision](#the-2027-revision), below.
 
 ---
 
@@ -104,6 +104,31 @@ Where this could lead, from the song of a fly to low-power sensors, is discussed
 
 ---
 
+## The 2027 revision
+
+A co-author reviewed the manuscript the way a referee would, and some of his points needed new experiments. We fixed the rules of each one in [`05-evaluation/preregistration.md`](05-evaluation/preregistration.md) before running it. The claims rest on 80 seeds, 15 to 94, that no earlier analysis had seen. The numbers above are the published ones. Where the revision changes them, this section and the reports say so.
+
+**Two tasks.** The revision keeps the published task and adds one in which the strength of the pulses gives nothing away.
+
+| Task | Songs | Read over | What it tests |
+|---|---|---|---|
+| Published songs (`original`) | Five intervals with the same mean rate, so a slow song has fewer and stronger pulses | 250 ms | the published comparison, now with more seeds and more controls |
+| Interval-only songs (`interval4`) | Four pulses per song, all of the same strength. Only the spacing changes | 250 ms | whether a network reads the interval itself |
+| Interval-only songs, random count (`interval_rand`) | 3 to 7 pulses of the same strength, drawn for each repetition | 500 ms | a check of the one above |
+
+**Experiments.**
+
+| Experiment | Question | Status |
+|---|---|---|
+| E3 | Does the connectome keep its lead when only the interval differs? | Done. It does not. At the best input gain of each wiring the connectome and the configuration model are equivalent, and the connectome needs fewer spikes per correct answer |
+| E2 | How much does the input tell on its own, read the way the networks are read? | Running |
+| E1 | What do the wiring, the weights, the WTA pool and STDP each add, on the published songs? | Next |
+| E4 and E5 | A random channel mapping, and a random graph in which every neuron keeps one sign | E4 will not run, given E3. E5 is decided after E1 |
+
+**Where things are.** One set of scripts runs every experiment of the revision. [`04-modeling/revision_specs.py`](04-modeling/revision_specs.py) lists every arm as data, [`revision_runner.py`](04-modeling/revision_runner.py) runs them and [`input_ceiling_runner.py`](04-modeling/input_ceiling_runner.py) measures the input-only ceilings. The runs go to [`04-modeling/outputs/revision/`](04-modeling/outputs/revision/). One notebook, [`05-evaluation/02-revision-analysis.ipynb`](05-evaluation/02-revision-analysis.ipynb), analyses them, with a section for each experiment. The results are in [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-2027-revision). The published scripts, notebooks and outputs stay as they were.
+
+---
+
 ## How the study is organized
 
 The folders follow the six phases of CRISP-DM, the Cross-Industry Standard Process for Data Mining (Chapman et al., 2000). The table also gives the matching step of the process of knowledge discovery in databases (KDD) described by Fayyad et al. (1996).
@@ -142,15 +167,16 @@ flywire-snn-stdp/
 │   ├── audio.py                  courtship songs -> spike trains
 │   ├── network.py                LIF network with STDP and WTA in Brian2
 │   ├── calibration.py            matches the operating point
-│   └── evaluation.py             training, readout and metrics
+│   ├── evaluation.py             training, readout and metrics
+│   └── stats.py                  paired tests, equivalence tests and Holm's correction (2027 revision)
 ├── 01-problem-understanding/     README.md
 ├── 02-data-understanding/        exploratory notebook, results.md, research-log.md
-├── 03-data-preparation/          calibrate.py, calibration notebook, outputs/, results.md, research-log.md
-├── 04-modeling/                  experiment scripts, four notebooks, outputs/, results.md, research-log.md
-├── 05-evaluation/                comparative-evaluation notebook, results.md, research-log.md
-├── 06-deployment/                pipeline.py, verify_outputs.py, README.md (reproduction guide)
+├── 03-data-preparation/          calibrate.py, calibrate_revision.py, calibration notebook, outputs/, results.md, research-log.md
+├── 04-modeling/                  experiment scripts, revision runners, four notebooks, outputs/, results.md, research-log.md
+├── 05-evaluation/                two notebooks (published evaluation, 2027 revision), preregistration.md, results.md, research-log.md
+├── 06-deployment/                pipeline.py, verify_outputs.py, the revision checks, README.md (reproduction guide)
 │   └── demo/                     interactive web page (React, Three.js, Vite)
-└── docs/figures/                 the 30 figures, prefixed with the phase that draws them
+└── docs/figures/                 the 32 figures, prefixed with the phase that draws them
 ```
 
 ---
@@ -201,6 +227,7 @@ The [reproduction guide](06-deployment/README.md) covers every stage, its run ti
 | Which wiring wins, and by how much? | [Phase 05 results](05-evaluation/results.md) |
 | Is it more energy-efficient than a conventional network? | [Comparison with conventional networks](04-modeling/results.md#11-comparison-with-conventional-networks). It is not, and the section explains why. |
 | How did the project reach its current form? | the `research-log.md` of each phase, from [phase 02](02-data-understanding/research-log.md) to [phase 05](05-evaluation/research-log.md) |
+| What changed in the 2027 revision? | [The 2027 revision](#the-2027-revision), and [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-2027-revision) |
 | What could come next? | [Next steps](05-evaluation/results.md#next-steps-from-the-fly-to-low-power-devices) |
 | How do I reproduce it all? | [Reproduction guide](06-deployment/README.md) |
 | Can I see and hear it? | [Demo README](06-deployment/demo/README.md) |

@@ -273,13 +273,21 @@ The accuracy of the connectome holds across seeds, channel mappings and contact 
 
 ---
 
-## 13. The 2027 revision: songs that differ only in the interval
+## 13. The 2027 revision
 
-Notebook: [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) · Rules: [`preregistration.md`](preregistration.md) · Runs: [`../04-modeling/outputs/revision/`](../04-modeling/outputs/revision/) · Figure: `docs/figures/05-revision-interval-only.png`
+Notebook: [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) · Rules: [`preregistration.md`](preregistration.md) · Runs: [`../04-modeling/outputs/revision/`](../04-modeling/outputs/revision/)
 
-The sections above use the published songs. In them a slow song has fewer pulses, and each pulse is stronger, so its peak rate is 288 Hz against 117 Hz for the fastest song. A network could tell the classes apart by strength and not by interval. Experiment E3 of the revision takes that cue away. Every pulse has the same strength, and every song has four pulses, read at 250 ms (`interval4`). A second set of songs has 3 to 7 pulses, drawn for each repetition, and is read at 500 ms (`interval_rand`). Before any network ran, a script checked that the five classes get the same input spikes and the same peak rate, and that the input layer alone stays at chance. The rules of the analysis were written down before the runs. The claims rest on 80 new seeds, 15 to 94.
+A co-author reviewed the manuscript the way a referee would, and some of his points needed new experiments. Their rules were written down before each run, in the preregistration. The claims rest on 80 new seeds, 15 to 94. Sections 1 to 12 keep the published numbers. This section adds what the revision found, one experiment at a time.
 
-### The connectome loses its lead
+The revision works with two tasks. The **published songs** are the ones of Sections 1 to 12. In the **interval-only songs** every pulse has the same strength, so only the spacing between pulses tells the songs apart.
+
+### 13.1 Songs that differ only in the interval (E3)
+
+Figure: `docs/figures/05-revision-interval-only.png`
+
+In the published songs a slow song has fewer pulses, and each pulse is stronger, so its peak rate is 288 Hz against 117 Hz for the fastest song. A network could tell the classes apart by strength and not by interval. Experiment E3 of the revision takes that cue away. Every pulse has the same strength, and every song has four pulses, read at 250 ms (`interval4`). A second set of songs has 3 to 7 pulses, drawn for each repetition, and is read at 500 ms (`interval_rand`). Before any network ran, a script checked that the five classes get the same input spikes and the same peak rate, and that the input layer alone stays at chance.
+
+#### The connectome loses its lead
 
 Each row compares the connectome with the configuration model, both with STDP + WTA, seed by seed. The p-values are corrected with Holm's method over the three rows.
 
@@ -293,17 +301,17 @@ At the gains that bring each network to 10 Hz, the configuration model wins by a
 
 ![Songs that differ only in the interval](../docs/figures/05-revision-interval-only.png)
 
-### The networks do read the interval
+#### The networks do read the interval
 
 The input layer alone stays near chance. We read it the way the networks are read, as LIF neurons driven at each of the 13 gains of E3. Its 123 neurons then score between 0.203 and 0.226, and its total spike count between 0.199 and 0.265. Every arm of every run beats the ceiling of its own gain, seed by seed, by +0.18 to +0.54, with the paired 95% CI above zero. So the result is valid. The networks compute something that their input does not give away.
 
-### Where the gap at 10 Hz comes from
+#### Where the gap at 10 Hz comes from
 
 The connectome depends much more on its input gain. On the tuning seeds its accuracy with STDP + WTA goes from 0.402 at twice its 10 Hz gain to 0.705 at half of it. The configuration model peaks at 0.75 times its gain (0.736) and moves less. The calibration to 10 Hz, kept from the published work, therefore puts the connectome far from its best in this task. That is why H3.2 gives each wiring its own best gain.
 
 The best gain of the connectome sat at the lowest point of the grid, so after the confirmatory run we went further down. This step is exploratory, and its rule was written into the preregistration first. On the tuning seeds the connectome peaked at 0.25 times its 10 Hz gain, with 0.763. On the 80 confirmatory seeds that gain gives 0.696. It stays 0.029 behind the configuration model at its best gain (95% CI from −0.060 to +0.003, p = 0.071), and no better than the connectome at 0.5 (−0.010, p = 0.45). The 0.763 was partly luck in the choice. A lower gain does not rescue the connectome.
 
-### What plasticity adds
+#### What plasticity adds
 
 At the best gains, STDP + WTA adds +0.246 to the connectome and +0.231 to the configuration model, each against its own static arm. At the gains for 10 Hz it adds +0.061 to the connectome and +0.270 to the configuration model. The Erdős–Rényi graph gets nothing from it (−0.008, p = 0.64), as with the published songs, and it ends 0.295 below the configuration model.
 
@@ -311,11 +319,11 @@ Without learning, the wirings are close. The static connectome and the static co
 
 At the best gains the connectome is the cheaper of the two. It needs 7,188 spikes per correct answer against 10,549 for the configuration model (difference −3,361, p = 8 × 10⁻⁶). At 0.25 times its gain it needs 5,579. It then fires at 12.3 Hz, against 22.8 Hz for the configuration model at its best gain. So the connectome reaches almost the same accuracy with about half the spikes. At the gains for 10 Hz it needs more, 12,012 against 10,785.
 
-### A hint about the published lead
+#### A hint about the published lead
 
 This part is exploratory. Before 250 ms the pulses have not all arrived, so the number heard so far still names the class. At 100 ms the 25 ms song has had four pulses and the 65 ms song two. In that window, at the best gains, the connectome is ahead by +0.104 (p = 1.4 × 10⁻¹¹), and at 50 ms by +0.082. Once every pulse is in and only the timing is left, the lead is gone. This fits the idea that the connectome is good at reading how much input arrives, and that part of its published lead came from the strength of the pulses. Experiments E1 and E2 of the revision test this with the published songs.
 
-### What changes in our conclusions
+#### What changes in our conclusions
 
 - **The connectome with STDP beats the configuration model only with the published songs**, where the strength of the pulses changes with the class. When only the interval changes, the two are equivalent at their best gains, and the connectome is worse at the published operating point. A lower gain, tried afterwards, does not change this.
 - **Plasticity does not pay off only on the biological wiring.** With these songs it helps the configuration model as much as the connectome, or more.
@@ -357,6 +365,10 @@ This project looks for a path toward **edge AI**, machine learning that runs ins
 The song of the fly is the **test bench, not the application**. What the project suggests is more general, although it rests on one circuit and one task, so it is a hypothesis to test.
 
 > With the same number of neurons, **a well-organized wiring plus a local learning rule (STDP)** recognizes *how often a beat repeats* in a signal better than a random wiring does.
+
+The 2027 revision makes this sharper (Section 13). The well-organized wiring does not have to be the real one. A random wiring that keeps the number of connections entering and leaving each neuron, the configuration model, learns as well with STDP. It does so in both tasks. The Erdős–Rényi graph, the plain random network that many spiking models use, does not learn at all. With STDP it ends 0.325 below the configuration model on the published songs and 0.295 below it on the interval-only songs. For someone who builds a spiking network, that suggests a cheap recipe. Copy the degree sequence of a real circuit, not its exact wiring.
+
+One caution comes with it. Our Erdős–Rényi graph also lets a neuron send excitatory and inhibitory connections at once, which real neurons do not (Dale's principle). The gap may come from the degrees, from the signs, or from both. Experiment E5 of the revision, a random graph in which every neuron keeps one sign, would tell them apart.
 
 We do not yet know over what range of rhythms this holds. The neurons and synapses of the model act on time scales of milliseconds to tens of milliseconds, and the intervals we tested go from 25 to 65 ms. We expect the advantage to hold for beats that repeat every few tens of milliseconds and to fade for rhythms of hundreds of milliseconds, such as the beat of a piece of music. That is a hypothesis to test.
 

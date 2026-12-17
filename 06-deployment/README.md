@@ -154,6 +154,33 @@ python 06-deployment/check_stats.py               # a few seconds
 
 `check_stats.py` tests every function of `snnlib/stats.py` against an independent computation. It also recomputes two published numbers from the stored runs, the decisive contrast and its interaction with plasticity.
 
+### Running the 2027 revision
+
+The pipeline above rebuilds the published study. The experiments of the revision run apart, with the scripts below, in the order the [preregistration](../05-evaluation/preregistration.md) gives. Every result is already stored, so you only need these commands to run them again. The runners refuse to start from uncommitted code, and each output line records the commit. They also skip the jobs already in their output file, so a run that stops can be started again.
+
+```bash
+# 1. Input gain of each new arm, 10 Hz on seeds 0 to 4
+python 03-data-preparation/calibrate_revision.py --import-published
+python 03-data-preparation/calibrate_revision.py --experiment e3_main --workers 5
+
+# 2. E3 only: check the new songs before any network runs
+python 04-modeling/e3_stimulus_check.py --workers 8
+
+# 3. Network runs, one experiment at a time (the names are in revision_specs.py)
+python 04-modeling/revision_runner.py --exp e3_main --seeds 15-94 --workers 6
+python 04-modeling/revision_runner.py --exp e3_tuning --seeds 100-109 --workers 6
+python 04-modeling/revision_runner.py --select-best e3_tuning
+python 04-modeling/revision_runner.py --exp e3_best --seeds 15-94 --workers 6
+
+# 4. Input-only ceiling at every gain a task uses
+python 04-modeling/input_ceiling_runner.py --task interval4 --seeds 15-94 --workers 6
+
+# 5. Analysis (reads the stored runs, simulates nothing)
+jupyter nbconvert --to notebook --execute --inplace 05-evaluation/02-revision-analysis.ipynb
+```
+
+On our Apple M4 a static run takes about 70 s and a run with STDP about 2 min, per worker. The 1,480 network runs of E3 took about four and a half hours on nine workers, and its 1,040 ceiling runs almost two hours on six.
+
 ## 7. How the framework is organized
 
 Every phase imports the shared library `snnlib/`. The data flow through the repository, from top to bottom:

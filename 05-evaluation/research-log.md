@@ -170,6 +170,16 @@ The next experiments go back to the published songs. E2 measures the input-only 
 
 ---
 
+## Keeping the revision in one place (16 December 2026)
+
+The revision adds a second task, the interval-only songs, to the published one. The discussion will use both, so we tidied the repository to keep them apart and easy to find. Sections 1 to 12 of [`results.md`](results.md) keep the published numbers. Every result of the revision goes into Section 13, one subsection per experiment. The revision notebook now has one part per experiment as well. The README gained a short section on the two tasks, the experiments and where each one lives, and the [reproduction guide](../06-deployment/README.md) gained the commands that run them. The published scripts, notebooks and outputs were not touched.
+
+We also wrote the preregistration of E2 and E1, before running either. The six published arms belong to both experiments, so both sections had to be fixed before those arms ran on new seeds. The matched optimization of E1 starts at a quarter of the calibrated gain, because in E3 the grid stopped too early.
+
+Last, the next steps in the results gained a note on what the configuration model suggests for anyone who builds spiking networks. It comes with a caution about Dale's principle, which experiment E5 would settle.
+
+---
+
 ## Where the phase stands
 
 ```

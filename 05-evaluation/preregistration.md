@@ -200,7 +200,7 @@ In the published task the connectome with STDP beat the configuration model by +
 
 ### Arms
 
-Five wirings, described in the table at the top of `snnlib/graph.py`:
+Four of the five wirings form a two-by-two design. The table at the top of `snnlib/graph.py` describes them.
 
 | | Real weights of each neuron | Weights drawn within the polarity |
 |---|---|---|
@@ -224,7 +224,7 @@ Seeds 0 to 14 are exploratory. They contain the 60 published runs, which must co
 
 ### Matched optimization
 
-The connectome and the configuration model, static and with STDP + WTA, run at 0.25, 0.375, 0.5, 0.75, 1, 1.5 and 2 times their gain, on the tuning seeds 100 to 109. In E3 the grid stopped too early for one arm, so this grid starts lower. If the best multiplier of an arm is at an end of the grid, we add the next point beyond it (0.125 below, 3 above) and repeat, down to 0.0625 or up to 4. The best multiplier has the highest mean accuracy at 250 ms. On a tie we keep the one closest to 1. The four winners then run on seeds 15 to 94. This part is secondary.
+The connectome and the configuration model, static and with STDP + WTA, run at 0.25, 0.375, 0.5, 0.75, 1, 1.5 and 2 times their gain, on the tuning seeds 100 to 109. In E3 the grid stopped too early for one arm, so this grid starts lower. If the best multiplier of an arm is at an end of the grid, we add the next point beyond it, 0.125 below or 3 above. We repeat that as needed, down to 0.0625 or up to 4. The best multiplier has the highest mean accuracy at 250 ms. On a tie we keep the one closest to 1. The four winners then run on seeds 15 to 94. This part is secondary.
 
 ### Confirmatory hypotheses (Holm, k = 6)
 
