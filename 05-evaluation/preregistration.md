@@ -2,7 +2,7 @@
 
 We wrote this file before running any of the experiments it describes. Git keeps the date of every version, so the history shows which rules existed before which runs. If we change a rule after a run, the old text stays and a dated note goes under [Deviations](#deviations).
 
-The sections for E2, E1, E4 and E5 will be added here before each of them runs.
+E3 came first. The sections for E2 and E1 were written after E3 and before either of them ran. The sections for E4 and E5 will be added before they run, if they run at all.
 
 ---
 
@@ -141,6 +141,128 @@ We also report the total-count accuracy of `omar_level`. If a check fails, we ch
 ### What we expect
 
 From the pilot we expect E3-NO. On seeds 0 to 9, with the gains calibrated for `interval4`, the connectome with STDP scored 0.46 and the configuration model 0.74. With other gains and with eight pulses read at 500 ms the two were close (five seeds each). We write this down so that a reader can compare it with what the run gives.
+
+---
+
+## E2. How much does the input tell on its own?
+
+*Written on 16 December 2026, after E3 and before any run of E2 or E1.*
+
+### Question
+
+The published ceiling, 0.223, reads the Poisson spikes of the input over the whole 500 ms presentation. The networks are read in another way. Their input neurons are LIF neurons, driven with the gain of each arm, and the readout counts spikes over 250 ms. E2 measures the ceiling the way the networks are read. It asks how much the input layer alone tells in the published task, and how much each network adds above its own input.
+
+### Measures
+
+`evaluation.input_ceiling()` simulates the network with every recurrent weight at zero and no WTA pool, so only the 123 input neurons fire. It uses the same training and test songs as `experiment()`, with the same seeds. For each window (25, 50, 100, 250 and 500 ms) it gives four numbers.
+
+- The usual readout on the 123 input neurons. This is the ceiling.
+- A readout with one feature, the total spike count of the input layer.
+- The same two readouts on the Poisson input spikes. That is how the published ceiling was computed.
+- The input spikes of each class.
+
+It runs at the five gains of the published arms, on seeds 0 to 94. The two controls with STDP share one gain, so the six arms need five gains (10.075, 6.334, 5.088, 17.556 and 15.062 nA). The gains of the new arms of E1 are added once E1 has calibrated them.
+
+### Networks
+
+The six published arms run again with the published gains, on seeds 0 to 94. They are also six of the twenty arms of E1, so they are stored with E1 (`04-modeling/outputs/revision/e1.jsonl`). Seeds 0 to 14 can be set beside the published runs. Seeds 15 to 94 carry the test.
+
+### Confirmatory hypotheses (Holm, k = 6)
+
+For each published arm, the accuracy minus the ceiling at the same gain and seed is above zero, at 250 ms. The six arms are the connectome, the configuration model and the Erdős–Rényi graph, each static and with STDP + WTA (H2.1 to H2.6). Each test is the paired t-test of the common rules, on seeds 15 to 94.
+
+### Secondary analyses
+
+- The same difference at every window.
+- The total-count ceiling, and the Poisson ceiling of the published method.
+- The input neurons inside each network (`input_lif_accuracy_vs_window`), where they also get inhibitory feedback.
+- The ceilings of the new arms of E1, once they exist.
+
+### Decision rules
+
+- We write that an arm computes something beyond its input only if its hypothesis holds after Holm, with a positive estimate. For an arm that fails, the claim goes.
+- The texts replace 0.223 with the ceiling of each arm at 250 ms, and say how it was measured.
+- If the input alone beats a network at some window, we say so.
+
+### What we expect
+
+From the pilots, a ceiling of 0.37 to 0.47 at 250 ms, depending on the gain. At 25 ms it should reach 0.47 to 0.53 and beat every network. The Erdős–Rényi graph with STDP should end close to its ceiling.
+
+---
+
+## E1. Wiring, weights, WTA and STDP, one at a time
+
+*Written on 16 December 2026, after E3 and before any run of E2 or E1.*
+
+### Question
+
+In the published task the connectome with STDP beat the configuration model by +0.107. The two networks differ in more than the wiring. The controls draw every weight at random within its polarity, and the arms with plasticity add STDP and the WTA pool at once. E1 takes these apart, with the published songs and 80 new seeds.
+
+### Arms
+
+Five wirings, described in the table at the top of `snnlib/graph.py`:
+
+| | Real weights of each neuron | Weights drawn within the polarity |
+|---|---|---|
+| Real wiring | connectome (K) | connectome with shuffled weights (Ks) |
+| Configuration wiring | configuration model with tied weights (Ft) | configuration model (F) |
+
+The Erdős–Rényi graph (R) runs too, as a reference.
+
+Each wiring runs in four modes, which makes twenty arms.
+
+- **Static.** No WTA pool and no STDP.
+- **WTA only (`wta`).** The pool without STDP, at the gain of the STDP arm of the same wiring. This is the main version.
+- **WTA only, recalibrated (`wta_recal`).** The pool without STDP, with its own gain for 10 Hz. Secondary.
+- **STDP + WTA (`stdp`).**
+
+### Gains and seeds
+
+The static and STDP arms follow the published rule, 10 Hz over the whole presentation, averaged over seeds 0 to 4. K, F and R keep their published gains. Ks and Ft get their own, and so do the five `wta_recal` arms. That makes nine new calibrations.
+
+Seeds 0 to 14 are exploratory. They contain the 60 published runs, which must come out identical. If one of them differs, we stop and find out why before any analysis. Seeds 15 to 94 are confirmatory.
+
+### Matched optimization
+
+The connectome and the configuration model, static and with STDP + WTA, run at 0.25, 0.375, 0.5, 0.75, 1, 1.5 and 2 times their gain, on the tuning seeds 100 to 109. In E3 the grid stopped too early for one arm, so this grid starts lower. If the best multiplier of an arm is at an end of the grid, we add the next point beyond it (0.125 below, 3 above) and repeat, down to 0.0625 or up to 4. The best multiplier has the highest mean accuracy at 250 ms. On a tie we keep the one closest to 1. The four winners then run on seeds 15 to 94. This part is secondary.
+
+### Confirmatory hypotheses (Holm, k = 6)
+
+All at 250 ms, on seeds 15 to 94. Each test is the paired t-test of the common rules.
+
+| Id | Contrast | What it asks |
+|---|---|---|
+| H1.1 | K with STDP − F with STDP | Does the published lead replicate? |
+| H1.2 | K with STDP − Ft with STDP | Does it hold when the control has the weights of the connectome? |
+| H1.3a | K with STDP − K with WTA only | Does STDP help the connectome? |
+| H1.3b | F with STDP − F with WTA only | Does STDP help the configuration model? |
+| H1.4 | (K STDP − K WTA) − (F STDP − F WTA) | Does STDP help the connectome more? We also run the TOST with ±0.05. |
+| H1.5 | K with STDP − Ks with STDP | Do the weights explain the lead? Tested for equivalence with the TOST (±0.05). |
+
+### Secondary analyses
+
+- K − F, K − Ft and Ks − F, static and with WTA only.
+- What the WTA pool alone adds to each wiring (WTA only − static).
+- The same contrasts with `wta_recal`.
+- R in its four modes, against every other wiring.
+- Spikes per correct answer, K against F and K against Ft.
+- Every window and every pair of songs.
+- The firing rate of each population and the exact number of synaptic events.
+- The matched optimization.
+- The interaction with fifteen pairs on seeds 0 to 14, to set beside the published one, which had five.
+- The repeated-measures ANOVA and the mixed model over the twenty arms (seeds 15 to 94).
+
+### Decision rules
+
+- **The published lead.** It counts as replicated if H1.1 is significant and positive after Holm. If not, we report that it did not replicate.
+- **"The wiring adds something beyond the degrees and the weights."** Only if H1.1 and H1.2 are significant and positive and H1.5 shows equivalence.
+- **"STDP helps both networks."** Only if H1.3a and H1.3b are significant and positive.
+- **"The wiring is the substrate of learning",** the claim behind the published title. Only if H1.4 is significant and positive, with an estimate of 0.05 or more. If H1.4 shows equivalence, the claim leaves the title, the abstract and the conclusions. In its place we write that the local rule works on any network that keeps the degrees and the signs of the connectome.
+- **The weights.** If H1.5 does not show equivalence, the weights matter, and we report by how much.
+
+### What we expect
+
+From the pilots and from the C version of the model, we expect about +0.09 for H1.1 and +0.06 for H1.2. For H1.3a and H1.3b we expect +0.26 to +0.29, and for H1.4 about +0.02, probably equivalent. For H1.5 we expect a difference close to zero.
 
 ---
 

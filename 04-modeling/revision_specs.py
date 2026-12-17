@@ -49,6 +49,10 @@ WTA_INH = 0.6
 SEEDS = {'calibration': range(0, 5), 'exploratory': range(0, 15),
          'confirmatory': range(15, 95), 'tuning': range(100, 110)}
 MULTIPLIERS = (0.5, 0.75, 1.0, 1.5, 2.0)
+# E1 starts lower, because in E3 the grid above stopped too early for one arm.
+# An arm whose best multiplier lies at an end gets the next point beyond it
+# (0.125 below, 3.0 above), down to 0.0625 or up to 4.0 (see the preregistration).
+E1_MULTIPLIERS = (0.25, 0.375, 0.5, 0.75, 1.0, 1.5, 2.0)
 
 
 def key(task, wiring, mode, mapping='subtype'):
@@ -69,8 +73,8 @@ def _arms(task, wirings, modes, rule=None, mapping='subtype'):
     return out
 
 
-def _tuning(task, wirings, modes):
-    return [(key(task, w, m), f'x{x}') for w in wirings for m in modes for x in MULTIPLIERS]
+def _tuning(task, wirings, modes, multipliers=MULTIPLIERS):
+    return [(key(task, w, m), f'x{x}') for w in wirings for m in modes for x in multipliers]
 
 
 K, KS, F, FT, R, RD = WIRINGS
@@ -91,7 +95,7 @@ EXPERIMENTS = {
     'e3_low_check': [(key('interval4', K, 'stdp'), 'x0.25')],
     # E1. Wiring, weights, WTA and STDP, one at a time (original task)
     'e1': _arms('original', [K, KS, F, FT, R], ['static', 'wta', 'wta_recal', 'stdp']),
-    'e1_tuning': _tuning('original', [K, F], ['static', 'stdp']),
+    'e1_tuning': _tuning('original', [K, F], ['static', 'stdp'], E1_MULTIPLIERS),
     'e1_best': _arms('original', [K, F], ['static', 'stdp'], rule='best'),
     # E4 and E5, only if phase 7 asks for them
     'e4': _arms('original', [K, F], ['static', 'stdp'], mapping='random'),
