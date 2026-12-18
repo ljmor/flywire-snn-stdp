@@ -97,8 +97,10 @@ EXPERIMENTS = {
     'e1': _arms('original', [K, KS, F, FT, R], ['static', 'wta', 'wta_recal', 'stdp']),
     # Three arms did best at 2.0, the top of the grid, so each one gets the next
     # point, 3.0, by the rule above. The connectome with STDP peaked inside the grid.
+    # Both static arms then did best at 3.0, so they get 4.0, the last point allowed.
     'e1_tuning': _tuning('original', [K, F], ['static', 'stdp'], E1_MULTIPLIERS)
-                 + [(key('original', w, m), 'x3.0') for w, m in [(K, 'static'), (F, 'static'), (F, 'stdp')]],
+                 + [(key('original', w, m), 'x3.0') for w, m in [(K, 'static'), (F, 'static'), (F, 'stdp')]]
+                 + [(key('original', w, 'static'), 'x4.0') for w in [K, F]],
     'e1_best': _arms('original', [K, F], ['static', 'stdp'], rule='best'),
     # E4 and E5, only if phase 7 asks for them
     'e4': _arms('original', [K, F], ['static', 'stdp'], mapping='random'),
