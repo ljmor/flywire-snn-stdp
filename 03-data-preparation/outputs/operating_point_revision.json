@@ -407,6 +407,30 @@
   "seconds": 30.3,
   "source": "calibrate_revision.py"
  },
+ "original|configuration|static|random": {
+  "task": "original",
+  "wiring": "configuration",
+  "mode": "static",
+  "mapping": "random",
+  "w_input": 5.7109375,
+  "rate": 10.208555286521388,
+  "rate_sd": 0.6405477875168593,
+  "input_rate": 33.542113821138216,
+  "readout_rate": 7.636845878136201,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 30.3,
+  "source": "calibrate_revision.py"
+ },
  "original|configuration|static|subtype": {
   "task": "original",
   "wiring": "configuration",
@@ -455,6 +479,30 @@
    "3.0": 0.657,
    "4.0": 0.6439999999999999
   }
+ },
+ "original|configuration|stdp|random": {
+  "task": "original",
+  "wiring": "configuration",
+  "mode": "stdp",
+  "mapping": "random",
+  "w_input": 15.0625,
+  "rate": 10.13552865213882,
+  "rate_sd": 0.5979025584966202,
+  "input_rate": 41.99349593495935,
+  "readout_rate": 6.624301075268816,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 28.6,
+  "source": "calibrate_revision.py"
  },
  "original|configuration|stdp|subtype": {
   "task": "original",
@@ -600,6 +648,30 @@
   "seconds": 19.7,
   "source": "calibrate_revision.py"
  },
+ "original|connectome|static|random": {
+  "task": "original",
+  "wiring": "connectome",
+  "mode": "static",
+  "mapping": "random",
+  "w_input": 7.581250000000001,
+  "rate": 9.939435028248587,
+  "rate_sd": 0.8127736344763393,
+  "input_rate": 44.746016260162605,
+  "readout_rate": 6.103225806451613,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 24.0,
+  "source": "calibrate_revision.py"
+ },
  "original|connectome|static|subtype": {
   "task": "original",
   "wiring": "connectome",
@@ -648,6 +720,30 @@
    "3.0": 0.667,
    "4.0": 0.666
   }
+ },
+ "original|connectome|stdp|random": {
+  "task": "original",
+  "wiring": "connectome",
+  "mode": "stdp",
+  "mapping": "random",
+  "w_input": 15.0625,
+  "rate": 10.349313962873286,
+  "rate_sd": 0.8407442178040456,
+  "input_rate": 42.63804878048781,
+  "readout_rate": 6.790609318996415,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 28.6,
+  "source": "calibrate_revision.py"
  },
  "original|connectome|stdp|subtype": {
   "task": "original",
