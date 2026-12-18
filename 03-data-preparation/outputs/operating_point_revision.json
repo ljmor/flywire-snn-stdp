@@ -816,6 +816,54 @@
   "seconds": 23.5,
   "source": "calibrate_revision.py"
  },
+ "original|er_dale|static|subtype": {
+  "task": "original",
+  "wiring": "er_dale",
+  "mode": "static",
+  "mapping": "subtype",
+  "w_input": 2.28203125,
+  "rate": 9.96590799031477,
+  "rate_sd": 5.890412176437242,
+  "input_rate": 18.754471544715447,
+  "readout_rate": 8.997275985663082,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 30.1,
+  "source": "calibrate_revision.py"
+ },
+ "original|er_dale|stdp|subtype": {
+  "task": "original",
+  "wiring": "er_dale",
+  "mode": "stdp",
+  "mapping": "subtype",
+  "w_input": 10.075000000000001,
+  "rate": 9.680774818401938,
+  "rate_sd": 0.33410075054908794,
+  "input_rate": 35.07772357723577,
+  "readout_rate": 6.881648745519714,
+  "converged": true,
+  "target_hz": 10.0,
+  "wta_inh": 0.6,
+  "window_ms": null,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": 21.1,
+  "source": "calibrate_revision.py"
+ },
  "original|er|static|subtype": {
   "task": "original",
   "wiring": "er",
