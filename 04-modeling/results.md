@@ -83,7 +83,7 @@ The **spikes per correct classification** are all the spikes the network fires d
 
 That +0.309 compares the fifteen plastic seeds with the five static ones. The strictly paired contrast, on the five seeds both arms share, gives +0.314 with the same p-value. We report +0.309 because it is the value the tables and notebooks use.
 
-**Update, December 2026.** With 80 new seeds per arm, plasticity helps the configuration model too, by 0.226 against its static arm (p = 2 × 10⁻²⁶). The connectome gains 0.334. Part of that extra comes from the WTA pool, and STDP alone adds only 0.045 more to the connectome than to the configuration model. The Erdős–Rényi graph still gets nothing. The details are in Section 13.3 of the [phase 05 results](../05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1).
+**Update, December 2026.** With 80 new seeds per arm, plasticity helps the configuration model too, by 0.226 against its static arm (p = 2 × 10⁻²⁶). The connectome gains 0.334. Part of that extra comes from the WTA pool, and STDP alone adds only 0.045 more to the connectome than to the configuration model. With a random channel mapping the extra is gone, and plasticity adds as much to both. The Erdős–Rényi graph still gets nothing. The details are in Section 13.3 of the [phase 05 results](../05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1).
 
 ### The connectome against each control
 
@@ -181,6 +181,8 @@ Two consequences follow.
 
 1. **The main results use the anchored mapping, the least favorable one for the accuracy of the connectome.** With any other its accuracy would be as high or higher. The control networks, however, ran only with the anchored mapping, so we do not know how they would do with the others.
 2. **The accuracy of the connectome does not depend on the mapping, but its gain from plasticity does.** With all four, the connectome with plasticity stays between 0.880 and 0.920, far above the input-only ceiling (0.223) and above every arm of the random network. Its gain from plasticity is +0.314 on these five seeds with the anchored mapping and between +0.142 and +0.216 with the others, because the static connectome does worst with the anchored one.
+
+**Update, December 2026.** Experiment E4 of the 2027 revision ran the configuration model with a random mapping too, each arm at its own gain for 10 Hz, on 80 new seeds. The random mapping lifts the static connectome by 0.134 and barely moves the static configuration model. With plasticity the connectome leads by 0.073, as much as with the anchored mapping. Without plasticity it now leads as well, by 0.097. So the anchored mapping is what kept the static connectome behind the control. The details are in Section 13.4 of the [phase 05 results](../05-evaluation/results.md#134-a-random-channel-mapping-e4).
 
 ---
 
@@ -333,6 +335,8 @@ The revision also measured the input-only ceiling the way the networks are read,
 
 Last, experiment E1 ran the published songs again on 80 new seeds and changed one thing at a time. The lead of conclusion 1 replicates, smaller, at +0.081. It comes from where the connections go. With its weights shuffled the connectome scores the same, and the real weights do not help the configuration model. Conclusion 2 does not hold, even for the published songs. With more seeds plasticity helps the configuration model too, and STDP alone adds only 0.045 more to the connectome. So the phrase "the right substrate for plasticity" in conclusion 4 goes. What stays is that without learning the real wiring gives no advantage, and that with STDP it learns with the fewest spikes. At the best gain of each wiring the lead is +0.050 ([Section 13.3](../05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1)).
 
+Experiment E4 then gave every input neuron a random channel. The lead with STDP held at +0.073. Without learning the connectome now leads too, by 0.097, and STDP helps both wirings equally. So conclusion 4 holds for the anchored mapping only. On the published songs the real wiring helps with and without learning, and the anchored mapping is what held the static connectome back ([Section 13.4](../05-evaluation/results.md#134-a-random-channel-mapping-e4)).
+
 ---
 
 ## Limitations
@@ -346,7 +350,7 @@ Last, experiment E1 ran the published songs again on 80 new seeds and changed on
 - **Seeds added after a first result.** The plastic arms went from five to fifteen seeds after a non-significant first contrast with the degree-preserving control. On the ten added seeds alone the connectome leads by +0.083, with p = 0.0593.
 - **Plasticity comes with the WTA layer.** The arms with plasticity add STDP and the winner-take-all inhibition at once, and no static arm has that inhibition. The gain we attribute to plasticity is that of the two together. The 2027 revision ran the pool without STDP, and STDP makes almost all of the gain.
 - **Spike counts leave out the WTA pool.** They cover the 1,239 neurons of the circuit, not the 50 interneurons of the plastic arms.
-- **The robustness checks cover part of the comparison.** The channel mappings were run only on the connectome, and the threshold sweep compares it only with the random network.
+- **The robustness checks cover part of the comparison.** The channel mappings were run only on the connectome, and the threshold sweep compares it only with the random network. The 2027 revision ran the configuration model with a random mapping too (phase 05, Section 13.4).
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier, synthetic songs.** The result should be checked with other carriers and with recorded natural songs.
 - **No synaptic delays.** All transmission is instantaneous. In a temporal task, delays proportional to anatomical distance would give the spatial structure of the connectome an extra dynamic consequence, and could widen the advantage observed.

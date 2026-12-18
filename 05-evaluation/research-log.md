@@ -216,6 +216,20 @@ Our plan ran E4 only if E3 came out in favor of the connectome. It did not, so E
 
 ---
 
+## Experiment E4: the analysis (18 December 2026)
+
+Part 4 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers E4. All three preregistered tests settled.
+
+The lead of the connectome with STDP + WTA survives a random mapping, at +0.073 against +0.081 with the published one. The two are equivalent (TOST p = 0.001). So the lead does not depend on which input neuron hears which channel.
+
+The surprise was without learning. With a random mapping the static connectome beats the static configuration model by 0.097 (Holm p = 1.8 × 10⁻¹⁴). The random mapping lifts the static connectome by 0.134 and barely moves the control. With the published mapping the static connectome had been 0.028 behind. So the published finding that the wiring helps only when the network learns came from the mapping we chose. With a random mapping STDP adds as much to the configuration model as to the connectome, and the published interaction is gone (−0.024, p = 0.098).
+
+This changes the account that E1 had left us with. On the published songs the real wiring helps with and without learning. What it does not do is help learning more than it helps a static network. The sentence "without learning the real wiring gives no advantage" now carries "with the published mapping" in Section 13.3, in the README and in the phase 04 report.
+
+The results are in Section 13.4 of [`results.md`](results.md), with the figure `docs/figures/05-revision-channel-mapping.png`. Sections 4, 11 and 12, the limitations, the README and the phase 03 and 04 reports carry notes.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -227,7 +241,7 @@ Our plan ran E4 only if E3 came out in favor of the connectome. It did not, so E
   research-log.md                   this document
 ```
 
-Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended` and `05-revision-weights-2x2`.
+Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended`, `05-revision-weights-2x2` and `05-revision-channel-mapping`.
 
 ---
 
@@ -236,7 +250,7 @@ Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-
 - **The operating point is matched before learning**, not after, so accuracy must always be read together with the spikes per correct classification.
 - **The advantage over the degree-preserving control is the narrowest** of the set (+0.107). It is significant with fifteen seeds, but it should always be reported with its effect size. On 80 new seeds it is +0.081.
 - **The readout is linear.** A non-linear decoder could change the order of the topologies, and not necessarily in the same way for all of them.
-- **What does the real wiring do with the published songs?** E1 places the lead in where the connections go, not in their weights. With songs that differ only in the interval the lead disappears (E3), and in the published songs the class is also carried by how much input arrives (E2). So the real wiring may be better at reading how much input arrives. No experiment has tested that directly.
+- **What does the real wiring do with the published songs?** E1 places the lead in where the connections go, not in their weights, and E4 shows it with and without learning once the mapping is random. With songs that differ only in the interval the lead disappears (E3), and in the published songs the class is also carried by how much input arrives (E2). So the real wiring may be better at reading how much input arrives. No experiment has tested that directly.
 - **Why does the WTA pool help the connectome and hurt the configuration model?** Without STDP it moves them in opposite directions, by about 0.03 each. We have not looked into it.
 - **Is the readout short of training songs?** It fits one weight per neuron and class from 100 songs. On the input layer, a single sum of spikes beats the full readout of the 123 neurons. A readout with fewer features, or more training songs, might read the networks differently.
 

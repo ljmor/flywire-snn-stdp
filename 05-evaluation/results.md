@@ -1,6 +1,6 @@
 # Phase 05 results: comparative evaluation of the three wirings
 
-Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the twelve `docs/figures/05-*.png`, shown in their sections
+Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the thirteen `docs/figures/05-*.png`, shown in their sections
 
 ---
 
@@ -99,7 +99,7 @@ The +0.309 compares the fifteen plastic seeds with the five static ones. On the 
 
 The left panel draws each topology from static to plastic, and the lines of the connectome and of the configuration model cross. The right panel sorts the gains by size and marks the significant one.
 
-**Update, December 2026.** With 80 seeds per arm, plasticity helps the configuration model too, and by a lot (+0.226 against its static arm). The interaction against it is now significant, +0.109 [+0.076, +0.142], but about 0.06 of it comes from the WTA pool and not from STDP. STDP alone adds 0.045 more to the connectome than to the configuration model, less than the 0.05 we required before calling the wiring the substrate of learning (Section 13.3).
+**Update, December 2026.** With 80 seeds per arm, plasticity helps the configuration model too, and by a lot (+0.226 against its static arm). The interaction against it is now significant, +0.109 [+0.076, +0.142], but about 0.06 of it comes from the WTA pool and not from STDP. STDP alone adds 0.045 more to the connectome than to the configuration model, less than the 0.05 we required before calling the wiring the substrate of learning (Section 13.3). With a random channel mapping the interaction is gone (−0.024, p = 0.098), because the published mapping is what held the static connectome back (Section 13.4).
 
 ---
 
@@ -257,6 +257,8 @@ We checked the result against the three sources of variation of the design.
 
 With all four mappings the connectome with plasticity stays between 0.880 and 0.920, far above the input-only ceiling. The main results use the anchored mapping, which on this task is the **least favorable** of the four for the accuracy of the connectome, with and without plasticity. Only the connectome was run with the four mappings, and the controls used the anchored one. These runs show that the accuracy of the connectome does not depend on the mapping, not that its advantage over the controls does not. Its gain from plasticity also varies, from +0.142 to +0.314 on these five seeds. The anchored arm with plasticity is the main arm on its first five seeds, which the code reproduces exactly, so it gives 0.880 here against 0.875 over fifteen seeds.
 
+**Update, December 2026.** The 2027 revision ran the configuration model with a random mapping too, each arm at its own gain, on 80 new seeds. The lead of the connectome with plasticity holds, at +0.073. Without plasticity the connectome now leads as well, by 0.097, because the random mapping lifts its static arm and leaves the control where it was (Section 13.4).
+
 **Contact threshold.** The subgraph keeps only connections formed by at least 5 synaptic contacts. We rebuilt it at thresholds of 1, 3, 5 and 10 contacts and recalibrated the operating point at each one. The advantage of the connectome over the random network, both with plasticity, holds across the usable range, with **+0.680** at ≥ 3, **+0.397** at ≥ 5 and **+0.370** at ≥ 10 contacts. These are the values the notebook prints. The sweep compares the connectome only with Erdős–Rényi, with three seeds per arm and no statistical test. At threshold 1 the random network cannot be brought to the common operating point, so that row is not comparable. The details of the sweep are in [Robustness to the contact threshold](../04-modeling/results.md#10-robustness-to-the-contact-threshold) in the phase 04 results.
 
 ---
@@ -275,7 +277,7 @@ The pair of songs that sets a typical *D. melanogaster* interval against one in 
 
 The accuracy of the connectome holds across seeds, channel mappings and contact thresholds, within the limits listed below, and it is always measured against a known input-only ceiling. The accuracy reported is computed by the network, not information that arrived already solved.
 
-**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only. The revision also measured the input-only ceiling the way the networks are read, and it is higher than 0.223. The connectome with STDP + WTA stays far above its own, by 0.429. The Erdős–Rényi graph with STDP + WTA does not beat its own (Section 13.2). Finally, on 80 new seeds plasticity helps the configuration model significantly as well, so it does not pay off only on the biological wiring. The lead of the connectome with STDP + WTA replicates at +0.081, and it comes from the wiring, not from the weights (Section 13.3).
+**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only. The revision also measured the input-only ceiling the way the networks are read, and it is higher than 0.223. The connectome with STDP + WTA stays far above its own, by 0.429. The Erdős–Rényi graph with STDP + WTA does not beat its own (Section 13.2). Finally, on 80 new seeds plasticity helps the configuration model significantly as well, so it does not pay off only on the biological wiring. The lead of the connectome with STDP + WTA replicates at +0.081, and it comes from the wiring, not from the weights (Section 13.3). With a random channel mapping the connectome leads with and without plasticity, and plasticity helps both wirings equally (Section 13.4).
 
 ---
 
@@ -473,9 +475,9 @@ The published interaction compared what plasticity adds to the connectome and to
 
 The gap is the pool. Without STDP, the WTA pool helps the connectome (+0.036, p = 9 × 10⁻⁵) and hurts the configuration model (−0.027, p = 0.002). The static arms have no pool, so the published contrast counted that part as plasticity. About 0.06 of the 0.109 comes from the pool, and 0.045 from STDP.
 
-#### Without learning, the real wiring gives nothing
+#### Without learning, the real wiring gives nothing, with this mapping
 
-Static, the connectome is 0.028 behind the configuration model (p = 0.003). The best static arm is the connectome with shuffled weights, 0.609, ahead of the connectome by 0.061 (p = 8 × 10⁻¹¹). The real weights also cost the configuration wiring 0.053 (Ft − F, p = 2 × 10⁻⁶). With frozen weights, then, the real weights hurt and the real wiring does not help. Only with STDP does the wiring become an advantage.
+Static, the connectome is 0.028 behind the configuration model (p = 0.003). The best static arm is the connectome with shuffled weights, 0.609, ahead of the connectome by 0.061 (p = 8 × 10⁻¹¹). The real weights also cost the configuration wiring 0.053 (Ft − F, p = 2 × 10⁻⁶). With frozen weights, then, the real weights hurt and the real wiring does not help. With the published channel mapping, only STDP turns the wiring into an advantage. With a random mapping the static connectome leads too (Section 13.4).
 
 #### The connectome learns with the fewest spikes
 
@@ -518,9 +520,65 @@ The static arms gain the most from the search, 0.097 for the connectome and 0.07
 - **The lead comes from the wiring, not from the weights.** Shuffling the weights of the connectome leaves its accuracy where it was, and the real weights do not help the configuration model.
 - **STDP helps both wirings that keep the degrees.** "Plasticity pays off significantly only on the biological wiring" goes.
 - **"The wiring is the substrate of learning" is not supported.** STDP adds 0.045 more to the connectome, below the 0.05 we required, and part of the published interaction was the WTA pool.
-- **Without learning, the real wiring gives no advantage.** The static connectome is slightly behind the configuration model.
+- **Without learning, the real wiring gives no advantage, with the published mapping.** The static connectome is slightly behind the configuration model. With a random mapping it is ahead (Section 13.4).
 - **The connectome learns with the fewest spikes,** 26% fewer per correct answer than the configuration model.
 - **The lead does not depend on the operating point.** At the best gain of each wiring the connectome with STDP + WTA still leads, by 0.050, and the two static arms are equivalent.
+
+### 13.4 A random channel mapping (E4)
+
+Figure: `docs/figures/05-revision-channel-mapping.png`
+
+The 32 channels of the filterbank drive the 123 input neurons in blocks of three or four. Every arm above used the published mapping, which puts the JO-B neurons on the low channels and the JO-A neurons on the high ones. The published report had tried other mappings on the connectome alone (Section 11), and a random one lifted its static arm from 0.566 to 0.736. The controls never ran with another mapping. Experiment E4 runs the connectome and the configuration model, static and with STDP + WTA, with a random mapping drawn for each seed. Each arm gets its own gain for 10 Hz. The same four arms with the published mapping come from E1, on the same seeds.
+
+#### The mapping matters for the static connectome only
+
+| Arm | Published mapping | Random mapping | Random − published |
+|---|---|---|---|
+| Connectome · static | 0.548 | **0.682** | +0.134 [+0.117, +0.151] |
+| Configuration model · static | 0.576 | 0.585 | +0.009 [−0.007, +0.026] |
+| Connectome · STDP + WTA | 0.882 | **0.903** | +0.021 [+0.008, +0.034] |
+| Configuration model · STDP + WTA | 0.801 | 0.830 | +0.029 [+0.006, +0.051] |
+
+Mean accuracy at 250 ms over seeds 15 to 94. Chance is 0.200.
+
+A random mapping lifts the static connectome by 0.134 and leaves the static configuration model where it was. With STDP + WTA both wirings gain a little. In the configuration model the targets of each input neuron are random anyway, so it matters little which of them hears which channel. In the connectome it matters. The published mapping sends the song, which has one carrier, to neighbors that share many targets (Section 11), and without learning the connectome does badly with that.
+
+#### The connectome leads with and without learning
+
+Three preregistered tests, corrected together with Holm's method.
+
+| Test | Contrast | Difference [95% CI] | dz | p (Holm) | Seeds won |
+|---|---|---|---|---|---|
+| H4.1 | K − F, static, random mapping | +0.097 [+0.077, +0.117] | 1.08 | 1.8 × 10⁻¹⁴ | 70 of 80 |
+| H4.2 | K − F, STDP + WTA, random mapping | +0.073 [+0.054, +0.093] | 0.85 | 1.2 × 10⁻¹⁰ | 62 of 80 |
+| H4.3 | (K − F, STDP + WTA, random) − (K − F, STDP + WTA, published) | −0.007 [−0.034, +0.019] | −0.06 | 0.59 | 37 of 80 |
+
+The lead with learning survives a random mapping, at +0.073 (H4.2). Its size does not depend on the mapping. H4.3 is close to zero, and its 90% CI, from −0.030 to +0.015, lies inside ±0.05 (TOST p = 0.001).
+
+The static result changes. With a random mapping the static connectome beats the static configuration model by 0.097 (H4.1). By the rules fixed beforehand, the sentence "without learning the real wiring gives no advantage" holds for the published mapping only.
+
+![The channel mapping](../docs/figures/05-revision-channel-mapping.png)
+
+Plain bars use the published mapping, hatched bars a random mapping drawn for each seed. Error bars are 95% CIs.
+
+#### With a random mapping, STDP helps both wirings equally
+
+STDP + WTA adds 0.221 to the connectome and 0.245 to the configuration model, each against its static arm. The published interaction, (K STDP − K static) − (F STDP − F static), is −0.024 with a random mapping (95% CI from −0.051 to +0.004, p = 0.098), against +0.109 with the published mapping. So the larger gain of the connectome from plasticity came from the mapping, which held its static arm back, and from the WTA pool (Section 13.3). It did not come from the wiring.
+
+#### Cost, windows and ceilings
+
+With a random mapping the connectome still needs fewer spikes per correct answer than the configuration model. Static, it needs 4,383 against 6,194 (−1,811, p = 9 × 10⁻⁹). With STDP + WTA it needs 6,647 against 7,856 (−1,209, p = 4 × 10⁻¹⁰), 15% fewer.
+
+As with the published mapping, the two wirings are level at 25 ms. From 50 ms on, the connectome leads, by 0.065 to 0.127 depending on the window and the mode.
+
+All four arms score far above the input-only ceiling of their own gain, by 0.214 to 0.479 at 250 ms. The new gain, 7.58 nA for the static connectome, gives a ceiling of 0.369.
+
+#### What changes in our conclusions
+
+- **The lead of the connectome does not depend on the channel mapping.** With STDP + WTA it is +0.073 with a random mapping and +0.081 with the published one, and the two are equivalent.
+- **"Without learning the real wiring gives no advantage" holds for the published mapping only.** With a random mapping the static connectome beats the configuration model by 0.097.
+- **The wiring does not help learning more than it helps a static network.** With a random mapping STDP adds as much to the configuration model as to the connectome. The extra gain seen in the published runs came from the mapping and from the WTA pool.
+- **What stays.** On the published songs the real wiring beats the configuration model, with and without learning once the mapping is random, and it needs fewer spikes per correct answer. With interval-only songs it does not (Section 13.1).
 
 ---
 
@@ -543,7 +601,7 @@ The static arms gain the most from the search, 0.097 for the connectome and 0.07
 - **Seeds added after a first result.** The plastic arms went from five to fifteen seeds after a non-significant first contrast with the degree-preserving control. On the ten added seeds alone the connectome leads by +0.083, with p = 0.0593.
 - **Plasticity comes with the WTA layer.** No static arm has the winner-take-all inhibition, so the gain from plasticity is that of STDP and that inhibition together. The revision ran the pool without STDP. STDP makes almost all of the gain (Section 13.3).
 - **Spike counts leave out the WTA pool.** They cover the 1,239 neurons of the circuit, not the 50 interneurons of the plastic arms.
-- **The robustness checks cover part of the comparison.** The channel mappings were run only on the connectome, and the threshold sweep compares it only with the random network.
+- **The robustness checks cover part of the comparison.** The channel mappings were run only on the connectome, and the threshold sweep compares it only with the random network. The revision ran the configuration model with a random mapping too (Section 13.4). The threshold sweep is still unchanged.
 - **Selectivity and coverage summarize the response; they do not show what each neuron encodes** (Section 9).
 
 ---

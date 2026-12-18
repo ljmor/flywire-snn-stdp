@@ -273,6 +273,16 @@ The analysis is in Part 3 of the [revision notebook](../05-evaluation/02-revisio
 
 ---
 
+## Experiment E4: the runs (18 December 2026)
+
+E4 gives each input neuron a random channel, drawn anew for each seed, and runs the connectome and the configuration model, static and with STDP + WTA. Its rules went into the preregistration first. Before the runs, `check_backward_compat.py` passed in full. The four calibrations converged between 9.94 and 10.35 Hz (see the [phase 03 log](../03-data-preparation/research-log.md)). The 320 runs on seeds 15 to 94 took about 70 minutes on four processes, with one pause to let the machine cool.
+
+One detail of the ceiling runner. It takes its gains from the arms with the published mapping only, so it did not pick up the gains of E4 by itself. Three of the four were already there, 5.711 and 15.062 nA. We ran the fourth, 7.581 nA for the static connectome, with `--gains`. The ceiling uses the published mapping, which is fine here. A random mapping only changes which input neuron gets which channel, and the readout of the input layer alone treats every neuron the same way.
+
+No run used uncommitted code. The analysis is in Part 4 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.4 of the [phase 05 results](../05-evaluation/results.md#134-a-random-channel-mapping-e4).
+
+---
+
 ## Where the phase stands
 
 ```

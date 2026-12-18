@@ -156,6 +156,19 @@ One arm deserves a caution. The static configuration model with tied weights rea
 
 ---
 
+## Operating points of experiment E4 (18 December 2026)
+
+E4 gives the input neurons a random channel mapping, a new one for each seed, in the connectome and the configuration model. During the calibration each of the seeds 0 to 4 used its own mapping. All four arms converged, between 9.94 and 10.35 Hz.
+
+| Wiring | Static | STDP + WTA |
+|---|---|---|
+| Connectome, random mapping | 7.58 nA (10.08 with the published mapping) | 15.06 nA (17.56) |
+| Configuration model, random mapping | 5.71 nA (6.33) | 15.06 nA (15.06) |
+
+The mapping moves the gain of the connectome much more than that of the control. With the published mapping the static connectome needs 1.6 times the gain of the static configuration model. With a random one it needs 1.3 times. So part of the factor of two discussed above comes from which input neurons hear the song.
+
+---
+
 ## Where the phase stands
 
 ```
