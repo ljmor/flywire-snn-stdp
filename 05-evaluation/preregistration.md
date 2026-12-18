@@ -2,7 +2,7 @@
 
 We wrote this file before running any of the experiments it describes. Git keeps the date of every version, so the history shows which rules existed before which runs. If we change a rule after a run, the old text stays and a dated note goes under [Deviations](#deviations).
 
-E3 came first. The sections for E2 and E1 were written after E3 and before either of them ran. The section for E4 was written after E1 and before any run of E4. E5 will get its section before it runs, if it runs at all.
+E3 came first. The sections for E2 and E1 were written after E3 and before either of them ran. The section for E4 was written after E1 and before any run of E4, and the one for E5 after E4 and before any run of E5.
 
 ---
 
@@ -311,6 +311,54 @@ All at 250 ms, on seeds 15 to 94. Each test is the paired t-test of the common r
 ### What we expect
 
 We have no run of the configuration model with another mapping, so this part is a guess. The published runs of the connectome suggest that a random mapping helps it most without learning (0.736 against 0.566, at the published gain) and a little with STDP (0.920 against 0.880). In the configuration model the targets of the input neurons are already random, so the mapping should matter less. If both hold, H4.1 and H4.2 come out positive. The new gains may change all of this.
+
+---
+
+## E5. Why does the Erdős–Rényi graph not learn?
+
+*Written on 18 December 2026, after E4 and before any run of E5.*
+
+### Question
+
+STDP + WTA lifts the connectome and the configuration model by 0.2 to 0.3, and gives the Erdős–Rényi graph nothing, on both tasks. The Erdős–Rényi graph differs from the configuration model in two ways. It does not keep the degrees of the connectome. And almost every one of its neurons sends excitatory and inhibitory connections at once, which real neurons do not do (Dale's principle). E5 asks which of the two matters. It adds a random graph in which every neuron keeps one sign (`er_dale`, Rd).
+
+### Arms
+
+Rd, static and with STDP + WTA, with the published songs and the published mapping. In Rd each connection leaves a neuron that sends that polarity in the connectome, and goes to a random target. The number of outputs per neuron is random, as in the Erdős–Rényi graph.
+
+This choice has a side effect that we state now. The input neurons are many of the excitatory senders, so in Rd they send about 1,790 excitatory connections, against 960 in the connectome and the configuration model and 835 in the Erdős–Rényi graph (`06-deployment/check_wirings.py`, seeds 0 to 4). So Rd differs from R in more than the signs. Its input layer also reaches more of the circuit. E5 cannot separate these two.
+
+### Gains and seeds
+
+Each arm gets its own gain for 10 Hz, with the rule of the common rules, on seeds 0 to 4. The arms run on seeds 15 to 94, which makes 160 runs. The Erdős–Rényi graph and the configuration model come from E1, on the same seeds.
+
+### Confirmatory hypotheses (Holm, k = 3)
+
+All at 250 ms, on seeds 15 to 94. Each test is the paired t-test of the common rules.
+
+| Id | Contrast | What it asks |
+|---|---|---|
+| H5.1 | Rd with STDP − R with STDP | Does one sign per neuron rescue the random graph when it learns? |
+| H5.2 | F with STDP − Rd with STDP | Do the degrees add something once the signs are kept? We also run the TOST with ±0.05. |
+| H5.3 | Rd with STDP − Rd static | Does STDP help a random graph that keeps one sign per neuron? |
+
+### Secondary analyses
+
+- The static versions of H5.1 and H5.2.
+- The connectome against Rd, static and with STDP + WTA.
+- Spikes per correct answer, firing rate of each population and every window.
+- Each arm against its input-only ceiling at its own gain.
+
+### Decision rules
+
+- **Signs.** If H5.1 is significant and positive, part of the failure of the Erdős–Rényi graph comes from neurons that send both signs, or from the larger reach of the input layer that comes with Rd. The texts say so, with both readings.
+- **Degrees.** If H5.2 is significant and positive, the degrees add something beyond the signs. If the TOST shows equivalence, they add nothing once the signs are kept.
+- **Learning.** If H5.3 is significant and positive, we write that STDP works on a random graph that respects Dale's principle. The sentence "the rule needs a wiring that keeps the degrees of the connectome" then changes. If H5.3 is not significant, it stays.
+- **The limitation on Dale's principle** in the manuscript and the thesis is rewritten with the result, whatever it is.
+
+### What we expect
+
+We have no run of Rd yet, so this is a guess. With one sign per neuron, inhibition in Rd comes from real inhibitory neurons, as in the configuration model, so we expect STDP to help it at least in part. A larger reach of the input layer may help too. We expect H5.1 and H5.3 to come out positive and H5.2 to stay open.
 
 ---
 

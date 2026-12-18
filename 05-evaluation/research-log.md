@@ -230,6 +230,12 @@ The results are in Section 13.4 of [`results.md`](results.md), with the figure `
 
 ---
 
+## Experiment E5 joins the revision (18 December 2026)
+
+E5 was optional in our plan. We run it to close the experiments of the revision. STDP has never helped the Erdős–Rényi graph, and the paper says why only in passing. That graph breaks Dale's principle, since almost all of its neurons send both signs, and it does not keep the degrees. E5 adds a random graph in which every neuron keeps one sign. We wrote its rules into the [preregistration](preregistration.md) first. One side effect of that graph went into the preregistration too. Its input layer sends about twice as many excitatory connections as in the other wirings, so E5 cannot tell the signs apart from that larger reach.
+
+---
+
 ## Where the phase stands
 
 ```
