@@ -428,6 +428,34 @@
   ],
   "source": "operating_point.json"
  },
+ "original|configuration|static|subtype|best": {
+  "w_input": 19.003125,
+  "multiplier": 3.0,
+  "tuning_experiment": "e1_tuning",
+  "tuning_seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "mean_accuracy_by_multiplier": {
+   "0.25": 0.392,
+   "0.375": 0.42000000000000004,
+   "0.5": 0.446,
+   "0.75": 0.47400000000000003,
+   "1.0": 0.5509999999999999,
+   "1.5": 0.589,
+   "2.0": 0.613,
+   "3.0": 0.657,
+   "4.0": 0.6439999999999999
+  }
+ },
  "original|configuration|stdp|subtype": {
   "task": "original",
   "wiring": "configuration",
@@ -448,6 +476,33 @@
    4
   ],
   "source": "operating_point.json"
+ },
+ "original|configuration|stdp|subtype|best": {
+  "w_input": 30.125,
+  "multiplier": 2.0,
+  "tuning_experiment": "e1_tuning",
+  "tuning_seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "mean_accuracy_by_multiplier": {
+   "0.25": 0.6469999999999999,
+   "0.375": 0.6460000000000001,
+   "0.5": 0.74,
+   "0.75": 0.7579999999999999,
+   "1.0": 0.7899999999999999,
+   "1.5": 0.8190000000000002,
+   "2.0": 0.8640000000000001,
+   "3.0": 0.7830000000000001
+  }
  },
  "original|configuration|wta_recal|subtype": {
   "task": "original",
@@ -566,6 +621,34 @@
   ],
   "source": "operating_point.json"
  },
+ "original|connectome|static|subtype|best": {
+  "w_input": 30.225,
+  "multiplier": 3.0,
+  "tuning_experiment": "e1_tuning",
+  "tuning_seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "mean_accuracy_by_multiplier": {
+   "0.25": 0.445,
+   "0.375": 0.5130000000000001,
+   "0.5": 0.502,
+   "0.75": 0.5740000000000001,
+   "1.0": 0.55,
+   "1.5": 0.5770000000000002,
+   "2.0": 0.636,
+   "3.0": 0.667,
+   "4.0": 0.666
+  }
+ },
  "original|connectome|stdp|subtype": {
   "task": "original",
   "wiring": "connectome",
@@ -586,6 +669,32 @@
    4
   ],
   "source": "operating_point.json"
+ },
+ "original|connectome|stdp|subtype|best": {
+  "w_input": 13.167187499999999,
+  "multiplier": 0.75,
+  "tuning_experiment": "e1_tuning",
+  "tuning_seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "mean_accuracy_by_multiplier": {
+   "0.25": 0.755,
+   "0.375": 0.826,
+   "0.5": 0.877,
+   "0.75": 0.9030000000000001,
+   "1.0": 0.883,
+   "1.5": 0.843,
+   "2.0": 0.8130000000000001
+  }
  },
  "original|connectome|wta_recal|subtype": {
   "task": "original",
