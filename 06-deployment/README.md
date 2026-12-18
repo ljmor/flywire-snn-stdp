@@ -162,6 +162,7 @@ The pipeline above rebuilds the published study. The experiments of the revision
 # 1. Input gain of each new arm, 10 Hz on seeds 0 to 4
 python 03-data-preparation/calibrate_revision.py --import-published
 python 03-data-preparation/calibrate_revision.py --experiment e3_main --workers 5
+python 03-data-preparation/calibrate_revision.py --experiment e1 --workers 5
 
 # 2. E3 only: check the new songs before any network runs
 python 04-modeling/e3_stimulus_check.py --workers 8
@@ -171,15 +172,20 @@ python 04-modeling/revision_runner.py --exp e3_main --seeds 15-94 --workers 6
 python 04-modeling/revision_runner.py --exp e3_tuning --seeds 100-109 --workers 6
 python 04-modeling/revision_runner.py --select-best e3_tuning
 python 04-modeling/revision_runner.py --exp e3_best --seeds 15-94 --workers 6
+python 04-modeling/revision_runner.py --exp e1 --seeds 0-94 --workers 4
+python 04-modeling/revision_runner.py --exp e1_tuning --seeds 100-109 --workers 4
+python 04-modeling/revision_runner.py --select-best e1_tuning
+python 04-modeling/revision_runner.py --exp e1_best --seeds 15-94 --workers 4
 
 # 4. Input-only ceiling at every gain a task uses
 python 04-modeling/input_ceiling_runner.py --task interval4 --seeds 15-94 --workers 6
+python 04-modeling/input_ceiling_runner.py --task original --seeds 0-94 --workers 4
 
 # 5. Analysis (reads the stored runs, simulates nothing)
 jupyter nbconvert --to notebook --execute --inplace 05-evaluation/02-revision-analysis.ipynb
 ```
 
-On our Apple M4 a static run takes about 70 s and a run with STDP about 2 min, per worker. The 1,480 network runs of E3 took about four and a half hours on nine workers, and its 1,040 ceiling runs almost two hours on six.
+On our Apple M4 a static run takes about 70 s and a run with STDP about 2 min, per worker. The 1,480 network runs of E3 took about four and a half hours on nine workers, and its 1,040 ceiling runs almost two hours on six. E1 added 1,980 network runs and 1,045 ceiling runs, about eight and a half hours on four to six workers.
 
 ## 7. How the framework is organized
 

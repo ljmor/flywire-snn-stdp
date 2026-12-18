@@ -71,7 +71,7 @@ Integration window of 250 ms. Mean ± standard deviation over the seeds of each 
 
 The **spikes per correct classification** are all the spikes the network fires during the test divided by the number of correct answers, a measure of what each answer costs. The effect of topology is significant in both conditions. The ANOVA gives F = 8.39, p = 0.005 for the static arms and **F = 76.38, p < 0.00001** with plasticity.
 
-### Plasticity only pays off significantly on the biological topology
+### Plasticity helps both topologies that keep the degrees
 
 | Topology | Static | STDP + WTA | Δ | p |
 |---|---|---|---|---|
@@ -79,9 +79,11 @@ The **spikes per correct classification** are all the spikes the network fires d
 | Configuration model | 0.604 | 0.768 | +0.164 | 0.213 |
 | Erdős–Rényi | 0.444 | 0.443 | −0.001 | 0.706 |
 
-**This pattern, an interaction between topology and plasticity, is the central result of the project.** The networks have identical size, density and weight distribution, and they learn with the same rule and the same parameters. Yet the rule improves the biological wiring by **0.309**. On the control that keeps the degrees the gain is not significant, and on the random network there is none. Phase 05 tests the interaction directly. The gain of the connectome is larger than that of the random network (p = 0.0114) but not significantly larger than that of the degree-preserving control (p = 0.0988).
+**In the published runs this pattern, an interaction between topology and plasticity, was the central result of the project.** The networks have identical size, density and weight distribution, and they learn with the same rule and the same parameters. Yet the rule improves the biological wiring by **0.309**. On the control that keeps the degrees the gain is not significant, and on the random network there is none. Phase 05 tests the interaction directly. The gain of the connectome is larger than that of the random network (p = 0.0114) but not significantly larger than that of the degree-preserving control (p = 0.0988).
 
 That +0.309 compares the fifteen plastic seeds with the five static ones. The strictly paired contrast, on the five seeds both arms share, gives +0.314 with the same p-value. We report +0.309 because it is the value the tables and notebooks use.
+
+**Update, December 2026.** With 80 new seeds per arm, plasticity helps the configuration model too, by 0.226 against its static arm (p = 2 × 10⁻²⁶). The connectome gains 0.334. Part of that extra comes from the WTA pool, and STDP alone adds only 0.045 more to the connectome than to the configuration model. The Erdős–Rényi graph still gets nothing. The details are in Section 13.3 of the [phase 05 results](../05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1).
 
 ### The connectome against each control
 
@@ -329,6 +331,8 @@ The revision repeated the main comparison with songs whose pulses all have the s
 
 The revision also measured the input-only ceiling the way the networks are read, with the published songs. It is 0.350 to 0.453 at 250 ms, not 0.223. Five of the six arms beat their own ceiling. The Erdős–Rényi graph with STDP stays at its level (+0.025, p = 0.055). At 25 ms the input alone beats every network ([Section 13.2](../05-evaluation/results.md#132-how-much-the-input-tells-on-its-own-e2)).
 
+Last, experiment E1 ran the published songs again on 80 new seeds and changed one thing at a time. The lead of conclusion 1 replicates, smaller, at +0.081. It comes from where the connections go. With its weights shuffled the connectome scores the same, and the real weights do not help the configuration model. Conclusion 2 does not hold, even for the published songs. With more seeds plasticity helps the configuration model too, and STDP alone adds only 0.045 more to the connectome. So the phrase "the right substrate for plasticity" in conclusion 4 goes. What stays is that without learning the real wiring gives no advantage, and that with STDP it learns with the fewest spikes. At the best gain of each wiring the lead is +0.050 ([Section 13.3](../05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1)).
+
 ---
 
 ## Limitations
@@ -338,9 +342,9 @@ The revision also measured the input-only ceiling the way the networks are read,
 - **The operating point is matched before learning, not after.** The arms with plasticity end between 17.74 and 33.94 Hz, against 10.32 to 12.74 Hz for the static ones, so comparisons of accuracy across plasticity conditions should be read together with the spikes per correct classification. The 10 Hz target itself is a reasoned choice that we did not sweep ([phase 03 results](../03-data-preparation/results.md)).
 - **The advantage over the degree-preserving control is the narrowest** (+0.107, p = 0.0167, d = 1.02). It is significant with fifteen seeds, but it should be reported with its effect size and not with the p-value alone. Part of that narrowness is the variance of the control itself, which is the most seed-sensitive arm already in the inhibition sweep of phase 03, not only in the task.
 - **The p-values are not corrected for multiple comparisons.** Over the five contrasts of the connectome with plasticity, the Holm procedure keeps all of them below 0.05. The stricter Bonferroni correction raises the decisive one to 0.0836 (phase 05).
-- **The interaction is significant against one control only.** Tested directly, the gain of the connectome is larger than that of the random network (p = 0.0114) but not significantly larger than that of the degree-preserving control (p = 0.0988).
+- **The interaction is significant against one control only.** Tested directly, the gain of the connectome is larger than that of the random network (p = 0.0114) but not significantly larger than that of the degree-preserving control (p = 0.0988). With 80 new seeds it is larger against that control too, but about 0.06 of it comes from the WTA pool (2027 revision, phase 05).
 - **Seeds added after a first result.** The plastic arms went from five to fifteen seeds after a non-significant first contrast with the degree-preserving control. On the ten added seeds alone the connectome leads by +0.083, with p = 0.0593.
-- **Plasticity comes with the WTA layer.** The arms with plasticity add STDP and the winner-take-all inhibition at once, and no static arm has that inhibition. The gain we attribute to plasticity is that of the two together.
+- **Plasticity comes with the WTA layer.** The arms with plasticity add STDP and the winner-take-all inhibition at once, and no static arm has that inhibition. The gain we attribute to plasticity is that of the two together. The 2027 revision ran the pool without STDP, and STDP makes almost all of the gain.
 - **Spike counts leave out the WTA pool.** They cover the 1,239 neurons of the circuit, not the 50 interneurons of the plastic arms.
 - **The robustness checks cover part of the comparison.** The channel mappings were run only on the connectome, and the threshold sweep compares it only with the random network.
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.

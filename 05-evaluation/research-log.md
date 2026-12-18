@@ -192,6 +192,24 @@ The results are in Section 13.2 of [`results.md`](results.md). Sections 1, 3 and
 
 ---
 
+## Experiment E1: the analysis (17 December 2026)
+
+Part 3 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers E1, twenty arms on the published songs. The six published arms were already checked in Part 2.
+
+Four of the six preregistered tests went the way the rules call clear. The lead of the connectome with STDP + WTA over the configuration model replicates on seeds 15 to 94, at +0.081 instead of the published +0.107. It holds against the configuration model with the real weights too, at +0.067. And it does not come from the weights. The connectome with shuffled weights is equivalent to the connectome, +0.004 with a 90% CI from −0.009 to +0.017. So the wiring adds something beyond the degrees and the weights.
+
+The fifth test changed our reading of the published work. STDP helps the configuration model as well, by 0.253 against its WTA-only arm. With five static seeds that gain had not been significant, and we had written that plasticity pays off only on the biological wiring. That sentence is gone from the README and from Sections 4, 12 and 13 of [`results.md`](results.md).
+
+The sixth test fell between the two outcomes we had planned for. STDP adds 0.045 more to the connectome than to the configuration model. That is significant after Holm (p = 0.0056), but below the 0.05 we required before calling the wiring the substrate of learning, and the TOST cannot call it equivalent to zero. So the claim cannot be made, and it cannot be ruled out. The published interaction, measured against the static arms, is larger, +0.109. About 0.06 of it is the WTA pool, which helps the connectome and hurts the configuration model even without STDP.
+
+Two secondary results deserve a place in the paper. Without learning the real wiring gives no advantage. The static connectome is 0.028 behind the configuration model, and with shuffled weights it does better than with its own. And with STDP the connectome is the cheapest learner, with 26% fewer spikes per correct answer than the configuration model and 15% fewer than the connectome with shuffled weights.
+
+The matched optimization needed the extension of the grid that the preregistration had foreseen. Three arms peaked at 2, the top of the grid, so they ran at 3, and the two static ones then at 4. All four ended up peaking inside the grid. At its best gain the connectome with STDP + WTA still leads, by 0.050, and the two static arms are equivalent.
+
+The results are in Section 13.3 of [`results.md`](results.md), with two figures, `docs/figures/05-revision-factorial-extended.png` and `docs/figures/05-revision-weights-2x2.png`. Sections 3, 4 and 12 and the limitations carry notes. The README, the phase 03 and phase 04 reports say the same.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -203,16 +221,17 @@ The results are in Section 13.2 of [`results.md`](results.md). Sections 1, 3 and
   research-log.md                   this document
 ```
 
-Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only` and `05-revision-ceiling-by-window`.
+Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended` and `05-revision-weights-2x2`.
 
 ---
 
 ## Open questions
 
 - **The operating point is matched before learning**, not after, so accuracy must always be read together with the spikes per correct classification.
-- **The advantage over the degree-preserving control is the narrowest** of the set (+0.107). It is significant with fifteen seeds, but it should always be reported with its effect size.
+- **The advantage over the degree-preserving control is the narrowest** of the set (+0.107). It is significant with fifteen seeds, but it should always be reported with its effect size. On 80 new seeds it is +0.081.
 - **The readout is linear.** A non-linear decoder could change the order of the topologies, and not necessarily in the same way for all of them.
-- **Where does the published lead come from?** With songs that differ only in the interval it disappears. In the published songs the class is also carried by how much input arrives (E2). E1 looks for the source of the lead.
+- **What does the real wiring do with the published songs?** E1 places the lead in where the connections go, not in their weights. With songs that differ only in the interval the lead disappears (E3), and in the published songs the class is also carried by how much input arrives (E2). So the real wiring may be better at reading how much input arrives. No experiment has tested that directly.
+- **Why does the WTA pool help the connectome and hurt the configuration model?** Without STDP it moves them in opposite directions, by about 0.03 each. We have not looked into it.
 - **Is the readout short of training songs?** It fits one weight per neuron and class from 100 songs. On the input layer, a single sum of spikes beats the full readout of the 123 neurons. A readout with fewer features, or more training songs, might read the networks differently.
 
 ---

@@ -259,6 +259,20 @@ The ceiling came out between 0.350 and 0.453 at 250 ms, and the Erdős–Rényi 
 
 ---
 
+## Experiment E1: the runs (17 December 2026)
+
+E1 runs twenty arms on the published songs, five wirings in four modes. Six of them were already in `outputs/revision/e1.jsonl` from E2. The other fourteen made 1,330 runs on seeds 0 to 94. They took about four hours of running on four to six processes. We stopped three times to let the machine cool and lowered the number of processes each time. The runner skips the jobs already in its file, so every stop resumed where it left off.
+
+Those stops left a small mark in the outputs. Before each restart we stored the partial file in a local commit, because the runner refuses to start from a modified file. We then folded those commits into one before pushing. So 771 runs record a commit, `d9f0044`, `e3642d6` or `78f3e96`, that is not on the branch. Each of those commits differed from `04d1481` only in `e1.jsonl`, and we checked that with `git diff`. So those runs used the code of `04d1481`. Since then every partial file gets a commit of its own.
+
+The matched optimization ran the connectome and the configuration model, static and with STDP + WTA, at 0.25 to 2 times their gain for 10 Hz, on the tuning seeds 100 to 109. Three arms did best at 2, the top of the grid. By the rule of the preregistration we added 3 for those three, in [`revision_specs.py`](revision_specs.py), and committed it before running. The two static arms then did best at 3, so they got 4, the last point the rule allows. Neither improved at 4. In all, 330 tuning runs in about an hour. `--select-best` then picked 3 for both static arms, 0.75 for the connectome with STDP + WTA and 2 for the configuration model with STDP + WTA. The four winners made 320 runs on seeds 15 to 94, in 70 minutes.
+
+The input-only ceiling had to follow every new gain. [`input_ceiling_runner.py`](input_ceiling_runner.py) takes them from the operating-point file, so we ran it twice. The first time covered the nine new calibrated gains, 665 runs in about 90 minutes. The second covered the four best gains, 380 runs. No run used uncommitted code.
+
+The analysis is in Part 3 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.3 of the [phase 05 results](../05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1).
+
+---
+
 ## Where the phase stands
 
 ```
@@ -292,7 +306,7 @@ The ceiling came out between 0.350 and 0.453 at 250 ms, and the Erdős–Rényi 
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier.** The result should be checked with other carriers and with recorded natural songs.
 - **No synaptic delays.** In a temporal task, delays proportional to anatomical distance would give the spatial structure of the connectome an extra dynamic consequence.
-- **Why does the connectome need so little gain in E3?** With STDP it does best at a quarter to a half of the gain that brings it to 10 Hz. The weak connections that leave its input layer are one candidate. E1 tests them.
+- **Why does the connectome need so little gain in E3?** With STDP it does best at a quarter to a half of the gain that brings it to 10 Hz. The weak connections that leave its input layer are one candidate. E1 shows the same pattern on the published songs. There the connectome with STDP does best at 0.75 times its gain, and the configuration model at twice its own. E1 did not tune the connectome with shuffled weights, so the question stays open.
 
 ---
 

@@ -1,6 +1,6 @@
 # Phase 05 results: comparative evaluation of the three wirings
 
-Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the ten `docs/figures/05-*.png`, shown in their sections
+Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the twelve `docs/figures/05-*.png`, shown in their sections
 
 ---
 
@@ -75,6 +75,8 @@ The last row is the decisive one. The configuration model keeps, almost exactly,
 
 Two more checks apply to this contrast. The paired t-test assumes that the fifteen differences follow a normal distribution, and a Shapiro–Wilk test rejects that (p = 0.0153). The notebook therefore repeats the comparison with a Wilcoxon signed-rank test, which uses only the ranks of the differences, and it agrees (p = 0.0084). The 95% confidence interval of the mean difference runs from +0.023 to +0.192. It excludes zero, but not by much, and the configuration model matches or beats the connectome in 4 of the 15 seeds.
 
+**Update, December 2026.** The 2027 revision ran this contrast again on 80 new seeds. The lead replicates, smaller, at +0.081 [+0.055, +0.107], and it does not come from the weights (Section 13.3). It holds for the published songs only. With songs whose pulses all have the same strength it is gone (Section 13.1).
+
 ---
 
 ## 4. The interaction between topology and plasticity
@@ -96,6 +98,8 @@ The +0.309 compares the fifteen plastic seeds with the five static ones. On the 
 ![Interaction between topology and plasticity](../docs/figures/05-topology-plasticity-interaction.png)
 
 The left panel draws each topology from static to plastic, and the lines of the connectome and of the configuration model cross. The right panel sorts the gains by size and marks the significant one.
+
+**Update, December 2026.** With 80 seeds per arm, plasticity helps the configuration model too, and by a lot (+0.226 against its static arm). The interaction against it is now significant, +0.109 [+0.076, +0.142], but about 0.06 of it comes from the WTA pool and not from STDP. STDP alone adds 0.045 more to the connectome than to the configuration model, less than the 0.05 we required before calling the wiring the substrate of learning (Section 13.3).
 
 ---
 
@@ -271,7 +275,7 @@ The pair of songs that sets a typical *D. melanogaster* interval against one in 
 
 The accuracy of the connectome holds across seeds, channel mappings and contact thresholds, within the limits listed below, and it is always measured against a known input-only ceiling. The accuracy reported is computed by the network, not information that arrived already solved.
 
-**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only. The revision also measured the input-only ceiling the way the networks are read, and it is higher than 0.223. The connectome with STDP + WTA stays far above its own, by 0.429. The Erdős–Rényi graph with STDP + WTA does not beat its own (Section 13.2).
+**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only. The revision also measured the input-only ceiling the way the networks are read, and it is higher than 0.223. The connectome with STDP + WTA stays far above its own, by 0.429. The Erdős–Rényi graph with STDP + WTA does not beat its own (Section 13.2). Finally, on 80 new seeds plasticity helps the configuration model significantly as well, so it does not pay off only on the biological wiring. The lead of the connectome with STDP + WTA replicates at +0.081, and it comes from the wiring, not from the weights (Section 13.3).
 
 ---
 
@@ -403,6 +407,121 @@ This part is secondary. Inside the networks with STDP + WTA, the 123 input neuro
 - **The comparisons between wirings stay as they were.** E2 changes the yardstick, not the runs. The connectome with STDP + WTA is still the arm furthest above its own input.
 - **A lesson of method.** A ceiling is a fair yardstick only if it is measured like the networks, with the same window, the same input neurons and the same gain.
 
+### 13.3 Wiring, weights, WTA and STDP, one at a time (E1)
+
+Figures: `docs/figures/05-revision-factorial-extended.png` and `docs/figures/05-revision-weights-2x2.png`
+
+The published lead of the connectome over the configuration model, +0.107, compared two networks that differ in more than the wiring. The connectome keeps the weights of its own synapses, while the controls draw every weight at random within its polarity. And the arms with plasticity switch on STDP and the WTA pool at the same time. Experiment E1 pulls these apart. It goes back to the published songs and adds two wirings. In one, the connectome keeps every connection but draws its weights like the controls do (Ks). In the other, the configuration model keeps the real weights of each sending neuron (Ft).
+
+| | Real weights of each neuron | Weights drawn within the polarity |
+|---|---|---|
+| Real wiring | connectome (K) | connectome with shuffled weights (Ks) |
+| Configuration wiring | configuration model with tied weights (Ft) | configuration model (F) |
+
+The Erdős–Rényi graph (R) runs as a reference. Each wiring runs static, with the WTA pool alone and with STDP + WTA. The WTA-only arm takes the gain of the STDP arm of its wiring, so the two differ in STDP and nothing else. A second WTA-only arm gets its own gain for 10 Hz. That makes twenty arms and 1,900 runs, on seeds 0 to 94.
+
+#### Accuracy of the twenty arms
+
+| Wiring | Static | WTA only | WTA only, own gain | STDP + WTA |
+|---|---|---|---|---|
+| Connectome (K) | 0.548 | 0.584 | 0.589 | **0.882** |
+| Connectome, shuffled weights (Ks) | 0.609 | 0.613 | 0.637 | 0.878 |
+| Configuration model, tied weights (Ft) | 0.522 | 0.467 | 0.495 | 0.815 |
+| Configuration model (F) | 0.576 | 0.548 | 0.551 | 0.801 |
+| Erdős–Rényi (R) | 0.426 | 0.474 | 0.480 | 0.449 |
+
+Mean accuracy at 250 ms over seeds 15 to 94. Chance is 0.200. The standard deviations, from 0.041 to 0.100, are in the notebook.
+
+STDP is what lifts a network, as long as its wiring keeps the degrees of the connectome. The WTA pool alone moves accuracy by a few hundredths at most.
+
+![Five wirings in four modes](../docs/figures/05-revision-factorial-extended.png)
+
+Bars are means with their 95% CI. The dark line on each bar is the input-only ceiling at the gain of that arm.
+
+#### The published lead holds, and the weights do not explain it
+
+Six preregistered tests, corrected together with Holm's method. H1.5 asks for equivalence, so its p-value is the one of the TOST with a margin of ±0.05.
+
+| Test | Contrast, STDP + WTA unless said | Difference [95% CI] | dz | p (Holm) | Seeds won |
+|---|---|---|---|---|---|
+| H1.1 | K − F | +0.081 [+0.055, +0.107] | 0.70 | 6.2 × 10⁻⁸ | 63 of 80 |
+| H1.2 | K − Ft | +0.067 [+0.050, +0.084] | 0.88 | 6.1 × 10⁻¹¹ | 64 of 80 |
+| H1.3a | K, STDP + WTA − WTA only | +0.298 [+0.280, +0.315] | 3.73 | 1.4 × 10⁻⁴⁷ | 80 of 80 |
+| H1.3b | F, STDP + WTA − WTA only | +0.253 [+0.231, +0.275] | 2.52 | 2.1 × 10⁻³⁵ | 77 of 80 |
+| H1.4 | what STDP adds to K − what it adds to F | +0.045 [+0.013, +0.076] | 0.32 | 0.0056 | 48 of 80 |
+| H1.5 | K − Ks | +0.004 [−0.011, +0.019] | 0.06 | 6.2 × 10⁻⁸ (equivalence) | 39 of 80 |
+
+The lead replicates on 80 new seeds. It is smaller than published, +0.081 against +0.107, and well inside the published 95% CI (+0.023 to +0.192). It also holds against the configuration model with the real weights (H1.2). The connectome with shuffled weights scores the same as the connectome (H1.5). The 90% CI of that difference, −0.009 to +0.017, sits well inside ±0.05.
+
+The two-by-two design shows where the lead comes from. With STDP + WTA, moving from the configuration wiring to the real one adds 0.077 when the weights are drawn (Ks − F, p = 1.5 × 10⁻⁹) and 0.067 when they are real (K − Ft). Changing how the weights are assigned does almost nothing, +0.004 on the real wiring and +0.014 on the configuration wiring (Ft − F, p = 0.34). By the rules fixed beforehand, the wiring adds something beyond the degrees and the weights.
+
+![Wiring and weights, two by two](../docs/figures/05-revision-weights-2x2.png)
+
+Each line joins two wirings that place their connections the same way. Moving along a line changes only how the weights are assigned.
+
+#### STDP helps both wirings
+
+STDP adds 0.298 to the connectome and 0.253 to the configuration model, each against its own WTA-only arm. It adds 0.265 to Ks and 0.348 to Ft. So the published sentence "plasticity pays off significantly only on the biological wiring" goes. With five static seeds it had looked that way. With eighty it does not.
+
+The Erdős–Rényi graph is the exception. STDP takes 0.025 from it (p = 0.026), as in the published runs.
+
+Does STDP help the connectome more? A little. Its gain is 0.045 larger than that of the configuration model (H1.4). That is significant, but smaller than the 0.05 we required before calling the wiring the substrate of learning. It is not equivalent to zero either, since the 90% CI runs from +0.019 to +0.071 (TOST p = 0.37). So by the rules fixed beforehand we can no longer state that claim, and we cannot rule it out.
+
+#### Part of the published interaction was the WTA pool
+
+The published interaction compared what plasticity adds to the connectome and to the configuration model, each against its static arm, with five pairs of seeds. With fifteen pairs, on seeds 0 to 14, it is +0.137 [+0.043, +0.232]. On seeds 15 to 94 it is +0.109 [+0.076, +0.142]. Measured against the WTA-only arms, the same contrast is H1.4, +0.045.
+
+The gap is the pool. Without STDP, the WTA pool helps the connectome (+0.036, p = 9 × 10⁻⁵) and hurts the configuration model (−0.027, p = 0.002). The static arms have no pool, so the published contrast counted that part as plasticity. About 0.06 of the 0.109 comes from the pool, and 0.045 from STDP.
+
+#### Without learning, the real wiring gives nothing
+
+Static, the connectome is 0.028 behind the configuration model (p = 0.003). The best static arm is the connectome with shuffled weights, 0.609, ahead of the connectome by 0.061 (p = 8 × 10⁻¹¹). The real weights also cost the configuration wiring 0.053 (Ft − F, p = 2 × 10⁻⁶). With frozen weights, then, the real weights hurt and the real wiring does not help. Only with STDP does the wiring become an advantage.
+
+#### The connectome learns with the fewest spikes
+
+| Wiring, STDP + WTA | Spikes per correct answer |
+|---|---|
+| Connectome (K) | 6,314 |
+| Connectome, shuffled weights (Ks) | 7,397 |
+| Configuration model, tied weights (Ft) | 7,582 |
+| Configuration model (F) | 8,523 |
+| Erdős–Rényi (R) | 25,097 |
+
+The connectome needs 2,208 fewer spikes per correct answer than the configuration model, 26% fewer (p = 7 × 10⁻¹²). It also needs 1,083 fewer than the connectome with shuffled weights, which scores the same. Here the weights do matter. They do not change how much the network learns, but with the real weights it gets there with fewer spikes.
+
+#### Every window
+
+With STDP + WTA the connectome is level with the configuration model at 25 ms (−0.002, p = 0.69), when each song has played about one pulse. It leads by 0.075 at 50 ms, 0.057 at 100 ms, 0.081 at 250 ms and 0.051 at 500 ms. The accuracy at every window, and for every pair of songs, is in the notebook.
+
+#### Each arm against its own input
+
+Read against the input-only ceiling of its own gain (Section 13.2), 17 arms of 20 score above it at 250 ms. The Erdős–Rényi graph with STDP + WTA stays level with its input (+0.025, p = 0.055), as E2 found. Two WTA-only arms at their own gain fall below theirs, the Erdős–Rényi graph (−0.038) and the configuration model with tied weights (−0.021). They need 30 and 35 nA to reach 10 Hz, and at those gains the input alone names 0.52 of the songs.
+
+#### The matched optimization
+
+This part is secondary. A gain set for 10 Hz need not suit every wiring equally, as E3 showed. So the connectome and the configuration model, static and with STDP + WTA, also ran at their best gain. We picked it on the tuning seeds 100 to 109, from 0.25 to 2 times the gain for 10 Hz. Three arms did best at 2, the top of the grid. By the preregistered rule they also ran at 3, and the two static ones then at 4, the last point allowed. In the end every arm peaked inside its grid. The four winners ran on seeds 15 to 94.
+
+| Arm | Best gain | Accuracy | Spikes per correct answer | Rate (Hz) |
+|---|---|---|---|---|
+| Connectome · static | 3 × 10 Hz gain (30.2 nA) | 0.644 | 10,632 | 22.0 |
+| Configuration model · static | 3 × 10 Hz gain (19.0 nA) | 0.649 | 11,481 | 23.8 |
+| Connectome · STDP + WTA | 0.75 × 10 Hz gain (13.2 nA) | 0.873 | 6,068 | 17.0 |
+| Configuration model · STDP + WTA | 2 × 10 Hz gain (30.1 nA) | 0.823 | 9,408 | 25.0 |
+
+With STDP + WTA the connectome still leads, by 0.050 [+0.031, +0.068] (p = 1.2 × 10⁻⁶, 60 seeds of 80), and it needs 35% fewer spikes per correct answer. Static, the two are equivalent at their best gains, −0.005 with a 90% CI from −0.017 to +0.008. So the lead with learning does not come from the operating point, and without learning there is still none.
+
+The static arms gain the most from the search, 0.097 for the connectome and 0.073 for the configuration model. They simply fire more, at 22 to 24 Hz instead of 10. The connectome with STDP + WTA scored 0.903 at its best gain on the tuning seeds, but on the new seeds it gives 0.873, no better than at its gain for 10 Hz (−0.009, p = 0.25).
+
+#### What changes in our conclusions
+
+- **The published lead replicates, for the published songs.** On 80 new seeds the connectome with STDP + WTA beats the configuration model by 0.081, not 0.107. With interval-only songs it does not (Section 13.1).
+- **The lead comes from the wiring, not from the weights.** Shuffling the weights of the connectome leaves its accuracy where it was, and the real weights do not help the configuration model.
+- **STDP helps both wirings that keep the degrees.** "Plasticity pays off significantly only on the biological wiring" goes.
+- **"The wiring is the substrate of learning" is not supported.** STDP adds 0.045 more to the connectome, below the 0.05 we required, and part of the published interaction was the WTA pool.
+- **Without learning, the real wiring gives no advantage.** The static connectome is slightly behind the configuration model.
+- **The connectome learns with the fewest spikes,** 26% fewer per correct answer than the configuration model.
+- **The lead does not depend on the operating point.** At the best gain of each wiring the connectome with STDP + WTA still leads, by 0.050, and the two static arms are equivalent.
+
 ---
 
 ## Scope and limitations
@@ -418,11 +537,11 @@ This part is secondary. Inside the networks with STDP + WTA, the 123 input neuro
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier, synthetic songs.** The result should be checked with other carriers and with recorded natural songs.
 - **No synaptic delays.** All transmission is instantaneous. In a temporal task, delays proportional to anatomical distance would give the spatial structure of the connectome an extra dynamic consequence.
-- **The advantage over the degree-preserving control is the narrowest** (+0.107). It is significant, but it should always be reported with its effect size and its confidence interval (+0.023 to +0.192).
+- **The advantage over the degree-preserving control is the narrowest** (+0.107). It is significant, but it should always be reported with its effect size and its confidence interval (+0.023 to +0.192). On 80 new seeds it is +0.081, from +0.055 to +0.107 (Section 13.3).
 - **The p-values are not corrected for multiple comparisons.** Over the five contrasts of the connectome with plasticity, the Holm procedure keeps all of them below 0.05. The stricter Bonferroni correction raises the decisive one to 0.0836 (Section 1 of the notebook).
-- **The interaction is significant against one control only.** Tested directly, it holds against the random network (p = 0.0114) but not against the degree-preserving control (p = 0.0988), whose gain rests on five paired seeds.
+- **The interaction is significant against one control only.** Tested directly, it holds against the random network (p = 0.0114) but not against the degree-preserving control (p = 0.0988), whose gain rests on five paired seeds. With 80 new seeds it holds against that control too, but about 0.06 of it comes from the WTA pool, and STDP alone adds 0.045 (Section 13.3).
 - **Seeds added after a first result.** The plastic arms went from five to fifteen seeds after a non-significant first contrast with the degree-preserving control. On the ten added seeds alone the connectome leads by +0.083, with p = 0.0593.
-- **Plasticity comes with the WTA layer.** No static arm has the winner-take-all inhibition, so the gain from plasticity is that of STDP and that inhibition together.
+- **Plasticity comes with the WTA layer.** No static arm has the winner-take-all inhibition, so the gain from plasticity is that of STDP and that inhibition together. The revision ran the pool without STDP. STDP makes almost all of the gain (Section 13.3).
 - **Spike counts leave out the WTA pool.** They cover the 1,239 neurons of the circuit, not the 50 interneurons of the plastic arms.
 - **The robustness checks cover part of the comparison.** The channel mappings were run only on the connectome, and the threshold sweep compares it only with the random network.
 - **Selectivity and coverage summarize the response; they do not show what each neuron encodes** (Section 9).

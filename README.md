@@ -8,7 +8,7 @@ We copied the hearing circuit of the fruit fly into a simulated network, neuron 
 
 This repository holds the whole study. Every stored result sits next to the notebook that prints it. A single pipeline rebuilds everything from the raw data, and a web demo lets you hear the songs the networks heard.
 
-**Update, December 2026.** We are revising this work, and the first new experiment narrows the claim. In the published songs a slow song also has stronger clicks. So we made songs whose clicks all have the same strength, where only the interval tells them apart. With those songs the fly's wiring no longer beats the random network that keeps the number of connections of each neuron. At the best input gain of each network the two score about the same, 0.706 and 0.725. The numbers above come from the published songs. The revision is summarized in [The 2027 revision](#the-2027-revision), below.
+**Update, December 2026.** We are revising this work, and the first new experiment narrows the claim. In the published songs a slow song also has stronger clicks. So we made songs whose clicks all have the same strength, where only the interval tells them apart. With those songs the fly's wiring no longer beats the random network that keeps the number of connections of each neuron. At the best input gain of each network the two score about the same, 0.706 and 0.725. A later experiment went back to the published songs with 80 new seeds. There the fly's wiring keeps its lead, smaller, at +0.081, and the lead comes from where the connections go, not from their weights. But the learning rule also helps the network that keeps the number of connections of each neuron, nearly as much. The numbers above come from the published songs. The revision is summarized in [The 2027 revision](#the-2027-revision), below.
 
 ---
 
@@ -22,7 +22,7 @@ So the question is this.
 
 > Does a spiking network wired like the fly's auditory circuit, and trained with STDP, classify sounds better and with fewer spikes than networks of the same size with artificial wiring?
 
-**Mostly yes, on the task we tested.** The biological wiring with STDP beats the other five conditions of the experiment with statistical significance. It also fires four times fewer spikes per correct answer than a random network that learns with the same rule, although two networks that do not learn spend fewer spikes for much lower accuracy. The advantage comes from wiring and learning together, since the same rule does not significantly help the artificial networks.
+**Mostly yes, on the task we tested.** The biological wiring with STDP beats the other five conditions of the experiment with statistical significance. It also fires four times fewer spikes per correct answer than a random network that learns with the same rule, although two networks that do not learn spend fewer spikes for much lower accuracy. The advantage needs wiring and learning together, since without learning the fly's wiring is no better than an artificial one. In the published runs the same rule did not significantly help the artificial networks. With more seeds, the 2027 revision found that it does help the one that keeps the degrees.
 
 The background, the objectives and the scope of the project are in [`01-problem-understanding/`](01-problem-understanding/README.md).
 
@@ -64,7 +64,7 @@ Five-class accuracy with a 250 ms window. Chance = 0.200. Input-only ceiling = 0
 
 The contrasts with the two remaining arms, both static, are in the [phase 05 results](05-evaluation/results.md). The last row of the table is the one that matters most. The configuration model keeps, almost exactly, the degree sequence of the connectome, so it rules out the simplest explanation, that the advantage comes from a few neurons with very many connections. A recent preprint, not yet peer reviewed, argues that topology advantages reported for connectome-constrained networks can disappear against such controls (Dhiman, 2026). Here the advantage survives. It is also the narrowest one, which is why we always give it with its effect size. The plastic arms were extended from five to fifteen seeds after a first, non-significant result, and on the ten added seeds alone the connectome still leads, by +0.083, with p = 0.0593.
 
-### Plasticity only pays off significantly on the biological wiring
+### Plasticity helps both wirings that keep the degrees
 
 | Topology | Static | STDP + WTA | Gain from plasticity | p |
 |---|---|---|---|---|
@@ -72,11 +72,13 @@ The contrasts with the two remaining arms, both static, are in the [phase 05 res
 | Configuration model | 0.604 | 0.768 | +0.164 | 0.213 |
 | Erdős–Rényi | 0.444 | 0.443 | −0.001 | 0.706 |
 
-This is the central finding of the project. The three networks have the same size, density and weight distribution, and they learn with the same rule and the same parameters. Only the biological wiring improves significantly. Without plasticity the configuration model is even slightly ahead of the connectome. With plasticity the order flips. On its own, then, the fly's wiring is no better than a random network with the same degrees. Its value lies in giving local learning something to work with. A direct test of the interaction, which compares the gains seed by seed, confirms it against Erdős–Rényi (p = 0.0114) but not against the configuration model (p = 0.0988). The gain of that control is about half that of the connectome. That comparison is the least certain part of the result.
+These are the published runs, with five seeds for the static arms. The three networks have the same size, density and weight distribution, and they learn with the same rule and the same parameters. In these runs only the biological wiring improved significantly, and we called that the central finding of the project. Without plasticity the configuration model is even slightly ahead of the connectome. With plasticity the order flips.
+
+The 2027 revision ran every arm again with 80 new seeds, and the picture changed. Plasticity lifts the connectome by 0.334 and the configuration model by 0.226, both far beyond doubt (p < 10⁻²⁵). The Erdős–Rényi graph still gets nothing. The connectome gains more, but part of that extra comes from the WTA pool and not from STDP. STDP alone adds 0.045 more to the connectome than to the configuration model, less than the 0.05 we had required before calling the wiring the substrate of learning. What holds is narrower. The rule needs a wiring that keeps the degrees of the connectome, and on the published songs the real wiring learns a little better, with fewer spikes (Section 13.3 of the [phase 05 results](05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1)).
 
 ![Interaction between topology and plasticity](docs/figures/05-topology-plasticity-interaction.png)
 
-*Left, the accuracy of each wiring without and with plasticity; the lines of the connectome and of the configuration model cross. Right, the gain that plasticity brings to each wiring, significant only for the connectome. The dashed line is chance.*
+*The published runs. Left, the accuracy of each wiring without and with plasticity; the lines of the connectome and of the configuration model cross. Right, the gain that plasticity brings to each wiring, which was significant only for the connectome with five static seeds. The dashed line is chance.*
 
 ### Four times fewer spikes per correct answer
 
@@ -122,8 +124,8 @@ A co-author reviewed the manuscript the way a referee would, and some of his poi
 |---|---|---|
 | E3 | Does the connectome keep its lead when only the interval differs? | Done. It does not. At the best input gain of each wiring the connectome and the configuration model are equivalent, and the connectome needs fewer spikes per correct answer |
 | E2 | How much does the input tell on its own, read the way the networks are read? | Done. The ceiling is 0.350 to 0.453, not 0.223. Five of the six published networks beat their own. The Erdős–Rényi graph with STDP does not, and at 25 ms the input alone beats every network |
-| E1 | What do the wiring, the weights, the WTA pool and STDP each add, on the published songs? | In progress. Its six published arms are done |
-| E4 and E5 | A random channel mapping, and a random graph in which every neuron keeps one sign | E4 will not run, given E3. E5 is decided after E1 |
+| E1 | What do the wiring, the weights, the WTA pool and STDP each add, on the published songs? | Done. The lead replicates at +0.081 and comes from the wiring, not from the weights. STDP helps the configuration model too, and the connectome only 0.045 more. Without learning the real wiring gives nothing. At the best gain of each wiring the lead is +0.050 |
+| E4 and E5 | A random channel mapping, and a random graph in which every neuron keeps one sign | E4 will not run, given E3. E5 is still to be decided |
 
 **Where things are.** One set of scripts runs every experiment of the revision. [`04-modeling/revision_specs.py`](04-modeling/revision_specs.py) lists every arm as data, [`revision_runner.py`](04-modeling/revision_runner.py) runs them and [`input_ceiling_runner.py`](04-modeling/input_ceiling_runner.py) measures the input-only ceilings. The runs go to [`04-modeling/outputs/revision/`](04-modeling/outputs/revision/). One notebook, [`05-evaluation/02-revision-analysis.ipynb`](05-evaluation/02-revision-analysis.ipynb), analyses them, with a section for each experiment. The results are in [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-2027-revision). The published scripts, notebooks and outputs stay as they were.
 
@@ -176,7 +178,7 @@ flywire-snn-stdp/
 ├── 05-evaluation/                two notebooks (published evaluation, 2027 revision), preregistration.md, results.md, research-log.md
 ├── 06-deployment/                pipeline.py, verify_outputs.py, the revision checks, README.md (reproduction guide)
 │   └── demo/                     interactive web page (React, Three.js, Vite)
-└── docs/figures/                 the 33 figures, prefixed with the phase that draws them
+└── docs/figures/                 the 35 figures, prefixed with the phase that draws them
 ```
 
 ---
