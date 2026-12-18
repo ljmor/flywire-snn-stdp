@@ -210,6 +210,12 @@ The results are in Section 13.3 of [`results.md`](results.md), with two figures,
 
 ---
 
+## Experiment E4 joins the revision (18 December 2026)
+
+Our plan ran E4 only if E3 came out in favor of the connectome. It did not, so E4 had been left out. E1 changed our mind. The lead of the connectome with STDP + WTA, on the published songs, is now the main positive result that survives, and it was measured with one channel mapping only. The published report had tried other mappings on the connectome alone, and a random one lifted its static arm from 0.566 to 0.736. A referee could ask whether the lead, or the static result, depends on the mapping. So we added E4 to the [preregistration](preregistration.md) before any of its runs. It runs the connectome and the configuration model, static and with STDP + WTA, with a random mapping per seed and their own gains. E5 stays out for now.
+
+---
+
 ## Where the phase stands
 
 ```

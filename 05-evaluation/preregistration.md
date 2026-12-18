@@ -2,7 +2,7 @@
 
 We wrote this file before running any of the experiments it describes. Git keeps the date of every version, so the history shows which rules existed before which runs. If we change a rule after a run, the old text stays and a dated note goes under [Deviations](#deviations).
 
-E3 came first. The sections for E2 and E1 were written after E3 and before either of them ran. The sections for E4 and E5 will be added before they run, if they run at all.
+E3 came first. The sections for E2 and E1 were written after E3 and before either of them ran. The section for E4 was written after E1 and before any run of E4. E5 will get its section before it runs, if it runs at all.
 
 ---
 
@@ -263,6 +263,54 @@ All at 250 ms, on seeds 15 to 94. Each test is the paired t-test of the common r
 ### What we expect
 
 From the pilots and from the C version of the model, we expect about +0.09 for H1.1 and +0.06 for H1.2. For H1.3a and H1.3b we expect +0.26 to +0.29, and for H1.4 about +0.02, probably equivalent. For H1.5 we expect a difference close to zero.
+
+---
+
+## E4. Does the lead depend on which input neuron hears which channel?
+
+*Written on 18 December 2026, after E1 and before any run of E4.*
+
+### Question
+
+The 32 channels of the filterbank drive the 123 input neurons in blocks of three or four. The published mapping puts the JO-B neurons on the low channels and the JO-A neurons on the high ones. With that mapping, E1 found that the connectome with STDP + WTA beats the configuration model by 0.081, and that without learning it is 0.028 behind.
+
+The published report also tried other mappings, but on the connectome alone and at its published gain. A random mapping raised the static connectome from 0.566 to 0.736, on five seeds. So the static comparison, and perhaps the plastic one, may depend on the mapping. The controls never ran with another mapping. E4 runs both wirings with a random mapping, each at its own gain.
+
+### Arms
+
+The connectome (K) and the configuration model (F), static and with STDP + WTA, with `mapping='random'`. Each seed draws its own mapping, a random permutation of the input neurons (`map_seed` = seed, as in `run_experiments.py`). The same four arms with the published mapping are already in E1, on the same seeds.
+
+### Gains and seeds
+
+Each of the four arms gets its own gain for 10 Hz, with the rule of the common rules. During the calibration each of the seeds 0 to 4 uses its own random mapping. The arms run on seeds 15 to 94, which makes 320 runs.
+
+### Confirmatory hypotheses (Holm, k = 3)
+
+All at 250 ms, on seeds 15 to 94. Each test is the paired t-test of the common rules.
+
+| Id | Contrast | What it asks |
+|---|---|---|
+| H4.1 | K static − F static, random mapping | Without learning, is the connectome better once the mapping is random? |
+| H4.2 | K with STDP − F with STDP, random mapping | Does the lead with learning survive a random mapping? |
+| H4.3 | (K STDP − F STDP, random) − (K STDP − F STDP, published mapping) | Does the size of that lead depend on the mapping? We also run the TOST with ±0.05. |
+
+### Secondary analyses
+
+- Random minus published mapping, for each of the four arms.
+- What STDP + WTA adds to each wiring with the random mapping, and the published interaction, (K STDP − K static) − (F STDP − F static), with that mapping.
+- Spikes per correct answer, K against F.
+- Every window.
+- Each arm against its input-only ceiling at its own gain. The ceiling runs with the published mapping. A random mapping only changes which input neuron gets which channel, and the readout of the input layer alone gives every neuron the same treatment, so its accuracy does not depend on that order beyond the random draws.
+
+### Decision rules
+
+- **The lead with learning.** If H4.2 is significant and positive after Holm, we write that the lead of the connectome with STDP + WTA does not depend on the channel mapping. If it is not, the lead is tied to the published mapping, and every text that states it says so.
+- **Without learning.** If H4.1 is significant and positive, the sentence "without learning the real wiring gives no advantage" holds only for the published mapping, and we rewrite it where it appears. If H4.1 is significant and negative, or not significant, the sentence stays.
+- **The size of the lead.** If H4.3 is significant, we report how much the mapping changes the lead. If the TOST shows equivalence, we write that the mapping does not change it.
+
+### What we expect
+
+We have no run of the configuration model with another mapping, so this part is a guess. The published runs of the connectome suggest that a random mapping helps it most without learning (0.736 against 0.566, at the published gain) and a little with STDP (0.920 against 0.880). In the configuration model the targets of the input neurons are already random, so the mapping should matter less. If both hold, H4.1 and H4.2 come out positive. The new gains may change all of this.
 
 ---
 
