@@ -1,6 +1,6 @@
 # Phase 05 results: comparative evaluation of the three wirings
 
-Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the thirteen `docs/figures/05-*.png`, shown in their sections
+Notebooks: [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) for Section 13 · Inputs: [`../04-modeling/outputs/results.json`](../04-modeling/outputs/results.json), [`../04-modeling/outputs/extra_seeds.json`](../04-modeling/outputs/extra_seeds.json), [`../04-modeling/outputs/threshold_sweep.json`](../04-modeling/outputs/threshold_sweep.json), [`../03-data-preparation/outputs/operating_point.json`](../03-data-preparation/outputs/operating_point.json) · Figures: the fourteen `docs/figures/05-*.png`, shown in their sections
 
 ---
 
@@ -277,7 +277,7 @@ The pair of songs that sets a typical *D. melanogaster* interval against one in 
 
 The accuracy of the connectome holds across seeds, channel mappings and contact thresholds, within the limits listed below, and it is always measured against a known input-only ceiling. The accuracy reported is computed by the network, not information that arrived already solved.
 
-**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only. The revision also measured the input-only ceiling the way the networks are read, and it is higher than 0.223. The connectome with STDP + WTA stays far above its own, by 0.429. The Erdős–Rényi graph with STDP + WTA does not beat its own (Section 13.2). Finally, on 80 new seeds plasticity helps the configuration model significantly as well, so it does not pay off only on the biological wiring. The lead of the connectome with STDP + WTA replicates at +0.081, and it comes from the wiring, not from the weights (Section 13.3). With a random channel mapping the connectome leads with and without plasticity, and plasticity helps both wirings equally (Section 13.4).
+**Update, December 2026.** The 2027 revision tested the main claim with songs whose pulses all have the same strength (Section 13). With them the connectome has no advantage over the configuration model. The claims of this section hold for the published songs only. The revision also measured the input-only ceiling the way the networks are read, and it is higher than 0.223. The connectome with STDP + WTA stays far above its own, by 0.429. The Erdős–Rényi graph with STDP + WTA does not beat its own (Section 13.2). Finally, on 80 new seeds plasticity helps the configuration model significantly as well, so it does not pay off only on the biological wiring. The lead of the connectome with STDP + WTA replicates at +0.081, and it comes from the wiring, not from the weights (Section 13.3). With a random channel mapping the connectome leads with and without plasticity, and plasticity helps both wirings equally (Section 13.4). The Erdős–Rényi graph learns a little once each of its neurons keeps one sign (Section 13.5).
 
 ---
 
@@ -580,6 +580,53 @@ All four arms score far above the input-only ceiling of their own gain, by 0.214
 - **The wiring does not help learning more than it helps a static network.** With a random mapping STDP adds as much to the configuration model as to the connectome. The extra gain seen in the published runs came from the mapping and from the WTA pool.
 - **What stays.** On the published songs the real wiring beats the configuration model, with and without learning once the mapping is random, and it needs fewer spikes per correct answer. With interval-only songs it does not (Section 13.1).
 
+### 13.5 A random graph with one sign per neuron (E5)
+
+Figure: `docs/figures/05-revision-dale.png`
+
+STDP + WTA has never helped the Erdős–Rényi graph. That graph differs from the configuration model in two ways. It does not keep the degrees of the connectome, and almost every one of its neurons sends both excitatory and inhibitory connections, which real neurons do not do (Dale's principle). Experiment E5 adds a random graph in which every neuron keeps one sign (Rd), static and with STDP + WTA, each at its own gain for 10 Hz.
+
+One side effect comes with Rd, and we stated it before the runs. Each of its connections leaves a neuron that sends that polarity in the connectome, and the input neurons are many of the excitatory senders. So in Rd the input layer sends about 1,790 excitatory connections, against 960 in the connectome and the configuration model and 835 in the Erdős–Rényi graph. E5 cannot tell the effect of the signs apart from that larger reach.
+
+#### Accuracy
+
+| Wiring | Static | STDP + WTA | Gain from STDP + WTA |
+|---|---|---|---|
+| Erdős–Rényi (R) | 0.426 | 0.449 | +0.023 (p = 0.11) |
+| Erdős–Rényi, one sign per neuron (Rd) | 0.485 | 0.587 | +0.103 (p = 4 × 10⁻⁸) |
+| Configuration model (F) | 0.576 | 0.801 | +0.226 (p = 2 × 10⁻²⁶) |
+| Connectome (K) | 0.548 | 0.882 | +0.334 (p = 4 × 10⁻⁶⁰) |
+
+Mean accuracy at 250 ms over seeds 15 to 94, with the published mapping. Chance is 0.200.
+
+![A random graph with one sign per neuron](../docs/figures/05-revision-dale.png)
+
+#### Signs and degrees both count
+
+Three preregistered tests, corrected together with Holm's method.
+
+| Test | Contrast | Difference [95% CI] | dz | p (Holm) | Seeds won |
+|---|---|---|---|---|---|
+| H5.1 | Rd − R, STDP + WTA | +0.139 [+0.103, +0.174] | 0.87 | 4.1 × 10⁻¹¹ | 67 of 80 |
+| H5.2 | F − Rd, STDP + WTA | +0.214 [+0.178, +0.250] | 1.32 | 1.2 × 10⁻¹⁸ | 72 of 80 |
+| H5.3 | Rd, STDP + WTA − static | +0.103 [+0.069, +0.136] | 0.68 | 3.7 × 10⁻⁸ | 59 of 80 |
+
+All three hold. Giving every neuron one sign lifts the random graph with STDP + WTA by 0.139 (H5.1). Part of that may come from the larger reach of its input layer, as said above. Keeping the degrees then adds another 0.214 (H5.2), so the degrees matter beyond the signs. And STDP does help a random graph whose neurons keep one sign, by 0.103 (H5.3), about half of what it adds to the configuration model.
+
+Static, the order is the same. Rd is 0.059 above R (p = 2 × 10⁻⁸) and 0.091 below F (p = 3 × 10⁻¹²).
+
+#### Cost and caution
+
+With STDP + WTA, Rd needs 16,833 spikes per correct answer, between the 25,097 of the Erdős–Rényi graph and the 8,523 of the configuration model. Both arms of Rd score above their input-only ceiling, by 0.067 static and 0.190 with STDP + WTA.
+
+The static Rd needs very little gain, 2.28 nA, and its seeds fire very differently. During the test their rate goes from 2.6 to 43.9 Hz. Each seed draws a new graph, and some draws pass the input on much more than others. The calibration only fixes the mean, as it did for the configuration model with tied weights (Section 13.3). Its accuracy should be read with that in mind.
+
+#### What changes in our conclusions
+
+- **The Erdős–Rényi graph fails for two reasons.** Its neurons send both signs, or its input reaches less of the circuit, and it does not keep the degrees. Fixing the signs takes it halfway to the configuration model. Keeping the degrees takes it the rest of the way.
+- **STDP needs one sign per neuron to work at all, and works best when the degrees are kept too.** The sentence "the rule needs a wiring that keeps the degrees of the connectome" becomes "the rule helps any random wiring whose neurons keep one sign, and helps most when the wiring also keeps the degrees".
+- **The limitation on Dale's principle narrows.** The published Erdős–Rényi control breaks it, so its poor results mix two causes. E5 measures both.
+
 ---
 
 ## Scope and limitations
@@ -616,9 +663,9 @@ The song of the fly is the **test bench, not the application**. What the project
 
 > With the same number of neurons, **a well-organized wiring plus a local learning rule (STDP)** recognizes *how often a beat repeats* in a signal better than a random wiring does.
 
-The 2027 revision makes this sharper (Section 13). The well-organized wiring does not have to be the real one. A random wiring that keeps the number of connections entering and leaving each neuron, the configuration model, learns as well with STDP. It does so in both tasks. The Erdős–Rényi graph, the plain random network that many spiking models use, does not learn at all. With STDP it ends 0.325 below the configuration model on the published songs and 0.295 below it on the interval-only songs. For someone who builds a spiking network, that suggests a cheap recipe. Copy the degree sequence of a real circuit, not its exact wiring.
+The 2027 revision makes this sharper (Section 13). The well-organized wiring does not have to be the real one. A random wiring that keeps the number of connections entering and leaving each neuron, the configuration model, learns almost as well with STDP. With the interval-only songs it matches the connectome, and with the published ones it stays 0.05 to 0.08 behind. The Erdős–Rényi graph, the plain random network that many spiking models use, does not learn at all. With STDP it ends 0.325 below the configuration model on the published songs and 0.295 below it on the interval-only songs. For someone who builds a spiking network, that suggests a cheap recipe. Copy the degree sequence of a real circuit, not its exact wiring.
 
-One caution comes with it. Our Erdős–Rényi graph also lets a neuron send excitatory and inhibitory connections at once, which real neurons do not (Dale's principle). The gap may come from the degrees, from the signs, or from both. Experiment E5 of the revision, a random graph in which every neuron keeps one sign, would tell them apart.
+One caution came with it. Our Erdős–Rényi graph also lets a neuron send excitatory and inhibitory connections at once, which real neurons do not (Dale's principle). So the gap could come from the degrees, from the signs, or from both. Experiment E5 of the revision tested a random graph in which every neuron keeps one sign, and both count (Section 13.5). With one sign per neuron the random graph with STDP gains 0.139, and keeping the degrees adds another 0.214. The recipe, then, is to keep one sign per neuron and to copy the degree sequence.
 
 We do not yet know over what range of rhythms this holds. The neurons and synapses of the model act on time scales of milliseconds to tens of milliseconds, and the intervals we tested go from 25 to 65 ms. We expect the advantage to hold for beats that repeat every few tens of milliseconds and to fade for rhythms of hundreds of milliseconds, such as the beat of a piece of music. That is a hypothesis to test.
 

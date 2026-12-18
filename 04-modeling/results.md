@@ -337,6 +337,8 @@ Last, experiment E1 ran the published songs again on 80 new seeds and changed on
 
 Experiment E4 then gave every input neuron a random channel. The lead with STDP held at +0.073. Without learning the connectome now leads too, by 0.097, and STDP helps both wirings equally. So conclusion 4 holds for the anchored mapping only. On the published songs the real wiring helps with and without learning, and the anchored mapping is what held the static connectome back ([Section 13.4](../05-evaluation/results.md#134-a-random-channel-mapping-e4)).
 
+Experiment E5 asked why the Erdős–Rényi graph does not learn. Almost all of its neurons send both signs, and it does not keep the degrees. A random graph whose neurons keep one sign gains 0.139 over it with STDP, and STDP then helps it by 0.103. The configuration model is still 0.214 ahead, so both causes count ([Section 13.5](../05-evaluation/results.md#135-a-random-graph-with-one-sign-per-neuron-e5)).
+
 ---
 
 ## Limitations

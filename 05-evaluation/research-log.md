@@ -236,6 +236,18 @@ E5 was optional in our plan. We run it to close the experiments of the revision.
 
 ---
 
+## Experiment E5: the analysis (18 December 2026)
+
+Part 5 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers E5. The three preregistered tests all held.
+
+A random graph whose neurons keep one sign does better than the Erdős–Rényi graph, by 0.139 with STDP + WTA. Some of that may come from the larger reach of its input layer, as we wrote before the runs. The configuration model is still 0.214 ahead of it, so keeping the degrees matters on top of the signs. And STDP now helps the random graph, by 0.103, about half of what it adds to the configuration model. The Erdős–Rényi graph gets nothing from it, as before.
+
+So the failure of the Erdős–Rényi graph has two causes, and the rule of the paper changes with it. STDP helps a random wiring once its neurons keep one sign, and it helps most when the degrees are kept too. The static arm of the new graph fires very unevenly from seed to seed, so its accuracy is the least certain number of the experiment.
+
+The results are in Section 13.5 of [`results.md`](results.md), with the figure `docs/figures/05-revision-dale.png`. Section 12, the next steps and the README carry notes. With E5 the experiments of the revision are complete.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -247,7 +259,7 @@ E5 was optional in our plan. We run it to close the experiments of the revision.
   research-log.md                   this document
 ```
 
-Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended`, `05-revision-weights-2x2` and `05-revision-channel-mapping`.
+Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended`, `05-revision-weights-2x2`, `05-revision-channel-mapping` and `05-revision-dale`.
 
 ---
 

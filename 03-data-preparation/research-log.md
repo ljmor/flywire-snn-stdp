@@ -169,6 +169,14 @@ The mapping moves the gain of the connectome much more than that of the control.
 
 ---
 
+## Operating points of experiment E5 (18 December 2026)
+
+E5 adds a random graph in which every neuron keeps one sign (`er_dale`). Both arms converged on seeds 0 to 4. The static arm needs 2.28 nA, far less than the 5.09 nA of the Erdős–Rényi graph, and the arm with STDP + WTA needs 10.08 nA, against 15.06.
+
+The low gain has a simple cause. In this graph the input neurons send about 1,790 excitatory connections, nearly twice as many as in any other wiring, so a weak drive is enough to bring the circuit to 10 Hz. The static arm also spreads widely across seeds, with a standard deviation of 5.89 Hz during the calibration. Each seed draws a new graph, and in some draws the input reaches much more of the circuit than in others. As for the configuration model with tied weights, the calibration only fixes the mean.
+
+---
+
 ## Where the phase stands
 
 ```

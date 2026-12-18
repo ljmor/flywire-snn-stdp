@@ -283,6 +283,14 @@ No run used uncommitted code. The analysis is in Part 4 of the [revision noteboo
 
 ---
 
+## Experiment E5: the runs (18 December 2026)
+
+E5 runs a random graph in which every neuron keeps one sign, static and with STDP + WTA, on the published songs. Its rules went into the preregistration first. The hash check of `check_backward_compat.py` passed, and both arms converged in the calibration ([phase 03 log](../03-data-preparation/research-log.md)). The 160 runs on seeds 15 to 94 took 34 minutes on four processes. The ceiling runner found one new gain, 2.282 nA for the static arm, and ran it on seeds 0 to 94 in 14 minutes. The gain of the arm with STDP, 10.075 nA, already had its ceiling, since the static connectome uses it too. No run used uncommitted code.
+
+This closes the experiments of the revision. The analysis is in Part 5 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.5 of the [phase 05 results](../05-evaluation/results.md#135-a-random-graph-with-one-sign-per-neuron-e5).
+
+---
+
 ## Where the phase stands
 
 ```
