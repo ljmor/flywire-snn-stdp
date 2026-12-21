@@ -291,6 +291,18 @@ This closes the experiments of the revision. The analysis is in Part 5 of the [r
 
 ---
 
+## Corrections C1 and C3: the runs (21 December 2026)
+
+Two of the corrections that the review asked for needed new runs. We wrote both into the preregistration before running them.
+
+The first repeats the energy sweep of Section 11 with an exact count of the synaptic events. The extended output of `snnlib/evaluation.py` gained one field, the events of the circuit without the WTA pool, so the two parts can be told apart. No published field changed, and the hash check of `check_backward_compat.py` passed. [`energy_frontier_exact.py`](energy_frontier_exact.py) then ran the four arms, the three of the published sweep plus the configuration model with STDP + WTA, at five gains on seeds 0 to 2. That made 60 runs in about 15 minutes on four processes, all from committed code. As a check, the accuracies of the three published arms came out the same as in `energy_frontier.json`, to the last digit. The counts did not. With the WTA pool and the real out-degree of each neuron, the connectome with STDP + WTA spends about five times the events of the published estimate.
+
+The second measures the structure of the controls over many realizations. [`control_structure_stats.py`](control_structure_stats.py) needs no simulation. It took half a minute for the 240 graphs of seeds 15 to 94.
+
+The results are in Section 11 of [`results.md`](results.md), in Part 6 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.6 of the [phase 05 results](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5).
+
+---
+
 ## Where the phase stands
 
 ```
@@ -310,6 +322,8 @@ This closes the experiments of the revision. The analysis is in Part 5 of the [r
   revision_runner.py             runs them in parallel and resumes if stopped
   input_ceiling_runner.py        input-only ceiling, read like the networks
   e3_stimulus_check.py           checks the songs of E3 before any network runs
+  energy_frontier_exact.py       the energy sweep again, with every synaptic event counted
+  control_structure_stats.py     structure of the controls over 80 realizations
   results.md                     findings of the phase
   research-log.md                this document
   outputs/                       every result, in JSON

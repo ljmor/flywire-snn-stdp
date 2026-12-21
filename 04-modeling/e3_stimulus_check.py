@@ -11,7 +11,7 @@ and their thresholds were fixed in 05-evaluation/preregistration.md.
 2. The peak rate differs by less than 1% between classes.
 3. Every pulse, filter tails included, ends inside the read window. A song has
    ended when no channel is more than 1% of its peak above the spontaneous rate.
-   The envelope step leaves a short echo of the first pulse in the last 2.8 ms
+   The envelope step leaves a short echo of the first pulse in about the last 4.5 ms
    of every 500 ms sound (see envelope_echo below). It is not a pulse and the
    check ignores it, but its length and height are reported.
 4. The Poisson ceiling at the read window has a mean of 0.26 or less, both

@@ -113,6 +113,14 @@ No decision and no measured value changed. The subgraph, regenerated from the ra
 
 ---
 
+## The controls over many realizations (21 December 2026)
+
+The table of structure in Section 9 of [`results.md`](results.md) described one realization of each control, the one of seed 0. The 2027 revision measured every realization that its confirmatory analysis used, seeds 15 to 94, with [`control_structure_stats.py`](../04-modeling/control_structure_stats.py) and the same measures as the notebook of this phase. Seed 0 is representative. The configuration model keeps a modularity of 0.1305 ± 0.0021, against 0.1307 for seed 0, and the Erdős–Rényi graph 0.1531 ± 0.0033.
+
+Two other points of Section 9 needed a note. The controls do not share the weights of the connectome connection by connection, since they draw each weight from its polarity. And 1,238 of the 1,239 neurons of the Erdős–Rényi graph send both signs. The note in Section 9 says what the revision did about each.
+
+---
+
 ## Where the phase stands
 
 ```

@@ -177,6 +177,14 @@ The low gain has a simple cause. In this graph the input neurons send about 1,79
 
 ---
 
+## Rates of the two populations (21 December 2026)
+
+The review asked how the common 10 Hz splits between the input layer and the population that the readout reads. The arms calibrated in the revision already stored both rates. The six published arms did not, so `calibrate_revision.py --split-published` measured them again, at the published gains, on seeds 0 to 4 and with the call the published calibration made. We declared that run in the preregistration before making it. The rate of the whole circuit came out exactly as stored in all six arms, and no gain changed.
+
+The two populations differ a lot. The input layer fires at 34 to 56 Hz and the readout at 5.4 to 7.3 Hz. The static connectome has the busiest input layer, 56.1 Hz, and the quietest readout, 5.4 Hz, against 7.3 Hz in the static configuration model. So the connectome is read from its least active population. The note in Section 6 of [`results.md`](results.md) and Section 13.6 of the [phase 05 results](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5) give the full table.
+
+---
+
 ## Where the phase stands
 
 ```

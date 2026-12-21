@@ -1,6 +1,6 @@
 # Phase 04 results: modeling the song-interval task
 
-Notebooks: [`01-audio-encoding.ipynb`](01-audio-encoding.ipynb), [`02-control-networks.ipynb`](02-control-networks.ipynb), [`03-connectome-static.ipynb`](03-connectome-static.ipynb), [`04-connectome-stdp.ipynb`](04-connectome-stdp.ipynb) · Scripts: [`run_experiments.py`](run_experiments.py), [`extra_seeds.py`](extra_seeds.py), [`control_stdp.py`](control_stdp.py), [`threshold_sweep.py`](threshold_sweep.py), [`plot_threshold_validation.py`](plot_threshold_validation.py), [`energy_frontier.py`](energy_frontier.py), [`baseline_ann.py`](baseline_ann.py) · Outputs: [`outputs/results.json`](outputs/results.json), [`outputs/extra_seeds.json`](outputs/extra_seeds.json), [`outputs/control_stdp.json`](outputs/control_stdp.json), [`outputs/threshold_sweep.json`](outputs/threshold_sweep.json), [`outputs/energy_frontier.json`](outputs/energy_frontier.json), [`outputs/baseline_ann.json`](outputs/baseline_ann.json)
+Notebooks: [`01-audio-encoding.ipynb`](01-audio-encoding.ipynb), [`02-control-networks.ipynb`](02-control-networks.ipynb), [`03-connectome-static.ipynb`](03-connectome-static.ipynb), [`04-connectome-stdp.ipynb`](04-connectome-stdp.ipynb) · Scripts: [`run_experiments.py`](run_experiments.py), [`extra_seeds.py`](extra_seeds.py), [`control_stdp.py`](control_stdp.py), [`threshold_sweep.py`](threshold_sweep.py), [`plot_threshold_validation.py`](plot_threshold_validation.py), [`energy_frontier.py`](energy_frontier.py), [`baseline_ann.py`](baseline_ann.py) · Outputs: [`outputs/results.json`](outputs/results.json), [`outputs/extra_seeds.json`](outputs/extra_seeds.json), [`outputs/control_stdp.json`](outputs/control_stdp.json), [`outputs/threshold_sweep.json`](outputs/threshold_sweep.json), [`outputs/energy_frontier.json`](outputs/energy_frontier.json), [`outputs/baseline_ann.json`](outputs/baseline_ann.json) · 2027 revision: [`revision_specs.py`](revision_specs.py), [`revision_runner.py`](revision_runner.py), [`input_ceiling_runner.py`](input_ceiling_runner.py), [`e3_stimulus_check.py`](e3_stimulus_check.py), [`energy_frontier_exact.py`](energy_frontier_exact.py), [`control_structure_stats.py`](control_structure_stats.py), outputs in [`outputs/revision/`](outputs/revision/) and [`outputs/energy_frontier_exact.json`](outputs/energy_frontier_exact.json)
 
 ---
 
@@ -22,6 +22,8 @@ Our network covers only the first stage of the song pathway, the JO neurons and 
 
 There are five classes, with intervals of 25, 35, 45, 55 and 65 ms, so the **chance level** (the accuracy of guessing) is 0.200. All the songs share a 250 Hz carrier, a song-pulse width of 10 ms and the same expected number of input spikes. The carrier lies inside the 200–450 Hz range of fly pulse song (Clemens et al., 2018; Deutsch et al., 2019). **Only the rhythm tells them apart.**
 
+**Update, December 2026.** Not quite. With the same mean rate, a slow song packs its spikes into fewer pulses, so each pulse is stronger. The peak rate grows from 115.8 Hz at 25 ms to 285.3 Hz at 65 ms, and a network could tell the songs apart by that strength. The 2027 revision added songs in which only the interval differs (Section 13.1 of the [phase 05 results](../05-evaluation/results.md#131-songs-that-differ-only-in-the-interval-e3)).
+
 The [audio-encoding notebook](01-audio-encoding.ipynb) turns each song into spikes, a step called **spike encoding**. A **gammatone filterbank** of 32 channels between 80 and 380 Hz splits the sound into frequency bands, using a widely used model of the human auditory filter (Patterson et al., 1992) with bandwidths on the ERB scale measured in human listeners (Glasberg & Moore, 1990). An **inner-hair-cell model** turns each band into a firing rate, through the envelope of the band and a saturating rate-level function like that of an auditory-nerve fiber (Sachs & Abbas, 1974). The name comes from the mammalian ear. The fly has no cochlea, so the model borrows the processing steps, not the anatomy. Each input neuron then fires at random with the rate of its channel.
 
 ### Why this task and not pure tones
@@ -33,6 +35,8 @@ The interval between pulses removes that ceiling. The **input-only ceiling** is 
 **Update, December 2026.** The 2027 revision found that the whole presentation does not favor the input. Read over 500 ms, the Poisson input names fewer songs than over 250 ms (0.201 against 0.310). The networks are also read after their LIF input neurons, at their own gain. Measured that way, the input alone scores 0.350 to 0.453 at 250 ms, depending on the arm. The details are in Section 13.2 of the [phase 05 results](../05-evaluation/results.md#132-how-much-the-input-tells-on-its-own-e2).
 
 Two songs with the same carrier have the same spectrum. The cosine between their per-channel profiles is **0.99996**, so the interval is not present in the rate code of the input. It can only be recovered through the dynamics of the network.
+
+**Update, December 2026.** The mean rate of each channel is the same, but its peak is not, as noted above. After the LIF input neurons the slowest song also gives 9 to 13% fewer input spikes, so in the published songs the class shows in how much input arrives (Section 13.2 of the phase 05 results).
 
 **The readout counts spikes in a window, with no temporal resolution.** The **linear readout** is a logistic regression (Pedregosa et al., 2011) that names the song from how many spikes each neuron fired, in the spirit of reservoir computing, where a recurrent network stays fixed and only a linear readout is trained (Maass et al., 2002). Counting is deliberate. A readout with temporal resolution would read the interval straight from the input and bring the ceiling back to where it started. Because it counts, the network has to **turn temporal structure into differences in firing rate**.
 
@@ -48,6 +52,8 @@ $$\{\text{connectome},\ \text{Erdős–Rényi},\ \text{configuration model}\}
 We ran **15 seeds** in the three arms with plasticity and **5** in the three static arms, 60 runs in all. The plastic arms were extended from five to fifteen seeds because five were not enough to resolve the closest contrast, the connectome against the configuration model with plasticity. On the first five seeds that difference was +0.156, with p = 0.17, because the configuration model varied a great deal from seed to seed (standard deviation ± 0.215). That spread is not a fluke. The inhibition sweep of phase 03 already showed that, with the shared inhibition strength of 0.6 nA, the configuration model is **the most seed-sensitive topology** of the three. Its firing rate varies by 15.9 % across seeds, against 13.0 % for Erdős–Rényi and 4.8 % for the connectome ([phase 03 results](../03-data-preparation/results.md)).
 
 The six arms share almost everything. Stimuli, neuron model, input layer, readout and parameters are the same, except the input gain. Phase 03 tuned it in each arm to reach the same **operating point**, a mean firing rate of 10 Hz before learning, with the song stimulus. Only the wiring changes, and whether the network learns. Learning brings STDP and the WTA layer together, and the static arms have neither.
+
+**Update, December 2026.** The controls change one more thing. They draw each weight at random from the weights of its polarity, so a connection forgets which neuron it leaves, while the connectome keeps the weight of each of its connections. Experiment E1 of the revision added two networks that separate the two effects, and the weights do not explain the lead of the connectome (Section 13.3 of the phase 05 results).
 
 Each song is presented 20 times for training and 20 times for testing, with disjoint seeds. The seeds of the random spike draw and of the timing jitter of the song pulses depend on the repetition, never on the class, so all five classes share each random realization.
 
@@ -158,6 +164,8 @@ The connectome with plasticity reaches 0.875 with 6,278 spikes per correct answe
 
 Among the static arms the connectome is competitive but not the cheapest (5,784 against 5,325). The efficiency advantage appears when plasticity comes in.
 
+**Update, December 2026.** The Erdős–Rényi graph breaks Dale's principle, so the fair comparison is with the configuration model. On 80 new seeds the connectome with STDP + WTA needs 26% fewer spikes per correct answer than the configuration model (Section 13.6 of the phase 05 results).
+
 These are spike counts. On event-driven neuromorphic chips such as Loihi, energy is spent only when spikes occur (Schuman et al., 2022), so spikes per correct answer are a natural proxy for the activity a network needs. They are not an energy comparison with conventional networks, which Section 11 makes and which comes out against the spiking networks.
 
 ---
@@ -197,6 +205,8 @@ Two consequences follow.
 Fifteen seeds per arm. The **mean absolute weight change** |Δw| says how far learning moved the weights, and the **drift** of the mean weight over the last 20 % of training says whether they were still moving at the end.
 
 All three networks undergo a substantial amount of synaptic change, but only in the connectome does that change bring a significant gain in accuracy. The connectome moves its weights the least and ends with the smallest drift. It does not learn more. **It learns better.** The structure of the wiring decides whether plasticity finds a useful solution or only redistributes weights.
+
+**Update, December 2026.** With more seeds the change of weights brings a significant gain to the configuration model too. What decides whether plasticity helps is whether each neuron keeps one sign, and it helps more the closer the wiring is to the real one (Sections 13.3 and 13.5 of the phase 05 results).
 
 ### Control of the learning rule
 
@@ -308,9 +318,17 @@ None of this affects the objectives of the project. Our evaluation compares **th
 
 Data in [`outputs/baseline_ann.json`](outputs/baseline_ann.json) and [`outputs/energy_frontier.json`](outputs/energy_frontier.json); scripts [`baseline_ann.py`](baseline_ann.py) and [`energy_frontier.py`](energy_frontier.py).
 
+### Update from the 2027 revision: every event counted
+
+The estimate above multiplied the spikes by the mean out-degree of the network, doubled the 250 ms count to get the 500 ms one and left out the WTA pool. [`energy_frontier_exact.py`](energy_frontier_exact.py) repeated the same sweep, with the configuration model with STDP + WTA added, and counted every synaptic event. Each spike costs the out-degree of the neuron that fired it, each circuit spike sends one event into the pool and each pool spike costs the neurons it inhibits. The accuracies came out the same, since the simulations are the same.
+
+The counts grow a lot. At its gain and 500 ms the connectome with STDP + WTA spends 956,543 events per song, not 184,859, and two thirds of them come from the pool. To reach 0.880 it needs 22.57 µJ, **2,384 times** the linear classifier, not 461 times. The break-even cost of a synaptic event falls to 0.0099 pJ, and the break-even duty cycle to 0.04% in the most accurate setting and 0.32% in the intermediate one. It stays near 13% in the sparsest setting. The spike counts of the table above are unchanged, because they count spikes and not events. Against the configuration model, the fair control for spikes, the connectome with STDP + WTA needs 26% fewer spikes per correct answer on 80 new seeds (Section 7). The full table is in Section 13.6 of the [phase 05 results](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5), with the data in [`outputs/energy_frontier_exact.json`](outputs/energy_frontier_exact.json).
+
 ---
 
 ## 12. Conclusions
+
+The list below keeps the conclusions as published, on seeds 0 to 14. The update after it says which of them changed with the 2027 revision. Section 14 of the [phase 05 results](../05-evaluation/results.md#14-conclusions) states the conclusions that hold now.
 
 **On the central research question**, whether an SNN wired like the connectome and trained with STDP beats an equivalent artificial SNN in accuracy and spike efficiency:
 
@@ -339,27 +357,32 @@ Experiment E4 then gave every input neuron a random channel. The lead with STDP 
 
 Experiment E5 asked why the Erdős–Rényi graph does not learn. Almost all of its neurons send both signs, and it does not keep the degrees. A random graph whose neurons keep one sign gains 0.139 over it with STDP, and STDP then helps it by 0.103. The configuration model is still 0.214 ahead, so both causes count ([Section 13.5](../05-evaluation/results.md#135-a-random-graph-with-one-sign-per-neuron-e5)).
 
+Finally, the revision repaired four published measures ([Section 13.6](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5)). Counted exactly, with the WTA pool, the energy gap of conclusion 8 grows from 461 to 2,384 times. Against the configuration model, the fair control, the spike advantage of conclusion 3 is 26%, not four times. With every static arm run on the fifteen published seeds, plasticity helps the configuration model significantly there too, so conclusion 2 fails on those seeds as well. The common 10 Hz hides a readout population that fires less in the static connectome than in the controls, and the structure of the controls, now measured over 80 realizations, is what seed 0 showed.
+
+Taken together, conclusions 1, 5 and 7 hold, with the lead of conclusion 1 at +0.081 and only for the published songs. Conclusions 2 and 4 do not hold as written. Conclusions 3 and 8 hold with new numbers. Conclusion 6 holds.
+
 ---
 
 ## Limitations
 
 - **The task is a proxy.** In the fly, selectivity for the inter-pulse interval appears downstream of the circuit we model (Section 2). We impose the task on an early-stage circuit to compare wirings, not to model its biological function.
 - **The lead of the connectome depends on the songs.** In the published songs the strength of the pulses changes with the class. With pulses of equal strength the connectome no longer beats the configuration model (2027 revision, phase 05).
-- **The operating point is matched before learning, not after.** The arms with plasticity end between 17.74 and 33.94 Hz, against 10.32 to 12.74 Hz for the static ones, so comparisons of accuracy across plasticity conditions should be read together with the spikes per correct classification. The 10 Hz target itself is a reasoned choice that we did not sweep ([phase 03 results](../03-data-preparation/results.md)).
-- **The advantage over the degree-preserving control is the narrowest** (+0.107, p = 0.0167, d = 1.02). It is significant with fifteen seeds, but it should be reported with its effect size and not with the p-value alone. Part of that narrowness is the variance of the control itself, which is the most seed-sensitive arm already in the inhibition sweep of phase 03, not only in the task.
-- **The p-values are not corrected for multiple comparisons.** Over the five contrasts of the connectome with plasticity, the Holm procedure keeps all of them below 0.05. The stricter Bonferroni correction raises the decisive one to 0.0836 (phase 05).
-- **The interaction is significant against one control only.** Tested directly, the gain of the connectome is larger than that of the random network (p = 0.0114) but not significantly larger than that of the degree-preserving control (p = 0.0988). With 80 new seeds it is larger against that control too, but about 0.06 of it comes from the WTA pool (2027 revision, phase 05).
+- **The operating point is matched before learning, not after.** The arms with plasticity end between 17.74 and 33.94 Hz, against 10.32 to 12.74 Hz for the static ones, so comparisons of accuracy across plasticity conditions should be read together with the spikes per correct classification. On the 80 seeds of the revision the ranges are 18 to 34 Hz and 8 to 14 Hz. The 10 Hz target itself is a reasoned choice that we did not sweep ([phase 03 results](../03-data-preparation/results.md)), and it is the mean of two very different populations, the input layer and the readout (phase 05, Section 13.6).
+- **The advantage over the degree-preserving control is the narrowest** (+0.107, p = 0.0167, d = 1.02). It is significant with fifteen seeds, but it should be reported with its effect size and not with the p-value alone. Part of that narrowness is the variance of the control itself, which is the most seed-sensitive arm already in the inhibition sweep of phase 03, not only in the task. On 80 new seeds it is +0.081 [+0.055, +0.107], with dz = 0.70 (phase 05, Section 13.3).
+- **The p-values are not corrected for multiple comparisons.** Over the five contrasts of the connectome with plasticity, the Holm procedure keeps all of them below 0.05. The stricter Bonferroni correction raises the decisive one to 0.0836 (phase 05). The revision corrects within each experiment with Holm's method.
+- **The interaction is significant against one control only.** Tested directly, the gain of the connectome is larger than that of the random network (p = 0.0114) but not significantly larger than that of the degree-preserving control (p = 0.0988). With 80 new seeds it is larger against that control too, but about 0.06 of it comes from the WTA pool, and with a random channel mapping it disappears (2027 revision, phase 05).
 - **Seeds added after a first result.** The plastic arms went from five to fifteen seeds after a non-significant first contrast with the degree-preserving control. On the ten added seeds alone the connectome leads by +0.083, with p = 0.0593.
 - **Plasticity comes with the WTA layer.** The arms with plasticity add STDP and the winner-take-all inhibition at once, and no static arm has that inhibition. The gain we attribute to plasticity is that of the two together. The 2027 revision ran the pool without STDP, and STDP makes almost all of the gain.
-- **Spike counts leave out the WTA pool.** They cover the 1,239 neurons of the circuit, not the 50 interneurons of the plastic arms.
+- **Spike counts leave out the WTA pool.** They cover the 1,239 neurons of the circuit, not the 50 interneurons of the plastic arms. The exact energy estimate of the revision counts the pool (Section 11).
 - **The robustness checks cover part of the comparison.** The channel mappings were run only on the connectome, and the threshold sweep compares it only with the random network. The 2027 revision ran the configuration model with a random mapping too (phase 05, Section 13.4).
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier, synthetic songs.** The result should be checked with other carriers and with recorded natural songs.
 - **No synaptic delays.** All transmission is instantaneous. In a temporal task, delays proportional to anatomical distance would give the spatial structure of the connectome an extra dynamic consequence, and could widen the advantage observed.
 - **Both ears form one input layer.** The JO neurons of the two hemispheres receive the same sound, and we do not model differences between the two antennae.
-- **One realization of each control topology per seed.** The seeds vary the wiring of the control, the initial conditions and the random spike draws all at once.
+- **One realization of each control topology per seed, and one connectome.** The seeds vary the wiring of the control, the initial conditions and the random spike draws all at once. They do not replicate the circuit itself.
+- **The parameters were set on the connectome.** The inhibition of the WTA pool was chosen with the connectome and the Erdős–Rényi graph, and the configuration model inherited it and was checked afterwards. The synaptic currents and the variants of the learning rule were also set or tried on the connectome.
 - **The learning rate is our own choice.** It is ten times that of Song et al. (2000), chosen for the short training used here. The control of the rule (Section 9) shows that slower learning does not do better.
-- **The energy estimates are indicative.** They multiply operation counts by published costs from different technologies (Section 11), and the synaptic events of the SNN are estimated from the mean out-degree, not counted connection by connection. The cost of the readout of the SNN is left out, which favors it, and each conventional network was trained once.
+- **The energy estimates are indicative.** They multiply operation counts by published costs from different technologies (Section 11). The published estimate took the synaptic events of the SNN from the mean out-degree and left out the WTA pool. The revision counted them exactly, and the gap grew (Section 11). The cost of the readout of the SNN is left out, which favors it, and each conventional network was trained once.
 
 ---
 

@@ -8,10 +8,18 @@ long it took. If a step fails, the pipeline stops there with its exit code.
 
 Usage:
 
-    python 06-deployment/pipeline.py                  # everything, in order
+    python 06-deployment/pipeline.py                  # stages 0 to 6, in order
     python 06-deployment/pipeline.py --stages 2 3     # only stages 2 and 3
     python 06-deployment/pipeline.py --quick          # skips the long phase-04 runs (test run)
+    python 06-deployment/pipeline.py --stages 7       # the experiments of the 2027 revision
     python 06-deployment/pipeline.py --list           # lists the stages
+
+Stage 7 is left out unless it is asked for by name. It runs every experiment
+of the 2027 revision in the order of 05-evaluation/preregistration.md, and its
+runners refuse to start from a working tree with uncommitted changes in
+snnlib/ or the phase folders. Stages 3 to 5 rewrite tracked files in those
+folders, so run stage 7 on its own, on a clean checkout. Every step skips the
+runs already stored, so on a complete clone it ends in a few minutes.
 
 Prerequisite: the three FlyWire files in `data/raw/`. See
 `06-deployment/README.md` for how to get them and how to cite them.
@@ -109,13 +117,58 @@ def stage_4_experiments(args):
 
 
 def stage_5_evaluation(_):
-    """Phase 05: final comparative evaluation notebook."""
+    """Phase 05: the published evaluation and the analysis of the 2027 revision."""
     run_notebook('01-comparative-evaluation.ipynb', ROOT / '05-evaluation')
+    run_notebook('02-revision-analysis.ipynb', ROOT / '05-evaluation')
 
 
 def stage_6_verify_outputs(_):
-    """Checks the generated outputs (see verify_outputs.py)."""
-    run_script('verify_outputs.py', ROOT / '06-deployment')
+    """Checks the outputs, the wirings, the statistics and the published hashes."""
+    d = ROOT / '06-deployment'
+    run_script('verify_outputs.py', d)
+    run_script('check_wirings.py', d)
+    run_script('check_stats.py', d)
+    run_script('check_backward_compat.py', d, ['--hashes'])
+
+
+# The 2027 revision, in the order of 05-evaluation/preregistration.md.
+REVISION_CALIBRATION = [['--import-published'], ['--split-published'],
+                        ['--experiment', 'e3_main'], ['--experiment', 'e3_rand'],
+                        ['--experiment', 'e1'], ['--experiment', 'e4'], ['--experiment', 'e5']]
+REVISION_RUNS = [['--exp', 'e3_main', '--seeds', '15-94'],
+                 ['--exp', 'e3_tuning', '--seeds', '100-109'],
+                 ['--select-best', 'e3_tuning'],
+                 ['--exp', 'e3_best', '--seeds', '15-94'],
+                 ['--exp', 'e3_tuning_low', '--seeds', '100-109'],
+                 ['--exp', 'e3_low_check', '--seeds', '15-94'],
+                 ['--exp', 'e3_rand', '--seeds', '15-94'],
+                 ['--exp', 'e1', '--seeds', '0-94'],
+                 ['--exp', 'e1_tuning', '--seeds', '100-109'],
+                 ['--select-best', 'e1_tuning'],
+                 ['--exp', 'e1_best', '--seeds', '15-94'],
+                 ['--exp', 'e4', '--seeds', '15-94'],
+                 ['--exp', 'e5', '--seeds', '15-94']]
+# The ceiling runner takes the gains of the arms with the published mapping, so
+# the one new gain of E4 is passed by hand.
+REVISION_CEILINGS = [['--task', 'interval4', '--seeds', '15-94'],
+                     ['--task', 'interval_rand', '--seeds', '15-94'],
+                     ['--task', 'original', '--seeds', '0-94'],
+                     ['--task', 'original', '--gains', '7.581250000000001', '--seeds', '0-94']]
+
+
+def stage_7_revision(args):
+    """The 2027 revision: calibrations, stimulus check, runs, ceilings and corrections."""
+    w = ['--workers', str(args.workers)]
+    for extra in REVISION_CALIBRATION:
+        run_script('calibrate_revision.py', ROOT / '03-data-preparation', extra + w)
+    d = ROOT / '04-modeling'
+    run_script('e3_stimulus_check.py', d, w)
+    for extra in REVISION_RUNS:
+        run_script('revision_runner.py', d, extra + ([] if extra[0] == '--select-best' else w))
+    for extra in REVISION_CEILINGS:
+        run_script('input_ceiling_runner.py', d, extra + w)
+    run_script('energy_frontier_exact.py', d, w)
+    run_script('control_structure_stats.py', d, w)
 
 
 STAGES = [
@@ -124,9 +177,11 @@ STAGES = [
     ('2', 'Phase 02 · data-understanding notebook', stage_2_data_understanding),
     ('3', 'Phase 03 · calibration of the operating point', stage_3_calibration),
     ('4', 'Phase 04 · experiments and modeling notebooks', stage_4_experiments),
-    ('5', 'Phase 05 · comparative evaluation', stage_5_evaluation),
-    ('6', 'Check of the generated outputs', stage_6_verify_outputs),
+    ('5', 'Phase 05 · comparative evaluation and revision analysis', stage_5_evaluation),
+    ('6', 'Checks of the outputs, wirings, statistics and hashes', stage_6_verify_outputs),
+    ('7', '2027 revision · every experiment (only when asked for)', stage_7_revision),
 ]
+DEFAULT_STAGES = ['0', '1', '2', '3', '4', '5', '6']
 
 
 def main():
@@ -135,6 +190,8 @@ def main():
     ap.add_argument('--stages', nargs='*', help='ids of the stages to run')
     ap.add_argument('--quick', action='store_true',
                     help='skips the long runs of phase 04')
+    ap.add_argument('--workers', type=int, default=4,
+                    help='parallel processes for the revision scripts of stage 7')
     ap.add_argument('--list', action='store_true', help='lists the stages and exits')
     args = ap.parse_args()
 
@@ -143,7 +200,8 @@ def main():
             print(f'  {i}  {d}')
         return
 
-    selected = [e for e in STAGES if (args.stages is None or e[0] in args.stages)]
+    wanted = args.stages if args.stages is not None else DEFAULT_STAGES
+    selected = [e for e in STAGES if e[0] in wanted]
     log(f'\n{"="*72}', BLUE)
     log('  PIPELINE · spiking network wired like the Drosophila auditory connectome', BLUE)
     log(f'  {len(selected)} stage(s)' + ('  ·  quick mode' if args.quick else ''), BLUE)

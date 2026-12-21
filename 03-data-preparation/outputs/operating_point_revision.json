@@ -450,7 +450,9 @@
    3,
    4
   ],
-  "source": "operating_point.json"
+  "source": "operating_point.json",
+  "input_rate": 36.37073170731708,
+  "readout_rate": 7.251827956989247
  },
  "original|configuration|static|subtype|best": {
   "w_input": 19.003125,
@@ -523,7 +525,9 @@
    3,
    4
   ],
-  "source": "operating_point.json"
+  "source": "operating_point.json",
+  "input_rate": 41.61821138211382,
+  "readout_rate": 6.693548387096774
  },
  "original|configuration|stdp|subtype|best": {
   "w_input": 30.125,
@@ -691,7 +695,9 @@
    3,
    4
   ],
-  "source": "operating_point.json"
+  "source": "operating_point.json",
+  "input_rate": 56.10081300813008,
+  "readout_rate": 5.375985663082437
  },
  "original|connectome|static|subtype|best": {
   "w_input": 30.225,
@@ -764,7 +770,9 @@
    3,
    4
   ],
-  "source": "operating_point.json"
+  "source": "operating_point.json",
+  "input_rate": 50.517073170731706,
+  "readout_rate": 5.605519713261648
  },
  "original|connectome|stdp|subtype|best": {
   "w_input": 13.167187499999999,
@@ -883,7 +891,9 @@
    3,
    4
   ],
-  "source": "operating_point.json"
+  "source": "operating_point.json",
+  "input_rate": 34.15154471544715,
+  "readout_rate": 7.149964157706094
  },
  "original|er|stdp|subtype": {
   "task": "original",
@@ -904,7 +914,9 @@
    3,
    4
   ],
-  "source": "operating_point.json"
+  "source": "operating_point.json",
+  "input_rate": 47.51869918699187,
+  "readout_rate": 6.043655913978495
  },
  "original|er|wta_recal|subtype": {
   "task": "original",

@@ -5,7 +5,11 @@ Checks that the canonical subgraph and the two outputs that the later stages
 read (the operating point and the results of the factorial design) exist, that
 the key numbers of the subgraph match the documented ones, that the notebooks
 ran without errors, and that the phase reports and the figures are in place.
-Exits with code 0 when nothing failed; warnings do not count as failures.
+
+For the 2027 revision it also checks that every experiment holds the number of
+runs the preregistration asks for, that no run came from uncommitted code, and
+that the 60 published runs, run again inside E1, give the published numbers.
+Exits with code 0 when nothing failed. Warnings do not count as failures.
 """
 from __future__ import annotations
 
@@ -72,6 +76,48 @@ for f in ['03-data-preparation/outputs/operating_point.json',
           '04-modeling/outputs/results.json']:
     check_exists(f, 500)
 
+print('\n--- The 2027 revision ---')
+REV = ROOT / '04-modeling' / 'outputs' / 'revision'
+EXPECTED_RUNS = {'e3_main': 640, 'e3_tuning': 200, 'e3_best': 320, 'e3_tuning_low': 60,
+                 'e3_low_check': 80, 'e3_rand': 320, 'e1': 1900, 'e1_tuning': 330,
+                 'e1_best': 320, 'e4': 320, 'e5': 160, 'ceiling_interval4': 720,
+                 'ceiling_interval_rand': 320, 'ceiling_original': 1710,
+                 'energy_frontier_exact': 60}
+runs = {}
+for name, n in EXPECTED_RUNS.items():
+    path = REV / f'{name}.jsonl'
+    rel = path.relative_to(ROOT)
+    if not path.exists():
+        fail(f'{rel} does not exist')
+        continue
+    runs[name] = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    dirty = sum(bool(r.get('git_dirty')) for r in runs[name])
+    if len(runs[name]) != n:
+        fail(f'{rel}: {len(runs[name])} runs, expected {n}')
+    elif dirty:
+        fail(f'{rel}: {dirty} runs from uncommitted code')
+    else:
+        ok(f'{rel}: {n} runs, all from committed code')
+for f in ['03-data-preparation/outputs/operating_point_revision.json',
+          '04-modeling/outputs/revision/e3_stimulus_check.json',
+          '04-modeling/outputs/revision/control_structure.json',
+          '04-modeling/outputs/energy_frontier_exact.json',
+          '05-evaluation/preregistration.md']:
+    check_exists(f, 500)
+if 'e1' in runs:
+    published = []
+    for f in ['04-modeling/outputs/results.json', '04-modeling/outputs/extra_seeds.json']:
+        if (ROOT / f).exists():
+            published += json.loads((ROOT / f).read_text())
+    again = {(r['wiring'], r['mode'], r['seed']): r for r in runs['e1']
+             if r['mapping'] == 'subtype' and r['mode'] in ('static', 'stdp')}
+    fields = ['accuracy', 'test_spikes', 'spikes_per_correct', 'accuracy_vs_window']
+    main_arms = [r for r in published if r['arm'].split('_')[0] in ('connectome', 'er', 'configuration')]
+    same = sum(all(json.dumps(r[k], sort_keys=True) == json.dumps(again[(r['topology'], 'stdp' if r['stdp'] else 'static', r['seed'])][k], sort_keys=True)
+                   for k in fields) for r in main_arms)
+    (ok if same == len(main_arms) == 60 else fail)(
+        f'published runs found again in E1 with the same numbers: {same} of {len(main_arms)}')
+
 print('\n--- Phase reports ---')
 for phase_dir in ['02-data-understanding', '03-data-preparation',
                   '04-modeling', '05-evaluation']:
@@ -81,10 +127,10 @@ for phase_dir in ['02-data-understanding', '03-data-preparation',
 
 print('\n--- Figures ---')
 figs = sorted((ROOT / 'docs/figures').glob('*.png'))
-if len(figs) >= 20:
+if len(figs) >= 38:
     ok(f'{len(figs)} figures in docs/figures/')
 else:
-    warn(f'only {len(figs)} figures in docs/figures/ (expected 20 or more)')
+    warn(f'only {len(figs)} figures in docs/figures/ (expected 38)')
 try:
     from PIL import Image
     for f in figs:

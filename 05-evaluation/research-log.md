@@ -254,25 +254,37 @@ With the experiments done, we turn to four published measures that the review fo
 
 ---
 
+## Corrections to the published measures: the analysis (21 December 2026)
+
+Part 6 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers the four corrections, and Section 13.6 of [`results.md`](results.md) reports them.
+
+The energy gap grew the most. Counted exactly, the connectome with STDP + WTA spends 956,543 synaptic events per song instead of 184,859, two thirds of them in the WTA pool, so a linear classifier now does the task for 2,384 times less energy, not 461. Our conclusion of no energy advantage only gets stronger. The rates of the two populations showed that the static connectome is read from its quietest population, 5.4 Hz at calibration against 7.3 Hz in the configuration model, and that after learning about 66 neurons respond at about 278 Hz each. The structure of the controls over 80 realizations matched what seed 0 had shown.
+
+The statistics on the same seeds held one surprise. With every static arm now run on all fifteen published seeds, plasticity helps the configuration model significantly there too, by 0.196. So the published sentence that it pays off only on the biological wiring rested on five static seeds, not on the wiring. Against the configuration model, the connectome needs 26% fewer spikes per correct answer, the number that replaces "four times fewer" in the abstract.
+
+With this the revision is complete. We added Section 14 to `results.md` with the conclusions that hold now, renamed Section 12 to mark it as the published one, and rewrote the limitations and the parts of the next steps that the revision had made stale. The next steps had one wrong number of their own. The Erdős–Rényi graph with STDP + WTA ends 0.352 below the configuration model on the published songs, not 0.325.
+
+---
+
 ## Where the phase stands
 
 ```
 05-evaluation/
   01-comparative-evaluation.ipynb   every metric and the verdict
-  02-revision-analysis.ipynb        analysis of the 2027 revision, one section per experiment
+  02-revision-analysis.ipynb        analysis of the 2027 revision, one part per experiment and one for the corrections
   preregistration.md                rules of the 2027 revision, written before its runs
   results.md                        findings of the phase and next steps
   research-log.md                   this document
 ```
 
-Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended`, `05-revision-weights-2x2`, `05-revision-channel-mapping` and `05-revision-dale`.
+Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended`, `05-revision-weights-2x2`, `05-revision-channel-mapping`, `05-revision-dale` and `05-revision-energy-exact`.
 
 ---
 
 ## Open questions
 
 - **The operating point is matched before learning**, not after, so accuracy must always be read together with the spikes per correct classification.
-- **The advantage over the degree-preserving control is the narrowest** of the set (+0.107). It is significant with fifteen seeds, but it should always be reported with its effect size. On 80 new seeds it is +0.081.
+- **The advantage over the degree-preserving control is moderate.** It was +0.107 on the fifteen published seeds and is +0.081 on 80 new seeds, and it should always be reported with its interval.
 - **The readout is linear.** A non-linear decoder could change the order of the topologies, and not necessarily in the same way for all of them.
 - **What does the real wiring do with the published songs?** E1 places the lead in where the connections go, not in their weights, and E4 shows it with and without learning once the mapping is random. With songs that differ only in the interval the lead disappears (E3), and in the published songs the class is also carried by how much input arrives (E2). So the real wiring may be better at reading how much input arrives. No experiment has tested that directly.
 - **Why does the WTA pool help the connectome and hurt the configuration model?** Without STDP it moves them in opposite directions, by about 0.03 each. We have not looked into it.

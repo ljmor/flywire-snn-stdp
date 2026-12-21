@@ -198,6 +198,12 @@ To isolate the effect of the wiring we generated two control networks. They shar
 
 Values from the notebook, with seed 0 for the control wiring and seed 42 for Louvain. A seed fixes the random number generator, so the same networks and communities come out on every run.
 
+**Update, December 2026.** Three points from the 2027 revision.
+
+- **One realization is representative.** Over the 80 realizations that the confirmatory analysis used, seeds 15 to 94, the configuration model has a modularity of 0.1305 ± 0.0021, a clustering of 0.1008 ± 0.0028 and a reciprocity of 0.0414 ± 0.0016, with 9.8 ± 0.9 communities. The Erdős–Rényi graph has 0.1531 ± 0.0033, 0.0259 ± 0.0003 and 0.0131 ± 0.0011. Seed 0 falls within one to three standard deviations of each mean ([`control_structure_stats.py`](../04-modeling/control_structure_stats.py), Section 13.6 of the [phase 05 results](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5)).
+- **The weights do not travel with the connections.** The controls draw every weight at random from the weights of its polarity, so the sentence above, that only the pattern of connections differs, is not exact. The revision added the connectome with its weights drawn that way and the configuration model with the real weights of each sending neuron. The weights do not explain the results (Section 13.3 of the phase 05 results).
+- **The Erdős–Rényi graph mixes signs.** Its connections of each polarity leave from any neuron, so 1,238 of its 1,239 neurons send both excitatory and inhibitory connections, which real neurons do not do. The revision added a random graph in which every neuron keeps its sign (Section 13.5 of the phase 05 results).
+
 ![Structure of the three topologies](../docs/figures/02-control-topologies-structure.png)
 
 Erdős–Rényi shows **19,994 distinct edges instead of 20,059** because the connections of each polarity are drawn separately. **65 pairs of neurons receive two connections of different polarity**, and the directed graph counts each pair once. The number of simulated connections is still 20,059 in all three networks, and that is what makes the comparison fair.

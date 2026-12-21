@@ -11,22 +11,34 @@ abstract: >-
   Drosophila melanogaster (1,239 neurons and 20,059 connections). Trained
   with spike-timing-dependent plasticity (STDP) and winner-take-all
   inhibition, it classifies the inter-pulse interval of synthetic fly
-  courtship songs (five classes, from 25 to 65 ms) with an accuracy of
-  0.875, against 0.768 for a configuration-model control and 0.443 for an
-  Erdős–Rényi control trained with the same rule. Plasticity improves only
-  the connectome significantly. The repository follows the phases of
-  CRISP-DM and includes the data pipeline, the experiments, their stored
-  outputs, a reproduction guide and an interactive web demo.
+  courtship songs (five classes, from 25 to 65 ms). In a preregistered
+  test on 80 seeds it reaches an accuracy of 0.882, against 0.801 for a
+  configuration-model control and 0.449 for an Erdős–Rényi control trained
+  with the same rule, and it needs 26% fewer spikes per correct answer
+  than the configuration model. The lead comes from the wiring, not from
+  the synaptic weights, the input gain or the channel mapping, and it
+  disappears when only the interval tells the songs apart. STDP helps
+  every control whose neurons keep one sign, and more the closer the
+  wiring is to the real one. A linear classifier still needs far less
+  energy. The repository follows the phases of CRISP-DM and includes the
+  data pipeline, the experiments, their stored outputs, the
+  preregistration, a reproduction guide and an interactive web demo.
 authors:
-  - family-names: "Mora Aguilar"
+  - family-names: "Mora-Aguilar"
     given-names: "Luis Javier"
     orcid: "https://orcid.org/0009-0004-9406-639X"
     affiliation: "Universidad Técnica Particular de Loja"
-  - family-names: "Alvarez Torres"
+  - family-names: "Alvarez-Torres"
     given-names: "Jean Carlo"
     orcid: "https://orcid.org/0009-0004-1318-2306"
     affiliation: "Universidad Técnica Particular de Loja"
-license: MIT
+# MIT for the code; CC BY-NC 4.0 for the FlyWire data and everything derived
+# from them (see README.md, License).
+license:
+  - MIT
+  - CC-BY-NC-4.0
+version: "1.1.0"
+date-released: "2026-12-21"
 repository-code: "https://github.com/ljmor/flywire-snn-stdp"
 # Zenodo DOI of all the versions. It always resolves to the latest release.
 doi: "10.5281/zenodo.24357468"

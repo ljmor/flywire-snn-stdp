@@ -2,19 +2,19 @@
 
 This phase packages the project so that anyone can regenerate its results from the raw data. It is the last phase of CRISP-DM, the Cross-Industry Standard Process for Data Mining, whose phases give this repository its folder structure (Chapman et al., 2000). In the knowledge discovery in databases (KDD) process, the same step is called putting the discovered knowledge to use (Fayyad et al., 1996).
 
-A short reminder of what is being reproduced. The project builds a spiking neural network (SNN), a network whose neurons communicate through brief electrical events called spikes. Its wiring is copied from the connectome of the fruit fly *Drosophila melanogaster*. A connectome is the map of the neurons of a brain and of the connections between them; ours comes from FlyWire, the public connectome of a complete adult fly brain. We keep only the part around the Johnston's organ (JO), the fly's ear: its auditory neurons and the neurons they connect to. That piece of the connectome is the JO subgraph. The network learns with spike-timing-dependent plasticity (STDP), a local learning rule, and has to tell apart five rhythms of the courtship song. Two random networks of the same size serve as controls. The question and the results are in the [repository README](../README.md). This guide only explains how to reproduce them.
+A short reminder of what is being reproduced. The project builds a spiking neural network (SNN), a network whose neurons communicate through brief electrical events called spikes. Its wiring is copied from the connectome of the fruit fly *Drosophila melanogaster*. A connectome is the map of the neurons of a brain and of the connections between them; ours comes from FlyWire, the public connectome of a complete adult fly brain. We keep only the part around the Johnston's organ (JO), the fly's ear, which means its auditory neurons and the neurons they connect to. That piece of the connectome is the JO subgraph. The network learns with spike-timing-dependent plasticity (STDP), a local learning rule, and has to tell apart five rhythms of the courtship song. Random networks of the same size serve as controls. The question and the results are in the [repository README](../README.md). This guide only explains how to reproduce them.
 
 The heart of the phase is a pipeline, a chain of steps that goes from the raw files to the final figures. One script, the orchestrator, runs the steps in order. We call each step a stage.
 
 | File | What it does |
 |---|---|
-| `pipeline.py` | runs the seven stages of the project in order, numbered 0 to 6 |
-| `verify_outputs.py` | checks the outputs once the pipeline has finished |
+| `pipeline.py` | runs the stages of the project in order, 0 to 6, and the experiments of the 2027 revision as stage 7 |
+| `verify_outputs.py` | checks the outputs once the pipeline has finished, those of the revision included |
 | `check_backward_compat.py` | checks that the code of the 2027 revision leaves the published results as they were (Section 6) |
 | `check_wirings.py` | measures what each control network keeps from the connectome (Section 6) |
 | `check_stats.py` | tests the statistics of the revision against SciPy, statsmodels and the published numbers (Section 6) |
 | `reference_hashes.json` | fingerprints of the published wirings and songs, used by `check_backward_compat.py` |
-| `demo/` | interactive web page that plays the songs to three of the six networks |
+| `demo/` | interactive web page that plays the songs to three of the networks |
 | `README.md` | this guide |
 | `../requirements.txt`, `../requirements-lock.txt` | the Python packages, with minimum and with exact versions (Section 2) |
 
@@ -24,7 +24,7 @@ The heart of the phase is a pipeline, a chain of steps that goes from the raw fi
 - **A C++ compiler.** Brian2 turns the model equations into code when the simulation starts. `snnlib/network.py` sets its code-generation target to Cython, a tool that translates Python-like code into C or C++. Brian2 then compiles that code with a C++ compiler. On macOS that is `clang`, which comes with the Xcode Command Line Tools (`xcode-select --install`); on Linux it is `g++`. There is no fallback to slower pure-Python code. When we hid the compiler, the first simulation stopped with a `BrianObjectException`. Brian2 keeps the compiled models in a cache, so each model is compiled only once.
 - **Disk space.** A fresh clone takes 12.4 MB. The connection table that you download adds 212.1 MB. The threshold sweep of phase 04 writes another 12.6 MB of subgraphs to `data/interim/`, and the Python environment needs 1.37 GB.
 - **Memory.** The full pipeline ran on our 16 GB machine. We measured memory during a quick run, sampling every 5 s. All the processes of the pipeline together never went above 2.2 GB, and the largest single one, `run_experiments.py`, reached 1.7 GB. Stage 1, which reads the connection table in chunks, peaks at 0.96 GB. In a full run, the largest single process reached 2.4 GB; it is one of the scripts that quick mode skips.
-- **Time.** The full pipeline took 136.5 min on our machine, an Apple M4 with 10 cores and 16 GB of memory. Quick mode took 46.0 min. Section 4 gives the time of every stage.
+- **Time.** Stages 0 to 6 took 136.5 min on our machine, an Apple M4 with 10 cores and 16 GB of memory, and quick mode 46.0 min. The experiments of the 2027 revision, stage 7, add about 115 hours of computing on one core, a few days on four to nine workers. Section 4 gives the time of every stage.
 - **Node.js 18 or later**, only if you want to build the web demo (Section 9).
 
 We ran everything on macOS. We have not tested Linux or Windows.
@@ -90,10 +90,11 @@ Some terms used in the table. The *operating point* is a common level of activit
 | 2 | `02-data-understanding/01-exploratory-data-analysis.ipynb` | the 5 figures `docs/figures/02-*.png`; it also writes `data/processed/` again, with the same content | 40 s |
 | 3 | `03-data-preparation/calibrate.py`, then `01-calibration.ipynb` | `outputs/operating_point.json`; `outputs/wta_sweep.csv` and the 4 figures `03-*.png` | 517 s (8.6 min) |
 | 4 | the scripts of `04-modeling/` listed below, then its four notebooks | the six JSON files of `04-modeling/outputs/` and the 13 figures `04-*.png` | 7,611 s (126.9 min) |
-| 5 | `05-evaluation/01-comparative-evaluation.ipynb` | the 8 figures `05-*.png` | 4 s |
-| 6 | `06-deployment/verify_outputs.py` (Section 6) | nothing; it reports in the console | under 1 s |
+| 5 | `05-evaluation/01-comparative-evaluation.ipynb`, then `02-revision-analysis.ipynb` | the 15 figures `05-*.png` | 11 s |
+| 6 | `verify_outputs.py`, `check_wirings.py`, `check_stats.py` and `check_backward_compat.py --hashes` (Section 6) | nothing; they report in the console | 2 s |
+| 7 | only when asked for, the experiments of the 2027 revision (Section 6) | `03-data-preparation/outputs/operating_point_revision.json`, `04-modeling/outputs/revision/`, `04-modeling/outputs/energy_frontier_exact.json` | about 115 h on one core |
 
-The times come from one full run of the pipeline on the machine described in Section 1. It took 136.5 min (8,190 s). Stage 4 takes almost all of it.
+The times of stages 0 to 4 come from one full run of the pipeline on the machine described in Section 1. It took 136.5 min (8,190 s), and stage 4 took almost all of it. Stages 5 and 6 were timed again after the revision added its notebook and its checks.
 
 | Step of stage 4 | What it computes | Output | Time |
 |---|---|---|---|
@@ -114,7 +115,7 @@ On a laptop, keep the computer awake during a long run. A system that goes to sl
 
 `--quick` keeps every stage but shortens stage 4. That stage then runs only `run_experiments.py` and the four notebooks, and skips six long scripts (`extra_seeds.py`, `control_stdp.py`, `threshold_sweep.py`, `plot_threshold_validation.py`, `energy_frontier.py` and `baseline_ann.py`). Our quick run took 46.0 min.
 
-What a quick run does reproduce. It rebuilds the subgraph from the raw files, recalibrates the operating point, re-runs the main experiment (the 70 runs) and executes all seven notebooks. In our quick run, the subgraph, `operating_point.json` (apart from its run time), `wta_sweep.csv`, `results.json` and the 29 figures it draws came out identical to the stored ones, and the verification passed. The notebooks printed the same numbers as before; only the duration of one sweep changed. They can do so because the outputs of the skipped scripts are stored in `04-modeling/outputs/` and the notebooks read them from there.
+What a quick run does reproduce. It rebuilds the subgraph from the raw files, recalibrates the operating point, re-runs the main experiment (the 70 runs) and executes the notebooks, eight since the revision added its own. In our quick run of version 1.0.0, the subgraph, `operating_point.json` (apart from its run time), `wta_sweep.csv`, `results.json` and the 29 figures it drew came out identical to the stored ones, and the verification passed. The notebooks printed the same numbers as before; only the duration of one sweep changed. They can do so because the outputs of the skipped scripts are stored in `04-modeling/outputs/` and the notebooks read them from there.
 
 What it does not reproduce. It does not recompute those six outputs. A quick run therefore tells you nothing about whether the ten extra seeds, the variants of the plasticity rule, the threshold sweep, the energy frontier or the conventional networks come out the same. Only the full pipeline checks them.
 
@@ -126,21 +127,22 @@ The stored `extra_seeds.json` matters more than it seems. Without it, `snnlib.ev
 python 06-deployment/verify_outputs.py
 ```
 
-Stage 6 runs this script, and you can also run it on its own at any time. It checks five things.
+Stage 6 runs this script, and you can also run it on its own at any time. It checks six things.
 
 - The three files of `data/processed/` exist and are not suspiciously small.
 - The subgraph has its documented size, with 1,239 neurons, 20,059 connections, 269 JO neurons, 123 of them in the input layer, and snapshot v783. A connection here is a directed pair of neurons, and its weight is the number of synaptic contacts between them; the 20,059 connections add up to 338,013 contacts. The input layer is formed by the JO neurons that send connections into the subgraph.
-- The seven notebooks of phases 02 to 05 contain no cell that ended in an error. A code cell that never ran gives a warning.
+- The eight notebooks of phases 02 to 05 contain no cell that ended in an error. A code cell that never ran gives a warning.
 - `03-data-preparation/outputs/operating_point.json` and `04-modeling/outputs/results.json` exist, the two outputs that the later stages read.
-- The `results.md` and `research-log.md` reports of phases 02 to 05 exist, and `docs/figures/` holds at least 20 figures of at least 400 × 300 pixels. A missing report, fewer than 20 figures or a small figure gives a warning. Measuring the figures needs Pillow.
+- Every experiment of the 2027 revision holds the number of runs its preregistration asks for, and no run came from uncommitted code. The 60 published runs, run again inside E1, give the published numbers.
+- The `results.md` and `research-log.md` reports of phases 02 to 05 exist, and `docs/figures/` holds the 38 figures, each of at least 400 × 300 pixels. A missing report, fewer than 38 figures or a small figure gives a warning. Measuring the figures needs Pillow.
 
-The script ends with `All checks passed` or with the number of failures. Warnings are listed but do not count as failures. With at least one failure it exits with code 1, so it can run in continuous integration, the automatic checks that a code-hosting service runs after every change. On the current repository it passes with no warnings and finds 30 figures.
+The script ends with `All checks passed` or with the number of failures. Warnings are listed but do not count as failures. With at least one failure it exits with code 1, so it can run in continuous integration, the automatic checks that a code-hosting service runs after every change. On the current repository it passes with no warnings and finds 38 figures.
 
 The script does not compare the numbers of the experiments. Each phase report quotes the numbers that its notebook prints, and the notebooks are in the repository with their outputs.
 
 ### Checks added in the 2027 revision
 
-In the revision of the article we added new control networks and new songs to `snnlib/`, plus a few extra measures. Three scripts check that work. Each prints one line per check and exits with code 1 if one fails.
+In the revision of the article we added new control networks and new songs to `snnlib/`, plus a few extra measures. Three scripts check that work, and stage 6 runs them after `verify_outputs.py`, the first one with `--hashes`. Each prints one line per check and exits with code 1 if one fails.
 
 ```bash
 python 06-deployment/check_backward_compat.py     # about 5 min
@@ -156,42 +158,60 @@ python 06-deployment/check_stats.py               # a few seconds
 
 ### Running the 2027 revision
 
-The pipeline above rebuilds the published study. The experiments of the revision run apart, with the scripts below, in the order the [preregistration](../05-evaluation/preregistration.md) gives. Every result is already stored, so you only need these commands to run them again. The runners refuse to start from uncommitted code, and each output line records the commit. They also skip the jobs already in their output file, so a run that stops can be started again.
+Stage 7 runs every experiment of the revision, in the order the [preregistration](../05-evaluation/preregistration.md) gives. Every result is already stored, so you only need it to run them again. It is left out of a plain run of the pipeline and starts only when asked for by name.
 
 ```bash
-# 1. Input gain of each new arm, 10 Hz on seeds 0 to 4
-python 03-data-preparation/calibrate_revision.py --import-published
-python 03-data-preparation/calibrate_revision.py --experiment e3_main --workers 5
-python 03-data-preparation/calibrate_revision.py --experiment e1 --workers 5
-python 03-data-preparation/calibrate_revision.py --experiment e4 --workers 4
-python 03-data-preparation/calibrate_revision.py --experiment e5 --workers 2
+python 06-deployment/pipeline.py --stages 7 --workers 4
+```
 
-# 2. E3 only: check the new songs before any network runs
-python 04-modeling/e3_stimulus_check.py --workers 8
+Its runners refuse to start from a working tree with uncommitted changes in `snnlib/` or the phase folders, and each output line records the commit of the code that made it. Stages 3 to 5 rewrite tracked files in those folders, so run stage 7 on its own, on a clean checkout. Every step skips the runs already in its output file, so on a complete clone the stage ends in a few minutes, and a run that stops can simply be started again. To compute everything from nothing, start from a clone of your own in which you delete `04-modeling/outputs/revision/` and `03-data-preparation/outputs/operating_point_revision.json`, and commit that change.
+
+These are the commands it runs.
+
+```bash
+# 1. Input gain of each arm, 10 Hz on seeds 0 to 4, and the rates of its two populations
+python 03-data-preparation/calibrate_revision.py --import-published
+python 03-data-preparation/calibrate_revision.py --split-published
+python 03-data-preparation/calibrate_revision.py --experiment e3_main
+python 03-data-preparation/calibrate_revision.py --experiment e3_rand
+python 03-data-preparation/calibrate_revision.py --experiment e1
+python 03-data-preparation/calibrate_revision.py --experiment e4
+python 03-data-preparation/calibrate_revision.py --experiment e5
+
+# 2. E3: check the new songs before any network runs
+python 04-modeling/e3_stimulus_check.py
 
 # 3. Network runs, one experiment at a time (the names are in revision_specs.py)
-python 04-modeling/revision_runner.py --exp e3_main --seeds 15-94 --workers 6
-python 04-modeling/revision_runner.py --exp e3_tuning --seeds 100-109 --workers 6
+python 04-modeling/revision_runner.py --exp e3_main --seeds 15-94
+python 04-modeling/revision_runner.py --exp e3_tuning --seeds 100-109
 python 04-modeling/revision_runner.py --select-best e3_tuning
-python 04-modeling/revision_runner.py --exp e3_best --seeds 15-94 --workers 6
-python 04-modeling/revision_runner.py --exp e1 --seeds 0-94 --workers 4
-python 04-modeling/revision_runner.py --exp e1_tuning --seeds 100-109 --workers 4
+python 04-modeling/revision_runner.py --exp e3_best --seeds 15-94
+python 04-modeling/revision_runner.py --exp e3_tuning_low --seeds 100-109
+python 04-modeling/revision_runner.py --exp e3_low_check --seeds 15-94
+python 04-modeling/revision_runner.py --exp e3_rand --seeds 15-94
+python 04-modeling/revision_runner.py --exp e1 --seeds 0-94
+python 04-modeling/revision_runner.py --exp e1_tuning --seeds 100-109
 python 04-modeling/revision_runner.py --select-best e1_tuning
-python 04-modeling/revision_runner.py --exp e1_best --seeds 15-94 --workers 4
-python 04-modeling/revision_runner.py --exp e4 --seeds 15-94 --workers 4
-python 04-modeling/revision_runner.py --exp e5 --seeds 15-94 --workers 4
+python 04-modeling/revision_runner.py --exp e1_best --seeds 15-94
+python 04-modeling/revision_runner.py --exp e4 --seeds 15-94
+python 04-modeling/revision_runner.py --exp e5 --seeds 15-94
 
-# 4. Input-only ceiling at every gain a task uses (the runner skips the gains of
-#    arms with a random mapping, so E4 passes its new gain by hand)
-python 04-modeling/input_ceiling_runner.py --task interval4 --seeds 15-94 --workers 6
-python 04-modeling/input_ceiling_runner.py --task original --seeds 0-94 --workers 4
-python 04-modeling/input_ceiling_runner.py --task original --gains 7.581250000000001 --seeds 0-94 --workers 4
+# 4. Input-only ceiling at every gain a task uses. The runner takes the gains of
+#    the arms with the published mapping, so the one new gain of E4 is given by hand
+python 04-modeling/input_ceiling_runner.py --task interval4 --seeds 15-94
+python 04-modeling/input_ceiling_runner.py --task interval_rand --seeds 15-94
+python 04-modeling/input_ceiling_runner.py --task original --seeds 0-94
+python 04-modeling/input_ceiling_runner.py --task original --gains 7.581250000000001 --seeds 0-94
 
-# 5. Analysis (reads the stored runs, simulates nothing)
+# 5. Corrections to the published measures
+python 04-modeling/energy_frontier_exact.py
+python 04-modeling/control_structure_stats.py
+
+# 6. Analysis (reads the stored runs, simulates nothing; stage 5 runs it too)
 jupyter nbconvert --to notebook --execute --inplace 05-evaluation/02-revision-analysis.ipynb
 ```
 
-On our Apple M4 a static run takes about 70 s and a run with STDP about 2 min, per worker. The 1,480 network runs of E3 took about four and a half hours on nine workers, and its 1,040 ceiling runs almost two hours on six. E1 added 1,980 network runs and 1,045 ceiling runs, about eight and a half hours on four to six workers. E4 added 320 network runs and 95 ceiling runs, about an hour and a half on four. E5 added 160 network runs and 95 ceiling runs, under an hour on four.
+Stage 7 passes `--workers` to every script that runs in parallel. On our Apple M4 a static run takes about 30 to 70 s and a run with STDP about 1 to 2 min, per worker. All the network runs and ceilings of the revision add up to about 115 hours of computing on one core. The 1,480 network runs of E3 took about four and a half hours on nine workers, its 140 exploratory runs about an hour more, and its 1,040 ceiling runs almost two hours on six. E2 added 475 ceiling runs, in 54 minutes, and 570 network runs that also belong to E1, in 110 minutes on six workers. E1 added 1,980 network runs and 1,045 ceiling runs, about eight and a half hours on four to six workers. E4 added 320 network runs and 95 ceiling runs, about an hour and a half on four. E5 added 160 network runs and 95 ceiling runs, under an hour on four. The exact energy sweep took 15 minutes on four workers, and the structure of the controls half a minute.
 
 ## 7. How the framework is organized
 
@@ -205,8 +225,10 @@ data/processed/             jo_nodes.csv, jo_edges.csv, jo_meta.json
   |  snnlib.graph.load()  ->  Connectome, plus the wiring of the control networks
   v
 03-data-preparation/        calibrate.py  ->  outputs/operating_point.json
+                            calibrate_revision.py  ->  outputs/operating_point_revision.json
   v
 04-modeling/                scripts (audio -> network -> evaluation)  ->  outputs/*.json
+                            revision runners  ->  outputs/revision/*.jsonl
   v
 notebooks of phases 02-05   read the outputs  ->  docs/figures/*.png
 ```
@@ -217,11 +239,12 @@ The scripts run the simulations and store the results as JSON files. Apart from 
 |---|---|
 | `__init__.py` | the paths of the repository (`ROOT`, `DATA_RAW`, `DATA_PROCESSED`, `FIGURES`) and the snapshot name `FLYWIRE_SNAPSHOT` |
 | `extraction.py` | from the raw FlyWire files to the JO subgraph: selection of the neurons, one neurotransmitter per neuron (the chemical a neuron releases at its contacts, which makes a connection excitatory, inhibitory or modulatory) and the threshold of 5 contacts per connection (`build()`) |
-| `graph.py` | loads the subgraph (`load()`, class `Connectome`), generates the two control networks (`Connectome.wiring()`) and assigns the sound channels to the input neurons (`Connectome.channel_map()`) |
+| `graph.py` | loads the subgraph (`load()`, class `Connectome`), generates the control networks (`Connectome.wiring()`: the two published ones and the three of the revision) and assigns the sound channels to the input neurons (`Connectome.channel_map()`) |
 | `audio.py` | the artificial ear: synthetic courtship songs (`pulse_song()`), a gammatone filterbank, a widely used model of auditory filters, which splits the sound into 32 frequency bands, and the conversion of each band into random spike trains (`spike_trains()`) |
 | `network.py` | the network in Brian2 (`simulate()`): leaky integrate-and-fire (LIF) neurons, which add up their input current, slowly lose it and fire when they cross a threshold; three synaptic channels; STDP; and a winner-take-all (WTA) inhibition that holds back the network when too many neurons fire. The default parameters are in `P`; the experiments take the input gain and the inhibition strength from phase 03 |
 | `calibration.py` | the operating point, found by bisection on the input gain (how strongly each input spike drives the neuron that receives it): the search interval is halved until the network fires at 10 Hz (`tune_w_input()`) |
-| `evaluation.py` | the protocol: training with plasticity, frozen weights, test on unseen songs, a linear readout that counts the spikes of each neuron, and the metrics (`experiment()`, `load_results()`) |
+| `evaluation.py` | the protocol: training with plasticity, frozen weights, test on unseen songs, a linear readout that counts the spikes of each neuron, and the metrics (`experiment()`, `load_results()`). It also measures the input-only ceiling the way the networks are read (`input_ceiling()`) |
+| `stats.py` | the statistics of the revision: paired tests with their confidence intervals and dz, equivalence tests, Holm's correction, the repeated-measures ANOVA and the mixed model |
 
 ### Extension points
 
@@ -231,11 +254,11 @@ The scripts run the simulations and store the results as JSON files. Apart from 
 | another stimulus or task | `audio.py` (`pulse_song()`, `song_rates()`) and the classes in `evaluation.IPIS`, the inter-pulse intervals of the songs in ms |
 | another neuron model | `network.EQUATIONS` and `network.P` |
 | another plasticity rule | `network._STDP_MODEL`, `network._STDP_PRE` and `network._STDP_POST` |
-| another control network | `graph.Connectome.wiring()`, with `_er()` and `_configuration()` as examples |
+| another control network | `graph.Connectome.wiring()`, with `_er()`, `_er_dale()` and `_configuration()` as examples |
 | another readout | `evaluation._readout()` |
 | another stage of the pipeline | a function `stage_N(args)` and its entry in `STAGES`, in `06-deployment/pipeline.py` |
 
-The equations and the plasticity rule are strings in the syntax of Brian2. The topology names (`'connectome'`, `'er'`, `'configuration'`) are compared in `graph.py`, so a new control network needs its own branch in `wiring()`.
+The equations and the plasticity rule are strings in the syntax of Brian2. The topology names (`'connectome'`, `'er'`, `'configuration'` and the three of the revision) are compared in `graph.py`, so a new control network needs its own branch in `wiring()`. An experiment of the revision is a list of arms in `04-modeling/revision_specs.py`.
 
 ## 8. Reproducibility notes
 
@@ -245,10 +268,11 @@ The equations and the plasticity rule are strings in the syntax of Brian2. The t
 - **Stored results.** All outputs of the experiments are in the repository, so the notebooks can be read, or run again, without re-running the experiment scripts.
 - **Without the connection table.** `data/processed/` is in the repository. Stages 3 to 6 run without the large file, as long as stage 4 runs in quick mode. The command is `python 06-deployment/pipeline.py --stages 3 4 5 6 --quick`. Only stages 1 and 2, the threshold sweep and its figure read the raw files. Stage 0 stops when they are missing, which is why the command leaves it out.
 - **Notebooks run in place.** After a run, `git diff` shows changes in the notebooks even when the numbers are the same, because the execution metadata and the printed durations change.
+- **Runs tied to their code.** Every run of the revision records the commit of the code that made it, and its runners refuse to start from uncommitted changes. `verify_outputs.py` checks that no stored run broke that rule.
 
 ## 9. The interactive demo
 
-`demo/` is a static web page for readers without a background in neuroscience. A courtship song plays, and three of the six networks listen to it at the same time. The page shows their real simulated spikes in 3D and as a raster plot (one dot per spike, time against neuron). It also follows the rhythm they pick up and how the readout's decision changes as the listening time grows.
+`demo/` is a static web page for readers without a background in neuroscience. A courtship song plays, and three of the networks listen to it at the same time. The page shows their real simulated spikes in 3D and as a raster plot (one dot per spike, time against neuron). It also follows the rhythm they pick up and how the readout's decision changes as the listening time grows.
 
 ```bash
 cd 06-deployment/demo
@@ -267,7 +291,7 @@ FlyWire was created at Princeton University with support from the US BRAIN Initi
 
 FlyWire asks every user to cite Dorkenwald et al. (2024) and Schlegel et al. (2024), and each component of the data has its own references. For the files we use, these are Zheng et al. (2018) for the electron-microscopy volume, Buhmann et al. (2021) and Heinrich et al. (2018) for the synapses, Eckstein et al. (2024) for the neurotransmitters, Matsliah et al. (2024) and Deutsch et al. (2025) for the cell types, and Matsliah et al. (2023) for Codex.
 
-Please cite the software that runs the project as well. That means Brian2 (Stimberg et al., 2019), NumPy (Harris et al., 2020), SciPy (Virtanen et al., 2020), pandas (McKinney, 2010), scikit-learn (Pedregosa et al., 2011), NetworkX (Hagberg et al., 2008), Matplotlib (Hunter, 2007), Jupyter (Kluyver et al., 2016) and PyTorch (Ansel et al., 2024).
+Please cite the software that runs the project as well. That means Brian2 (Stimberg et al., 2019), NumPy (Harris et al., 2020), SciPy (Virtanen et al., 2020), pandas (McKinney, 2010), scikit-learn (Pedregosa et al., 2011), NetworkX (Hagberg et al., 2008), Matplotlib (Hunter, 2007), Jupyter (Kluyver et al., 2016), PyTorch (Ansel et al., 2024) and statsmodels (Seabold & Perktold, 2010).
 
 ## 11. Troubleshooting
 
@@ -303,6 +327,7 @@ Please cite the software that runs the project as well. That means Brian2 (Stimb
 - McKinney, W. (2010). Data structures for statistical computing in Python. In S. van der Walt & J. Millman (Eds.), *Proceedings of the 9th Python in Science Conference* (pp. 56–61). https://doi.org/10.25080/Majora-92bf1922-00a
 - Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research, 12*, 2825–2830. https://jmlr.org/papers/v12/pedregosa11a.html
 - Schlegel, P., Yin, Y., Bates, A. S., Dorkenwald, S., Eichler, K., Brooks, P., Han, D. S., Gkantia, M., dos Santos, M., Munnelly, E. J., Badalamente, G., Serratosa Capdevila, L., Sane, V. A., Fragniere, A. M. C., Kiassat, L., Pleijzier, M. W., Stürner, T., Tamimi, I. F. M., Dunne, C. R., . . . Jefferis, G. S. X. E. (2024). Whole-brain annotation and multi-connectome cell typing of *Drosophila*. *Nature, 634*(8032), 139–152. https://doi.org/10.1038/s41586-024-07686-5
+- Seabold, S., & Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. In *Proceedings of the 9th Python in Science Conference* (pp. 92–96). https://doi.org/10.25080/Majora-92bf1922-011
 - Stimberg, M., Brette, R., & Goodman, D. F. M. (2019). Brian 2, an intuitive and efficient neural simulator. *eLife, 8*, Article e47314. https://doi.org/10.7554/eLife.47314
 - Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., . . . Vázquez-Baeza, Y. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. *Nature Methods, 17*(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2
 - Yu, S.-c., Bae, J. A., Matsliah, A., Dorkenwald, S., Gager, J., Hebditch, J., Silverman, B., Willie, K. P., Willie, R., Burke, A. T., Macrina, T., Seung, S., & Murthy, M. (2025). *New synapse detection in the whole-brain connectome of Drosophila* [Preprint]. bioRxiv. https://doi.org/10.1101/2025.07.11.664377
