@@ -67,9 +67,10 @@ export function Hero({ bundle }: { bundle: Bundle }) {
             connections ({thousands(N_CONTACTS)} synaptic contacts), and set them
             to tell courtship songs apart. They learn with STDP, a local rule
             that strengthens a connection when one neuron fires just before the
-            next. Then we built the same network with
-            its connections placed at random. Between the two, only{' '}
-            <b>the wiring</b> changes. The result changes with it.
+            next. Then we built random networks with the same neurons and the
+            same number of connections, and gave them, one at a time, features
+            of the real circuit. The more of <b>the real wiring</b> a network
+            keeps, the better the same rule works.
           </motion.p>
 
           <motion.div
@@ -97,8 +98,8 @@ export function Hero({ bundle }: { bundle: Bundle }) {
             {[
               [thousands(N_NEURONS), 'real neurons'],
               [thousands(N_CONNECTIONS), 'mapped connections'],
-              ['0.875', 'accuracy, connectome + STDP'],
-              ['0.443', 'accuracy, random wiring + STDP'],
+              ['0.882', 'accuracy, connectome + STDP'],
+              ['0.449', 'accuracy, random wiring + STDP'],
             ].map(([v, e]) => (
               <div key={e}>
                 <dt className="num">{v}</dt>

@@ -12,12 +12,13 @@ import {
   EFFICIENCY,
   ACCURACY,
   GRADIENT,
-  INTERACTION,
+  STDP_GAIN,
   LATENCY,
   LATENCY_MS,
+  N_SEEDS,
   PAIRS,
   SERIES,
-  INPUT_CEILING,
+  INPUT_CEILING_RANGE,
 } from '../data/constants'
 import type { ModelName } from '../data/types'
 import { useSize, dec3, thousands, signed } from '../core/util'
@@ -94,14 +95,15 @@ export function AccuracyBars() {
   return (
     <Figure
       title="Classification accuracy"
-      subtitle="Five songs, chance 0.200. Mean and standard deviation across seeds."
+      subtitle={`Five songs, chance 0.200. Mean and standard deviation over ${N_SEEDS} seeds fixed before the runs.`}
       height={height}
       footer={
         <p className="footnote">
-          The <b>input-only ceiling</b> (0.223) is what the input layer achieves
-          by itself, with no network behind it. Everything above that line is
-          computed by the network. Hollow bars are the networks that do not
-          learn.
+          The shaded band is the <b>input-only ceiling</b>, what the input layer
+          achieves by itself when it is read like the networks, from 0.350 to
+          0.453 depending on the input gain of each network. Every network
+          beats its own ceiling except the Erdős–Rényi graph with STDP. Hollow
+          bars are the networks that do not learn.
         </p>
       }
     >
@@ -137,16 +139,24 @@ export function AccuracyBars() {
               </g>
             ))}
 
-            {[
-              { v: CHANCE, t: 'chance', d: '3 3', y: 10, isEnd: true },
-              {
-                v: INPUT_CEILING,
-                t: 'input-only ceiling',
-                d: '',
-                y: compact ? 24 : 10,
-                isEnd: false,
-              },
-            ].map((r) => (
+            <rect
+              x={x(INPUT_CEILING_RANGE[0])}
+              width={x(INPUT_CEILING_RANGE[1]) - x(INPUT_CEILING_RANGE[0])}
+              y={0}
+              height={height - 24}
+              fill="rgba(233,238,245,.07)"
+            />
+            <text
+              x={x(INPUT_CEILING_RANGE[1]) + 6}
+              y={compact ? 24 : 10}
+              textAnchor="start"
+              fill={INK_2}
+              fontSize="10"
+              className="mono"
+            >
+              input-only ceiling
+            </text>
+            {[{ v: CHANCE, t: 'chance', d: '3 3', y: 10, isEnd: true }].map((r) => (
               <g key={r.t}>
                 <line
                   x1={x(r.v)}
@@ -242,23 +252,25 @@ export function AccuracyBars() {
   )
 }
 
-/* ------------------------------------------ 2. the interaction (the finding) */
+/* ---------------------------------- 2. what learning adds to each wiring */
 export function InteractionChart() {
   const row = (width: number) => (isCompact(width) ? 96 : 74)
   const height = (width: number) =>
-    INTERACTION.length * row(width) + (isCompact(width) ? 66 : 40)
+    STDP_GAIN.length * row(width) + (isCompact(width) ? 66 : 40)
 
   return (
     <Figure
       title="How much does learning add on each wiring?"
-      subtitle="The same STDP rule and parameters, on networks of the same size and density."
+      subtitle="The same STDP rule and parameters, on networks of the same size. From the bottom up, each wiring keeps one more feature of the real circuit."
       height={height}
       footer={
         <p className="footnote">
-          Plasticity brings a significant improvement only on the biological
-          wiring. On the control that keeps the degree sequence there is a gain,
-          but it is not significant. On the random graph there is no gain at
-          all.
+          STDP helps every wiring whose neurons keep a single sign, as real
+          neurons do, and it helps more the closer the wiring is to the real
+          one. The plain random graph, whose neurons send excitatory and
+          inhibitory connections at once, gains nothing. With the sound
+          channels assigned at random, learning adds as much to the
+          configuration model as to the connectome.
         </p>
       }
     >
@@ -288,14 +300,14 @@ export function InteractionChart() {
               </g>
             ))}
 
-            {INTERACTION.map((f, i) => {
+            {STDP_GAIN.map((f, i) => {
               const y = i * rowHeight + (compact ? 70 : 44)
               const hero = f.topology === 'Connectome'
               const c = hero ? SERIES.connectome_stdp.color : NEUTRAL
               return (
-                <g key={f.topology}>
+                <g key={f.name}>
                   <title>
-                    {f.topology}: {dec3(f.staticAcc)} without learning →{' '}
+                    {f.name}, which keeps {f.keeps}: {dec3(f.staticAcc)} without learning →{' '}
                     {dec3(f.plasticAcc)} with STDP ({signed(f.delta)}, p = {f.p})
                   </title>
                   <text
@@ -306,7 +318,7 @@ export function InteractionChart() {
                     fontSize={compact ? 12 : 13}
                     fontWeight={hero ? 700 : 500}
                   >
-                    {f.topology}
+                    {f.name}
                   </text>
 
                   <line
@@ -437,8 +449,8 @@ export function LatencyCurve() {
             <line
               x1={m.i}
               x2={m.i + w}
-              y1={y(INPUT_CEILING + 0.05)}
-              y2={y(INPUT_CEILING + 0.05)}
+              y1={y(INPUT_CEILING_RANGE[0])}
+              y2={y(INPUT_CEILING_RANGE[0])}
               stroke="transparent"
             />
             {LATENCY_MS.map((ms, i) => (
@@ -535,10 +547,11 @@ export function EfficiencyBars() {
       height={height}
       footer={
         <p className="footnote">
-          Among the networks that learn, the connectome needs{' '}
-          <b>four times fewer spikes</b> than the random one and is right twice
-          as often. The static connectome and the static configuration model
-          spend fewer spikes, but they are much less accurate.
+          Among the networks that learn, the connectome needs the fewest
+          spikes, <b>26% fewer</b> than the configuration model, which keeps
+          its degrees, and four times fewer than the plain random graph. The
+          static connectome and the static configuration model spend about as
+          few, but they are much less accurate.
         </p>
       }
     >

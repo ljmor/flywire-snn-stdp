@@ -1,15 +1,26 @@
 /* ---------------------------------------------------------------------------
    Numbers of the study. They all come from the reports of the repository; each
-   block names the section it comes from, so that anyone can check it.
-     05-evaluation/results.md    accuracy, interaction, contrasts, latency,
-                                 spike efficiency, difficulty gradient
+   block names the section it comes from, so that anyone can check it. Since
+   version 1.1.0 they are the preregistered results of the 2027 revision, mean
+   over the 80 seeds 15 to 94 with the published songs, unless a block says
+   otherwise.
+     05-evaluation/results.md    Sections 13 and 14: accuracy, gain from STDP,
+                                 contrasts, windows, spike efficiency, pairs of
+                                 songs, interval-only songs, energy
      data/processed/jo_meta.json size of the subgraph
 --------------------------------------------------------------------------- */
 
 import type { ModelName } from './types'
 
 export const CHANCE = 0.2
-export const INPUT_CEILING = 0.223 // 05-evaluation/results.md, Context and goal
+/**
+ * Input-only ceiling: the readout applied to the input layer alone, read like
+ * the networks (through the LIF input neurons, over 250 ms, at the input gain of
+ * each network). It grows with the gain. 05-evaluation/results.md, Section 13.2.
+ */
+export const INPUT_CEILING_RANGE: [number, number] = [0.35, 0.453]
+/** Seeds behind every statistic of the page (05-evaluation/preregistration.md). */
+export const N_SEEDS = 80
 export const N_NEURONS = 1239
 /**
  * Connections of the graph: directed neuron → neuron pairs. They are NOT single
@@ -99,10 +110,16 @@ export const SPECIES: Record<number, { name: string; note: string }> = {
 
 export const WINDOWS_MS = [100, 250, 500, 1000, 2000]
 
-/* ------------------------- 05-evaluation/results.md, Classification accuracy */
+/* ------------- 05-evaluation/results.md, Sections 13.3 and 13.5, accuracy at 250 ms */
+export type Topology =
+  | 'Connectome'
+  | 'Configuration model'
+  | 'Random, one sign per neuron'
+  | 'Erdős–Rényi'
+
 export interface AccuracyRow {
   label: string
-  topology: 'Connectome' | 'Configuration model' | 'Erdős–Rényi'
+  topology: Topology
   learns: boolean
   value: number
   sd: number
@@ -115,159 +132,230 @@ export const ACCURACY: AccuracyRow[] = [
     label: 'Connectome · STDP + WTA',
     topology: 'Connectome',
     learns: true,
-    value: 0.875,
-    sd: 0.039,
-    n: 15,
+    value: 0.882,
+    sd: 0.044,
+    n: N_SEEDS,
     id: 'connectome_stdp',
   },
   {
     label: 'Configuration model · STDP + WTA',
     topology: 'Configuration model',
     learns: true,
-    value: 0.768,
-    sd: 0.148,
-    n: 15,
+    value: 0.801,
+    sd: 0.099,
+    n: N_SEEDS,
+  },
+  {
+    label: 'One sign per neuron · STDP + WTA',
+    topology: 'Random, one sign per neuron',
+    learns: true,
+    value: 0.587,
+    sd: 0.144,
+    n: N_SEEDS,
   },
   {
     label: 'Configuration model · static',
     topology: 'Configuration model',
     learns: false,
-    value: 0.604,
-    sd: 0.05,
-    n: 5,
+    value: 0.576,
+    sd: 0.071,
+    n: N_SEEDS,
   },
   {
     label: 'Connectome · static',
     topology: 'Connectome',
     learns: false,
-    value: 0.566,
-    sd: 0.082,
-    n: 5,
+    value: 0.548,
+    sd: 0.041,
+    n: N_SEEDS,
     id: 'connectome_static',
   },
   {
-    label: 'Erdős–Rényi · static',
-    topology: 'Erdős–Rényi',
+    label: 'One sign per neuron · static',
+    topology: 'Random, one sign per neuron',
     learns: false,
-    value: 0.444,
-    sd: 0.057,
-    n: 5,
+    value: 0.485,
+    sd: 0.066,
+    n: N_SEEDS,
   },
   {
     label: 'Erdős–Rényi · STDP + WTA',
     topology: 'Erdős–Rényi',
     learns: true,
-    value: 0.443,
-    sd: 0.08,
-    n: 15,
+    value: 0.449,
+    sd: 0.1,
+    n: N_SEEDS,
     id: 'er_stdp',
+  },
+  {
+    label: 'Erdős–Rényi · static',
+    topology: 'Erdős–Rényi',
+    learns: false,
+    value: 0.426,
+    sd: 0.062,
+    n: N_SEEDS,
   },
 ]
 
-/* -------- 05-evaluation/results.md, The interaction between topology and plasticity */
-export const INTERACTION = [
+/* -------- 05-evaluation/results.md, Section 13.5, what STDP + WTA adds to each wiring.
+   Each row keeps one more feature of the real circuit than the row below it. */
+export const STDP_GAIN: {
+  topology: Topology
+  name: string
+  keeps: string
+  staticAcc: number
+  plasticAcc: number
+  delta: number
+  p: string
+  significant: boolean
+}[] = [
   {
     topology: 'Connectome',
-    staticAcc: 0.566,
-    plasticAcc: 0.875,
-    delta: 0.309,
-    p: '0.0047',
+    name: 'Connectome',
+    keeps: 'the real wiring',
+    staticAcc: 0.548,
+    plasticAcc: 0.882,
+    delta: 0.334,
+    p: '4 × 10⁻⁶⁰',
     significant: true,
   },
   {
     topology: 'Configuration model',
-    staticAcc: 0.604,
-    plasticAcc: 0.768,
-    delta: 0.164,
-    p: '0.213',
-    significant: false,
+    name: 'Configuration model',
+    keeps: 'the degree of each neuron',
+    staticAcc: 0.576,
+    plasticAcc: 0.801,
+    delta: 0.226,
+    p: '2 × 10⁻²⁶',
+    significant: true,
+  },
+  {
+    topology: 'Random, one sign per neuron',
+    name: 'One sign per neuron',
+    keeps: 'the sign of each neuron',
+    staticAcc: 0.485,
+    plasticAcc: 0.587,
+    delta: 0.103,
+    p: '4 × 10⁻⁸',
+    significant: true,
   },
   {
     topology: 'Erdős–Rényi',
-    staticAcc: 0.444,
-    plasticAcc: 0.443,
-    delta: -0.001,
-    p: '0.706',
+    name: 'Erdős–Rényi',
+    keeps: 'only the number of connections',
+    staticAcc: 0.426,
+    plasticAcc: 0.449,
+    delta: 0.023,
+    p: '0.11',
     significant: false,
   },
 ]
 
-/* ---- 05-evaluation/results.md, The connectome with plasticity beats the other five arms */
-export const CONTRASTS = [
-  { against: 'Erdős–Rényi + STDP', delta: 0.433, p: '< 0.00001', d: 7.14 },
-  { against: 'Erdős–Rényi, static', delta: 0.431, p: '0.00011', d: 9.67 },
-  { against: 'Connectome, static', delta: 0.309, p: '0.0047', d: 5.31 },
-  { against: 'Configuration model, static', delta: 0.271, p: '0.0016', d: 6.56 },
+/* ---- 05-evaluation/results.md, Section 13.6 (C4), the connectome with STDP + WTA
+   against the other published arms, paired by seed */
+export const CONTRASTS: {
+  against: string
+  delta: number
+  ci: [number, number]
+  dz: number
+  wins: number
+  decisive?: boolean
+}[] = [
+  { against: 'Erdős–Rényi + STDP', delta: 0.433, ci: [0.409, 0.458], dz: 3.97, wins: 80 },
+  { against: 'Erdős–Rényi, static', delta: 0.456, ci: [0.438, 0.473], dz: 5.77, wins: 80 },
+  { against: 'Connectome, static', delta: 0.334, ci: [0.32, 0.348], dz: 5.35, wins: 80 },
+  { against: 'Configuration model, static', delta: 0.306, ci: [0.288, 0.325], dz: 3.7, wins: 80 },
   {
     against: 'Configuration model + STDP',
-    delta: 0.107,
-    p: '0.0167',
-    d: 1.02,
+    delta: 0.081,
+    ci: [0.055, 0.107],
+    dz: 0.7,
+    wins: 63,
     decisive: true,
   },
 ]
 
-/* ------------------------------------------- 05-evaluation/results.md, Latency */
+/* ------------------ 05-evaluation/results.md, Section 13.3, accuracy per window */
 export const LATENCY_MS = [25, 50, 100, 250, 500]
 
 export const LATENCY: { label: string; id?: ModelName; v: number[] }[] = [
   {
     label: 'Connectome · STDP',
     id: 'connectome_stdp',
-    v: [0.423, 0.545, 0.717, 0.875, 0.877],
+    v: [0.416, 0.563, 0.726, 0.882, 0.89],
   },
-  { label: 'Configuration model · STDP', v: [0.404, 0.468, 0.659, 0.768, 0.806] },
-  { label: 'Configuration model · static', v: [0.444, 0.376, 0.462, 0.604, 0.562] },
+  { label: 'Configuration model · STDP', v: [0.419, 0.488, 0.669, 0.801, 0.839] },
+  { label: 'Configuration model · static', v: [0.445, 0.397, 0.437, 0.576, 0.571] },
   {
     label: 'Connectome · static',
     id: 'connectome_static',
-    v: [0.414, 0.388, 0.43, 0.566, 0.554],
+    v: [0.423, 0.419, 0.432, 0.548, 0.547],
   },
-  { label: 'Erdős–Rényi · static', v: [0.444, 0.33, 0.37, 0.444, 0.504] },
+  { label: 'Erdős–Rényi · static', v: [0.44, 0.337, 0.351, 0.426, 0.471] },
   {
     label: 'Erdős–Rényi · STDP',
     id: 'er_stdp',
-    v: [0.328, 0.306, 0.374, 0.443, 0.534],
+    v: [0.324, 0.301, 0.372, 0.449, 0.543],
   },
 ]
 
-/* ---------------------------------- 05-evaluation/results.md, Spike efficiency */
+/* ---------------- 05-evaluation/results.md, Sections 13.3 and 13.5, spikes per correct answer */
 export const EFFICIENCY: { label: string; id?: ModelName; v: number }[] = [
-  { label: 'Configuration model · static', v: 5325 },
-  { label: 'Connectome · static', id: 'connectome_static', v: 5784 },
-  { label: 'Connectome · STDP', id: 'connectome_stdp', v: 6278 },
-  { label: 'Configuration model · STDP', v: 9209 },
-  { label: 'Erdős–Rényi · static', v: 9235 },
-  { label: 'Erdős–Rényi · STDP', id: 'er_stdp', v: 25175 },
+  { label: 'Connectome · static', id: 'connectome_static', v: 5903 },
+  { label: 'Connectome · STDP', id: 'connectome_stdp', v: 6314 },
+  { label: 'Configuration model · static', v: 6469 },
+  { label: 'One sign per neuron · static', v: 8190 },
+  { label: 'Configuration model · STDP', v: 8523 },
+  { label: 'Erdős–Rényi · static', v: 10620 },
+  { label: 'One sign per neuron · STDP', v: 16833 },
+  { label: 'Erdős–Rényi · STDP', id: 'er_stdp', v: 25097 },
 ]
 
-/* ------------------------------- 05-evaluation/results.md, Difficulty gradient */
+/* --------------------- 05-evaluation/results.md, Section 13.3, pairs of songs */
 export const PAIRS = ['25 vs 65', '25 vs 55', '35 vs 55', '35 vs 45', '45 vs 55']
 
 export const GRADIENT: { label: string; id?: ModelName; v: number[] }[] = [
   {
     label: 'Connectome · STDP',
     id: 'connectome_stdp',
-    v: [1.0, 0.997, 0.998, 0.983, 0.955],
+    v: [1.0, 1.0, 0.999, 0.982, 0.968],
   },
-  { label: 'Configuration model · STDP', v: [0.99, 0.995, 0.983, 0.95, 0.927] },
+  { label: 'Configuration model · STDP', v: [0.997, 0.997, 0.994, 0.966, 0.967] },
   {
     label: 'Connectome · static',
     id: 'connectome_static',
-    v: [0.97, 0.92, 0.9, 0.81, 0.75],
+    v: [0.971, 0.958, 0.922, 0.798, 0.672],
   },
   {
     label: 'Erdős–Rényi · STDP',
     id: 'er_stdp',
-    v: [0.933, 0.905, 0.848, 0.672, 0.682],
+    v: [0.921, 0.893, 0.86, 0.7, 0.699],
   },
 ]
+
+/* ---- 05-evaluation/results.md, Section 13.1, songs that differ only in the interval.
+   The connectome with STDP + WTA against the configuration model with STDP + WTA. */
+export const INTERVAL_ONLY: {
+  songs: string
+  connectome: number
+  configuration: number
+  delta: number
+  ci: [number, number]
+}[] = [
+  { songs: 'Four clicks, gains for 10 Hz', connectome: 0.538, configuration: 0.745, delta: -0.207, ci: [-0.237, -0.177] },
+  { songs: 'Four clicks, best gain of each', connectome: 0.706, configuration: 0.725, delta: -0.019, ci: [-0.053, 0.014] },
+  { songs: '3 to 7 clicks, read over 500 ms', connectome: 0.382, configuration: 0.6, delta: -0.217, ci: [-0.238, -0.196] },
+]
+
+/* ---------- 05-evaluation/results.md, Section 13.6 (C1), energy to reach 0.880,
+   counted exactly, against a linear classifier on 10 time windows */
+export const ENERGY_RATIO = 2384
 
 /* ------------------------------------------------------------------- credits */
 export const CREDITS = {
   title: 'A spiking network wired like the auditory circuit of Drosophila',
-  authors: 'Luis Mora and Jean Alvarez',
-  advisor: 'Alexandra Cristina Gonzáles Eras',
+  authors: 'Luis Javier Mora-Aguilar and Jean Carlo Alvarez-Torres',
+  advisor: 'Alexandra Cristina Gonzáles-Eras',
   institution: 'Universidad Técnica Particular de Loja, 2026',
 }
 
@@ -356,6 +444,11 @@ export const REFERENCES = [
     text:
       'Erdős, P., & Rényi, A. (1959). On random graphs I. Publicationes Mathematicae Debrecen, 6(3–4), 290–297. https://doi.org/10.5486/PMD.1959.6.3-4.12',
     note: 'random graph used as a control',
+  },
+  {
+    text:
+      'Eccles, J. C. (1976). From electrical to chemical transmission in the central nervous system: The closing address of the Sir Henry Dale Centennial Symposium. Notes and Records of the Royal Society of London, 30(2), 219–230. https://doi.org/10.1098/rsnr.1976.0015',
+    note: 'Dale’s principle, one sign per neuron',
   },
   {
     text:

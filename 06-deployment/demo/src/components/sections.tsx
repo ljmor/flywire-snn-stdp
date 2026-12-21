@@ -15,7 +15,10 @@ import {
   SERIES_ORDER,
   SERIES,
   SNAPSHOT,
-  INPUT_CEILING,
+  INPUT_CEILING_RANGE,
+  INTERVAL_ONLY,
+  ENERGY_RATIO,
+  N_SEEDS,
 } from '../data/constants'
 import type { ModelName, Bundle } from '../data/types'
 import { useEngine, type Engine } from '../core/engine'
@@ -214,14 +217,14 @@ function EarGame() {
             <div className="game-vs">versus</div>
             <div className="winner">
               <span className="eyebrow">Connectome + STDP</span>
-              <b className="num large">0.998</b>
+              <b className="num large">0.999</b>
               <em>on this same pair of songs</em>
             </div>
           </div>
           <p className="footnote">
             The figure of the network is its accuracy on the pair 35 vs 55 ms, in
             a test with only these two songs, where chance is 0.500. It comes
-            from the difficulty gradient of the evaluation, with 15 seeds.
+            from the pairs of songs of the evaluation, with {N_SEEDS} seeds.
           </p>
           <button type="button" className="btn ghost wide" onClick={start}>
             Play again
@@ -311,9 +314,10 @@ export function SongSection({
               Each line is a song pulse. The five songs use exactly the same
               carrier of 250 Hz, and the input layer receives the same number of
               spikes per second on average, so <b>their spectra are very
-              similar</b>. The only clue is the rhythm. That is why this task
-              cannot be solved by “looking at” the sound; the network has to
-              compute time.
+              similar</b>. The rhythm is the main clue, but not the only one.
+              With the same mean rate, a slow song has fewer pulses and each
+              one is stronger, and the networks use that strength too (see the
+              numbers below).
             </p>
           </div>
         </FadeIn>
@@ -640,14 +644,15 @@ export function NumbersSection() {
     <Section
       id="numbers"
       eyebrow="Step 5 · The numbers"
-      title="Six networks, many seeds, one conclusion"
+      title="Many networks, 80 seeds, a few clear answers"
       lead={
         <>
           Everything above comes from one simulation run, with one seed. It shows
           the mechanism, but it does not prove anything. The proof is in these
-          figures. Each of the 3 wirings was tested with and without
-          plasticity (a factorial design of six arms), repeating every run with
-          15 independent seeds in the arms that learn and 5 in the static ones.
+          figures. Each wiring was tested with and without plasticity, and
+          every run was repeated with {N_SEEDS} seeds whose tests and decision
+          rules we wrote down before running them. The first version of the
+          study used 15 seeds, and its runs still give the same numbers.
         </>
       }
       wide
@@ -674,7 +679,7 @@ export function NumbersSection() {
         <div className="contrasts card">
           <header>
             <span className="eyebrow">Contrasts paired by seed</span>
-            <h3>The connectome with plasticity beats the other five arms</h3>
+            <h3>The connectome with plasticity beats the other published arms</h3>
           </header>
           <div className="scroll-x">
             <table>
@@ -682,8 +687,9 @@ export function NumbersSection() {
                 <tr>
                   <th scope="col">Against</th>
                   <th scope="col">Δ accuracy</th>
-                  <th scope="col">p</th>
-                  <th scope="col">Cohen’s d</th>
+                  <th scope="col">95% CI</th>
+                  <th scope="col">dz</th>
+                  <th scope="col">Seeds won</th>
                 </tr>
               </thead>
               <tbody>
@@ -691,8 +697,13 @@ export function NumbersSection() {
                   <tr key={c.against} className={c.decisive ? 'decisive' : undefined}>
                     <th scope="row">{c.against}</th>
                     <td className="num highlight">{signed(c.delta)}</td>
-                    <td className="num">{c.p}</td>
-                    <td className="num">{c.d.toFixed(2)}</td>
+                    <td className="num">
+                      {signed(c.ci[0])} to {signed(c.ci[1])}
+                    </td>
+                    <td className="num">{c.dz.toFixed(2)}</td>
+                    <td className="num">
+                      {c.wins} of {N_SEEDS}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -703,20 +714,65 @@ export function NumbersSection() {
             model” keeps, almost exactly, the degree sequence of the connectome (each neuron
             keeps its number of connections) and only rewires where they go. So
             the advantage is not explained by a few highly connected neurons
-            alone. It also depends on{' '}
-            <b>the fine pattern of who connects to whom</b>. The p-values are
-            not corrected for multiple comparisons. With the strict Bonferroni
-            correction this row would not reach significance; with the Holm
-            correction it would.
+            alone. It comes from{' '}
+            <b>the fine pattern of who connects to whom</b>, not from the
+            weights of the connections, the input gain or the order in which
+            the sound channels reach the input neurons. It is moderate, and it
+            holds for these songs only (next table). dz is the mean difference
+            divided by the standard deviation of the differences.
+          </p>
+        </div>
+      </FadeIn>
+
+      <FadeIn>
+        <div className="contrasts card">
+          <header>
+            <span className="eyebrow">Songs that differ only in the interval</span>
+            <h3>Where the lead stops</h3>
+          </header>
+          <div className="scroll-x">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Songs</th>
+                  <th scope="col">Connectome + STDP</th>
+                  <th scope="col">Configuration model + STDP</th>
+                  <th scope="col">Δ accuracy</th>
+                  <th scope="col">95% CI</th>
+                </tr>
+              </thead>
+              <tbody>
+                {INTERVAL_ONLY.map((r) => (
+                  <tr key={r.songs}>
+                    <th scope="row">{r.songs}</th>
+                    <td className="num">{dec3(r.connectome)}</td>
+                    <td className="num">{dec3(r.configuration)}</td>
+                    <td className="num highlight">{signed(r.delta)}</td>
+                    <td className="num">
+                      {signed(r.ci[0])} to {signed(r.ci[1])}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="footnote">
+            In these songs every pulse has the same strength, so only the
+            spacing between pulses tells them apart. The connectome no longer
+            beats the configuration model. At the best input gain of each
+            network the two are equivalent. So the real wiring does not read
+            the rhythm better. In the published songs it most likely reads
+            better how much input arrives, which changes with the class.
           </p>
         </div>
       </FadeIn>
 
       <Note>
-        Chance {dec3(CHANCE)} · input-only ceiling {dec3(INPUT_CEILING)} ·
-        accuracy measured on presentations never seen before, with seeds
-        disjoint from the training ones. Full detail in{' '}
-        <code>05-evaluation/results.md</code>.
+        Chance {dec3(CHANCE)} · input-only ceiling {dec3(INPUT_CEILING_RANGE[0])}{' '}
+        to {dec3(INPUT_CEILING_RANGE[1])}, read like the networks · accuracy
+        measured on presentations never seen before, with seeds disjoint from
+        the training ones. Full detail in{' '}
+        <code>05-evaluation/results.md</code>, Sections 13 and 14.
       </Note>
     </Section>
   )
@@ -730,13 +786,15 @@ export function FindingSection() {
       <FadeIn>
         <blockquote className="quote">
           <p>
-            The wiring produced by evolution{' '}
-            <span className="accent">turns local plasticity into
-            useful learning</span>. Random wiring wastes it.
+            Each feature of the real wiring{' '}
+            <span className="accent">makes the same local rule learn
+            better</span>, with fewer spikes.
           </p>
           <footer>
-            On this task, the same learning rule, on networks of the same size
-            and density, only pays off significantly on the biological wiring.
+            One sign per neuron, the number of connections of each neuron and
+            the real pattern of connections each add accuracy to a network of
+            the same size that learns with STDP. A plain random wiring gets
+            nothing from the rule.
           </footer>
         </blockquote>
       </FadeIn>
@@ -752,8 +810,10 @@ export function FindingSection() {
               in software. Networks for these chips are usually trained
               elsewhere, built by hand for one task, or connected at random. Our
               result suggests that this starting wiring is{' '}
-              <b>not a neutral choice</b>: on this task it decided whether
-              learning was of any use. Structured wirings taken from biological
+              <b>not a neutral choice</b>. On this task it decided whether
+              learning was of any use. Keeping one sign per neuron and the
+              degrees of a real circuit already gives most of the benefit, and
+              the real wiring adds a little more. Structured wirings taken from biological
               circuits of the matching sensory domain are a natural starting
               point.
             </p>
@@ -772,7 +832,9 @@ export function FindingSection() {
               1,200 neurons that decides with 250 ms of signal, whose plasticity
               needs no labels (only the final readout is trained with them),
               is a plausible template for sensors of that kind. We have not yet
-              tested whether the advantage carries over to those rhythms.
+              tested whether the advantage carries over to those rhythms, and
+              the lead of the real wiring lies more in how much input arrives
+              than in the rhythm itself.
             </p>
           </article>
         </FadeIn>
@@ -785,9 +847,17 @@ export function FindingSection() {
               <li>
                 <b>There is no energy advantage over conventional networks.</b>{' '}
                 We estimated it and ruled it out. On a five-class task, a linear
-                classifier is cheaper. The energy efficiency of spiking networks
-                is cited from the literature as motivation, not as a result of
-                this work.
+                classifier reaches the same accuracy with about{' '}
+                {thousands(ENERGY_RATIO)} times less energy, once every
+                synaptic event of the spiking network is counted. The energy
+                efficiency of spiking networks is cited from the literature as
+                motivation, not as a result of this work.
+              </li>
+              <li>
+                <b>The real wiring does not read the rhythm better.</b> When
+                every pulse has the same strength, the connectome is no better
+                than the configuration model. Its lead lies in the published
+                songs, where the input also changes in amount.
               </li>
               <li>
                 <b>It does not process broadband audio.</b> The filterbank
@@ -802,7 +872,7 @@ export function FindingSection() {
               </li>
               <li>
                 <b>Its resolution has a limit we have not measured.</b> The
-                hardest pair tested, 45 vs 55 ms, is still told apart (0.955 for
+                hardest pair tested, 45 vs 55 ms, is still told apart (0.968 for
                 the connectome with plasticity). Finer differences, such as the
                 variation within one species, were not tested.
               </li>
@@ -852,7 +922,7 @@ cd 06-deployment/demo && npm ci && npm run build`}</code>
               is too large for the repository; 06-deployment/README.md explains
               how to download it. The spikes in the demo come from a Brian2
               simulation of three of
-              the six networks, one presentation per song. The script that
+              the networks, one presentation per song. The script that
               exported that simulation is not in the repository; prepare_assets.py
               documents the format of the files it produced.
             </p>
