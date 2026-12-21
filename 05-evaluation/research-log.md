@@ -248,6 +248,12 @@ The results are in Section 13.5 of [`results.md`](results.md), with the figure `
 
 ---
 
+## Corrections to the published measures: the plan (21 December 2026)
+
+With the experiments done, we turn to four published measures that the review found incomplete. The energy estimate left out the WTA pool and used the mean out-degree. The rate of 10 Hz mixed the input layer with the population we read. The table of structure showed one realization of each control. And the published tables tested fewer seeds than they averaged. None of this asks a new question. Two of the fixes need new runs, though, so we wrote what we will measure into the [preregistration](preregistration.md) before running them. To count the events of the circuit apart from those of the WTA pool, the extended output of `snnlib/evaluation.py` gains one field. No published field changes.
+
+---
+
 ## Where the phase stands
 
 ```

@@ -362,6 +362,35 @@ We have no run of Rd yet, so this is a guess. With one sign per neuron, inhibiti
 
 ---
 
+## Corrections to the published measures (no new hypotheses)
+
+*Written on 21 December 2026, before the runs of C1 and C3.*
+
+The review found four published measures incomplete. None of them is a new experiment with a hypothesis, but two need new runs, so we fix here what we will measure before we measure it.
+
+### C1. Exact energy
+
+The published estimate multiplied the spikes of a network by the mean out-degree of the connectome. It got the 500 ms count by doubling the 250 ms one, and it left out the WTA pool. `04-modeling/energy_frontier_exact.py` repeats the same sweep (0.15, 0.25, 0.40, 0.60 and 1.00 times the calibrated gain, five windows, seeds 0 to 2) and counts every synaptic event. Each spike costs the out-degree of the neuron that fired it. Each circuit spike sends one event into the pool, and each pool spike costs the number of neurons it inhibits. The sweep adds the configuration model with STDP + WTA.
+
+With those counts we rebuild the published comparison with conventional networks. That means the cheapest model at each level of accuracy, the duty cycle below which the spiking network is cheaper, and the cost per event at which the two break even. The conventional side does not change. We expect the gap to grow, so the conclusion that the spiking network has no energy advantage on this task can only get stronger. As a check, the accuracies of the three published arms must equal the published ones, because the simulations are the same.
+
+### C2. Firing rate of each population
+
+No new runs. From E1 we take, for every arm, the rate of the input layer and of the readout population at calibration and at test, and the number of readout neurons that respond to a song. We then state in what sense the code after learning is sparse.
+
+### C3. Structure of the controls over many realizations
+
+The published table of structure described one realization of each control. `04-modeling/control_structure_stats.py` measures every realization of the configuration model, the Erdős–Rényi graph and Rd that the confirmatory analysis used (seeds 15 to 94). We use the measures of phase 02, which are density, reciprocity, mean clustering, Louvain modularity with the seed of the method fixed to 42, the number of communities and the correlation of out-degrees with the connectome. Two more say what each control keeps of Dale's principle and of the input layer. They are the number of neurons that send more than one polarity, and the number of excitatory connections that leave the input layer. We report the mean and the standard deviation. No network is simulated.
+
+### C4 and C5. Statistics and spike efficiency
+
+Both are secondary analyses of E1, with no Holm correction.
+
+- **C5.** Spikes per correct answer with STDP + WTA on seeds 15 to 94, the connectome against the configuration model and against the configuration model with tied weights. Paired t-test, reported as in the common rules.
+- **C4.** The published tables tested on fewer seeds than they averaged. For the exploratory seeds 0 to 14, where E1 now runs all twenty arms, we give a table with every difference and its test on the same seeds, with dz and the Holm correction. It lets a reader set the old tables next to the confirmatory ones.
+
+---
+
 ## Deviations
 
 **16 December 2026, before any confirmatory run.** We tried the stimulus check of E3 on the pilot seeds 0 to 2, to make sure the script worked. Check 3 failed for a reason that has nothing to do with the pulses.

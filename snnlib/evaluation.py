@@ -192,6 +192,9 @@ def experiment(C, topology='connectome', stdp=False, wta=False, seed=0,
                                      pool spike times the out-degree of that pool
                                      neuron). The input spikes are not counted, as in
                                      the published estimate.
+      synaptic_events_circuit_per_inference_vs_window
+                                     the same count for the circuit alone, without the
+                                     WTA pool (added for the exact energy estimate)
       wta_spikes_vs_window           spikes of the WTA pool (None without WTA)
       input_spikes_by_class          mean spikes of the input layer per song, main window
     """
@@ -304,7 +307,7 @@ def _extended_metrics(C, rtr, rte, Vtr, Vte, ytr, yte, Xte, wta, windows_ms,
     """The measures that experiment(extended=True) adds (see its docstring)."""
     inp, readout = C.is_input, ~C.is_input
     seconds = main_window_ms / 1000.0
-    lif_curve, spikes, events, wta_spikes = {}, {}, {}, {}
+    lif_curve, spikes, events, circuit_events, wta_spikes = {}, {}, {}, {}, {}
     for width in windows_ms:
         a = features(rtr, Vtr, width)
         b = features(rte, Vte, width)
@@ -312,6 +315,7 @@ def _extended_metrics(C, rtr, rte, Vtr, Vte, ytr, yte, Xte, wta, windows_ms,
         per_neuron = b.sum(axis=0)
         spikes[width] = float(per_neuron.sum())
         n_events = float(per_neuron @ rte['out_degree'])
+        circuit_events[width] = n_events / len(yte)
         if wta:
             clipped = [(t0, min(t0 + width, t1)) for t0, t1 in Vte]
             n_pool = len(rte['wta_out_degree'])
@@ -325,6 +329,7 @@ def _extended_metrics(C, rtr, rte, Vtr, Vte, ytr, yte, Xte, wta, windows_ms,
         readout_rate_hz=float(Xte[:, readout].mean() / seconds),
         test_spikes_vs_window=spikes,
         synaptic_events_per_inference_vs_window=events,
+        synaptic_events_circuit_per_inference_vs_window=circuit_events,
         wta_spikes_vs_window=wta_spikes if wta else None,
         input_spikes_by_class={int(c): float(Xte[yte == c][:, inp].sum(axis=1).mean())
                                for c in np.unique(yte)},
