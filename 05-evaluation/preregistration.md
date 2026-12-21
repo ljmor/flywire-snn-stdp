@@ -412,6 +412,8 @@ So we ran the two STDP arms of E3.4 at 0.25 and 0.375 times their calibrated gai
 
 This contrast is exploratory, because we chose it after seeing the confirmatory results. It does not change the verdict of E3.
 
+**21 December 2026, before the runs of the corrections.** C2 needs the rates of the input layer and of the readout population at calibration. The arms calibrated in the revision stored them, but the six published arms kept only the rate of the whole circuit. So C2 needs one short run after all. `03-data-preparation/calibrate_revision.py --split-published` measures the two populations of those six arms at their published gains, on seeds 0 to 4, with the same call the published calibration made. The rate of the whole circuit must come out exactly as stored, and no gain changes.
+
 ---
 
 ## References

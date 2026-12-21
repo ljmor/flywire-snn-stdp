@@ -16,6 +16,7 @@ it so that every gain is read from one place.
 
 Usage:
     python calibrate_revision.py --import-published
+    python calibrate_revision.py --split-published    # rates of the input and readout populations
     python calibrate_revision.py --experiment e3_main --workers 5
     python calibrate_revision.py --arms "original|connectome_shuffled_weights|static|subtype"
 """
@@ -81,8 +82,33 @@ def import_published():
     return out
 
 
+def split_published(k, entry):
+    """Rates of the input layer and of the readout population of a published arm.
+
+    The published calibration stored only the rate of the whole circuit. We
+    measure the two populations apart at the published gain, on the published
+    seeds and with the published call, so the rate of the whole circuit has to
+    come out exactly as stored. Nothing else in the entry changes.
+    """
+    C = _graph()
+    _, wiring, mode, _ = SP.parse(k)
+    stdp, wta = SP.MODES[mode]
+    per_seed = [CAL.mean_rate(C, wiring, stdp, wta, entry['w_input'], s,
+                              params={'wta_inh': entry['wta_inh']}, split=True)
+                for s in entry['seeds']]
+    rate = float(np.mean([r['rate'] for r in per_seed]))
+    if abs(rate - entry['rate']) > 1e-9:
+        raise SystemExit(f'{k}: the rate came out {rate}, not the published {entry["rate"]}')
+    return k, dict(entry, input_rate=float(np.mean([r['input_rate'] for r in per_seed])),
+                   readout_rate=float(np.mean([r['readout_rate'] for r in per_seed])))
+
+
 def _run(job):
     return calibrate(*job)
+
+
+def _split(job):
+    return split_published(*job)
 
 
 def main():
@@ -94,11 +120,20 @@ def main():
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--out', default=str(OUT))
     ap.add_argument('--force', action='store_true', help='calibrate again arms that already have an entry')
+    ap.add_argument('--split-published', action='store_true',
+                    help='add the input and readout rates to the six published arms')
     a = ap.parse_args()
     out = Path(a.out)
     table = json.loads(out.read_text()) if out.exists() else {}
     if a.import_published:
         table.update(import_published())
+    if a.split_published:
+        todo = [(k, e) for k, e in table.items() if e.get('source') == 'operating_point.json']
+        with Pool(min(a.workers, len(todo))) as pool:
+            for k, entry in pool.imap_unordered(_split, todo):
+                table[k] = entry
+                print(f'  {k:45s} circuit {entry["rate"]:5.2f} Hz  input {entry["input_rate"]:6.2f} Hz'
+                      f'  readout {entry["readout_rate"]:5.2f} Hz', flush=True)
     arms = list(a.arms) + (SP.arms_to_calibrate(a.experiment) if a.experiment else [])
     arms = [k for k in dict.fromkeys(arms) if a.force or k not in table]
     seeds = [int(s) for s in a.seeds.split(',')]
