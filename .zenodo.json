@@ -1,0 +1,31 @@
+{
+  "upload_type": "software",
+  "title": "A spiking neural network wired like the auditory circuit of Drosophila",
+  "description": "<p>A spiking neural network, simulated in Brian2, whose wiring is the auditory subgraph of Johnston's organ in the FlyWire v783 connectome of <i>Drosophila melanogaster</i> (1,239 neurons and 20,059 connections). Trained with spike-timing-dependent plasticity (STDP) and winner-take-all inhibition, it classifies the inter-pulse interval of synthetic fly courtship songs (five classes, from 25 to 65 ms). In a preregistered test on 80 seeds it reaches an accuracy of 0.882, against 0.801 for a configuration-model control and 0.449 for an Erdős–Rényi control trained with the same rule, and it needs 26% fewer spikes per correct answer than the configuration model. The lead comes from the wiring, not from the synaptic weights, the input gain or the channel mapping, and it disappears when only the interval tells the songs apart. STDP helps every control whose neurons keep one sign, and it helps the degree-preserving control almost as much as the real wiring. A linear classifier still needs far less energy.</p><p>The repository follows the phases of CRISP-DM and includes the data pipeline, the experiments, their stored outputs, the preregistration, a reproduction guide and an interactive web demo.</p>",
+  "creators": [
+    {
+      "name": "Mora-Aguilar, Luis Javier",
+      "affiliation": "Universidad Técnica Particular de Loja",
+      "orcid": "0009-0004-9406-639X"
+    },
+    {
+      "name": "Alvarez-Torres, Jean Carlo",
+      "affiliation": "Universidad Técnica Particular de Loja",
+      "orcid": "0009-0004-1318-2306"
+    }
+  ],
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "spiking neural network",
+    "connectome",
+    "FlyWire",
+    "Drosophila melanogaster",
+    "Johnston's organ",
+    "spike-timing-dependent plasticity",
+    "Brian2",
+    "neuromorphic computing",
+    "CRISP-DM"
+  ],
+  "notes": "The code is released under the MIT license. The FlyWire v783 data and every file derived from them are released under CC BY-NC 4.0, as in the FlyWire public release (see README.md, License)."
+}

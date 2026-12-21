@@ -271,12 +271,18 @@ With this the revision is complete. We added Section 14 to `results.md` with the
 Before the release we read the whole repository against the conclusions of Section 14, with four independent read-throughs, one for phases 01 to 03, one for phase 04, one for this phase and one for the rest. Most findings were wording, and no measured value changed.
 
 - **STDP against STDP + WTA.** E4's −0.024 and the +0.103 of the random graph with one sign per neuron compare STDP + WTA with the static arms. H1.4 compares STDP with the WTA pool alone. Several sentences read the first as if it settled the second. They now say which contrast they mean, and the analysis of E4 notes that it had no arms with the pool alone.
-- **Rounding.** Means that fall exactly halfway are now rounded up everywhere. Four values moved by 0.001, to 0.037 (the WTA pool alone on the connectome), 0.191 (the random graph with one sign per neuron above its ceiling), 0.353 (the gap between the configuration model and the Erdős–Rényi graph with STDP + WTA) and 0.697 (the connectome at a quarter of its gain). Two other values were wrong. The readout of the static connectome at test is 5.2 Hz, not 5.3, and the cost of the static connectome changes by 1.05 to 1.48 times across gains, not 1.1 to 1.5.
+- **Rounding.** Means that fall exactly halfway are now rounded up everywhere. Six values moved by 0.001, to 0.037 (the WTA pool alone on the connectome), 0.191 (the random graph with one sign per neuron above its ceiling), 0.353 (the gap between the configuration model and the Erdős–Rényi graph with STDP + WTA), 0.697 (the connectome at a quarter of its gain), and 0.539 and 0.383 (the connectome with STDP + WTA on the two sets of interval-only songs, at the gains for 10 Hz). Two other values were wrong. The readout of the static connectome at test is 5.2 Hz, not 5.3, and the cost of the static connectome changes by 1.05 to 1.48 times across gains, not 1.1 to 1.5.
 - **Traceability.** The tables of the [revision notebook](02-revision-analysis.ipynb) now print small p-values in scientific notation instead of 0.0000. They also print the bootstrap interval and the range left when one seed is dropped, which the preregistration promised for every confirmatory test. Both agree with the t-tests except for H2.6. Its bootstrap interval just misses zero while the t-test does not, and the decision stays with the t-test, as a dated note in the preregistration explains. The notebook also prints a few numbers that `results.md` quoted and no output showed.
 - **The published notebook.** [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb) keeps its numbers and now carries dated notes where Section 14 changed its reading.
 - **Results.** The random graph with one sign per neuron carries the caveat of its wider input reach wherever its gain is read. The next steps now state what experiment E3 predicts for bearing faults, use the methods of the revision and make the WTA pool, which spends two thirds of the events, a target of the work on energy.
 
 The web demo had already moved to the 80 seeds in the commit that followed the analysis. This pass corrected two of its numbers, 0.398 and 0.968, and a few sentences.
+
+---
+
+## Version 1.1.1 (21 December 2026)
+
+Zenodo did not archive version 1.1.0. Its GitHub integration answered the release with a server error, and the most likely cause is the citation file, which now lists two licenses, MIT for the code and CC BY-NC 4.0 for the data. Zenodo reads a `.zenodo.json` before the citation file, so we added one with the same metadata and the MIT license, and kept both licenses in `CITATION.cff` for GitHub. The tag v1.1.0 stays as it was published. Version 1.1.1 also carries the corrections we found while preparing the article, among them two means that fall exactly halfway, now rounded up like the rest (0.539 and 0.383 in the table of E3).
 
 ---
 

@@ -17,12 +17,13 @@ abstract: >-
   with the same rule, and it needs 26% fewer spikes per correct answer
   than the configuration model. The lead comes from the wiring, not from
   the synaptic weights, the input gain or the channel mapping, and it
-  disappears when only the interval tells the songs apart. Learning helps
-  every control whose neurons keep one sign, and about as much the
-  degree-preserving control as the real wiring. A linear classifier still
-  needs far less energy. The repository follows the phases of CRISP-DM and includes the
-  data pipeline, the experiments, their stored outputs, the
-  preregistration, a reproduction guide and an interactive web demo.
+  disappears when only the interval tells the songs apart. STDP helps
+  every control whose neurons keep one sign, and it helps the
+  degree-preserving control almost as much as the real wiring. A linear
+  classifier still needs far less energy. The repository follows the
+  phases of CRISP-DM and includes the data pipeline, the experiments,
+  their stored outputs, the preregistration, a reproduction guide and an
+  interactive web demo.
 authors:
   - family-names: "Mora-Aguilar"
     given-names: "Luis Javier"
@@ -37,7 +38,7 @@ authors:
 license:
   - MIT
   - CC-BY-NC-4.0
-version: "1.1.0"
+version: "1.1.1"
 date-released: "2026-12-21"
 repository-code: "https://github.com/ljmor/flywire-snn-stdp"
 # Zenodo DOI of all the versions. It always resolves to the latest release.

@@ -1,7 +1,7 @@
 {
   "name": "connectome-stdp-demo",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Interactive demo: a spiking network wired like the auditory connectome of Drosophila learns to tell courtship songs apart better, and with fewer spikes, than random networks of the same size.",
   "scripts": {

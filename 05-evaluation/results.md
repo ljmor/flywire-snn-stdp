@@ -315,9 +315,9 @@ Each row compares the connectome with the configuration model, both with STDP + 
 
 | Test | Songs and gains | Connectome | Configuration model | Difference [95% CI] | dz | p (Holm) | Seeds won by the connectome |
 |---|---|---|---|---|---|---|---|
-| H3.1 | `interval4`, gains for 10 Hz | 0.538 | 0.745 | −0.207 [−0.237, −0.177] | −1.54 | 1.9 × 10⁻²² | 4 of 80 |
+| H3.1 | `interval4`, gains for 10 Hz | 0.539 | 0.745 | −0.207 [−0.237, −0.177] | −1.54 | 1.9 × 10⁻²² | 4 of 80 |
 | H3.2 | `interval4`, best gain of each | 0.706 | 0.725 | −0.019 [−0.053, +0.014] | −0.13 | 0.26 | 28 of 80 |
-| H3.3 | `interval_rand`, gains for 10 Hz | 0.382 | 0.600 | −0.217 [−0.238, −0.196] | −2.31 | 4.6 × 10⁻³³ | 0 of 80 |
+| H3.3 | `interval_rand`, gains for 10 Hz | 0.383 | 0.600 | −0.217 [−0.238, −0.196] | −2.31 | 4.6 × 10⁻³³ | 0 of 80 |
 
 At the gains that bring each network to 10 Hz, the configuration model wins by about 0.21 with both sets of songs. When each wiring gets its best gain, the two come out equivalent. The difference stays inside ±0.05, five test songs out of 100, with 90% confidence (TOST p = 0.037). The rank test of H3.2 gives p = 0.02, so the configuration model may still be a little ahead there, by 0.053 at most. By the rules fixed beforehand this is **E3-NO**. When only the interval tells the songs apart, the connectome has no advantage over the configuration model.
 

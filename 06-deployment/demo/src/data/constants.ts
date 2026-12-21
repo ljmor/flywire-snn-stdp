@@ -342,9 +342,9 @@ export const INTERVAL_ONLY: {
   delta: number
   ci: [number, number]
 }[] = [
-  { songs: 'Four clicks, gains for 10 Hz', connectome: 0.538, configuration: 0.745, delta: -0.207, ci: [-0.237, -0.177] },
+  { songs: 'Four clicks, gains for 10 Hz', connectome: 0.539, configuration: 0.745, delta: -0.207, ci: [-0.237, -0.177] },
   { songs: 'Four clicks, best gain of each', connectome: 0.706, configuration: 0.725, delta: -0.019, ci: [-0.053, 0.014] },
-  { songs: '3 to 7 clicks, read over 500 ms', connectome: 0.382, configuration: 0.6, delta: -0.217, ci: [-0.238, -0.196] },
+  { songs: '3 to 7 clicks, read over 500 ms', connectome: 0.383, configuration: 0.6, delta: -0.217, ci: [-0.238, -0.196] },
 ]
 
 /* ---------- 05-evaluation/results.md, Section 13.6 (C1), energy to reach 0.880,

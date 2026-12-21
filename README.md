@@ -26,7 +26,7 @@ So the question is this.
 
 > Does a spiking network wired like the fly's auditory circuit, and trained with STDP, classify sounds better and with fewer spikes than networks of the same size with artificial wiring?
 
-**Yes on the songs we tested, with limits we measured.** The fly's wiring with STDP is the most accurate network we built, and among the networks that learn it spends the fewest spikes per correct answer. Its lead over the control that keeps the degree of every neuron is moderate, 0.081. It comes from where the connections go, not from their weights, the input gain or the way the sound channels reach the input neurons. It disappears when only the interval between the clicks tells the songs apart. And STDP is not special to the real wiring. Learning helps every network whose neurons keep one sign, and it adds about as much to the control that keeps the degrees as to the real wiring.
+**Yes on the songs we tested, with limits we measured.** The fly's wiring with STDP is the most accurate network we built, and among the networks that learn it spends the fewest spikes per correct answer. Its lead over the control that keeps the degree of every neuron is moderate, 0.081. It comes from where the connections go, not from their weights, the input gain or the way the sound channels reach the input neurons. It disappears when only the interval between the clicks tells the songs apart. And STDP is not special to the real wiring. Learning helps every network whose neurons keep one sign. Measured against the inhibitory pool alone, STDP adds almost as much to the control that keeps the degrees (0.253) as to the real wiring (0.298).
 
 The background, the objectives and the scope of the project are in [`01-problem-understanding/`](01-problem-understanding/README.md).
 
@@ -296,9 +296,9 @@ The MIT License does not cover the data. The FlyWire files in `data/raw/` and ev
 
 If you use this code or its results, please cite the repository.
 
-> Mora-Aguilar, L. J., & Alvarez-Torres, J. C. (2026). *A spiking neural network wired like the auditory circuit of* Drosophila (Version 1.1.0) [Computer software]. Universidad Técnica Particular de Loja. https://doi.org/10.5281/zenodo.24357468
+> Mora-Aguilar, L. J., & Alvarez-Torres, J. C. (2026). *A spiking neural network wired like the auditory circuit of* Drosophila (Version 1.1.1) [Computer software]. Universidad Técnica Particular de Loja. https://doi.org/10.5281/zenodo.24357468
 
-Every release is archived in Zenodo. The DOI [10.5281/zenodo.24357468](https://doi.org/10.5281/zenodo.24357468) stands for all the versions and always resolves to the latest one.
+Every release is archived in Zenodo except version 1.1.0, whose citation file Zenodo could not read. Version 1.1.1 holds the same work with a few small corrections. The DOI [10.5281/zenodo.24357468](https://doi.org/10.5281/zenodo.24357468) stands for all the versions and always resolves to the latest one.
 
 [`CITATION.cff`](CITATION.cff) holds the same information in machine-readable form. If you use the data, please cite FlyWire as described above. If you run the simulations, please cite Brian2 (Stimberg et al., 2019) as well. The [data credits of the reproduction guide](06-deployment/README.md#10-data-credits-and-license) list the references of all the software the project uses.
 
