@@ -414,6 +414,8 @@ This contrast is exploratory, because we chose it after seeing the confirmatory 
 
 **21 December 2026, before the runs of the corrections.** C2 needs the rates of the input layer and of the readout population at calibration. The arms calibrated in the revision stored them, but the six published arms kept only the rate of the whole circuit. So C2 needs one short run after all. `03-data-preparation/calibrate_revision.py --split-published` measures the two populations of those six arms at their published gains, on seeds 0 to 4, with the same call the published calibration made. The rate of the whole circuit must come out exactly as stored, and no gain changes.
 
+**21 December 2026, after the analyses.** Two points of the rules above need a word. First, the common rules promise a bootstrap interval and the range of the mean when one seed is left out for every test. The notebook had printed the bootstrap only for the corrections and the leave-one-out range never. It now prints both for every confirmatory test of E1 to E5. They agree with the paired t-test in every test but one. In H2.6, the Erdős–Rényi graph with STDP + WTA against its own ceiling, the bootstrap interval runs from +0.001 to +0.050 and just misses zero, while the t-test (p = 0.055) and the Wilcoxon test (p = 0.15) do not reject. The decision rule is the t-test, so the verdict of H2.6 stays. Second, the section on the corrections says that C4 and C5 carry no Holm correction, and then gives the table of C4 one. That table corrects within each set of five contrasts so that a reader can compare it with the confirmatory tables. It remains a secondary analysis.
+
 ---
 
 ## References

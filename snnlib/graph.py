@@ -4,11 +4,11 @@ Every topology has the same neurons, the same input layer and the same number
 of connections of each polarity. They differ in who connects to whom, and also
 in how the weights are given out. That second point was missing from an earlier
 version of this text, which said that only the wiring changed. It does not.
-The three published controls draw each weight at random from the weights of
+The two published controls draw each weight at random from the weights of
 its polarity, so a connection forgets which neuron it leaves. In the connectome
 the excitatory connections that leave the input layer are weak (mean weight
 0.53, against 1.02 for the rest), and in the controls they become average
-(about 0.96). The two controls added in 2027 separate the two effects.
+(about 0.95 on seeds 0 to 4 and 0.96 on seeds 15 to 94). The two controls added in 2027 separate the two effects.
 
   topology                     wiring            signs per neuron   weights
   connectome                   real              one              real, each on its own connection
@@ -24,7 +24,7 @@ inhibitory connections at once, so it breaks Dale's principle. In er_dale each
 polarity is sent only by the neurons that send it in the connectome.
 
 Changes from an earlier version. The configuration model became a full
-experimental arm. The ER generator now produces exactly m edges: self-loops
+experimental arm. The ER generator now produces exactly m edges. Self-loops
 and repeated pairs are drawn again instead of being dropped. In the 2027
 revision we added connectome_shuffled_weights, configuration_tied_weights and
 er_dale. The three published topologies give exactly the same graphs as before
@@ -74,7 +74,7 @@ class Connectome:
             return {p: (self.pre[m], self.post[m], self.w[m])
                     for p, m in self.mask.items() if m.sum()}
         if topology == 'connectome_shuffled_weights':
-            # Real wiring, weights given out like the controls do it: drawn with
+            # Real wiring, weights given out like the controls do it, drawn with
             # replacement from the weights of the same polarity.
             rng = np.random.RandomState(seed)
             return {p: (self.pre[m], self.post[m], rng.choice(self.w[m], size=int(m.sum()), replace=True))
@@ -178,7 +178,7 @@ class Connectome:
 
         mode='subtype'  ANATOMICAL ANCHOR. JO-B first, then JO-A. The two
             subtypes project to separate zones of the AMMC and differ in
-            tuning: JO-B prefers low-frequency vibrations and JO-A carries the
+            tuning. JO-B prefers low-frequency vibrations and JO-A carries the
             high-frequency responses (Kamikouchi et al., 2009; Matsuo et al.,
             2014). Within each subtype neurons are sorted by root_id. It is a
             coarse tonotopic mapping with a biological basis, and it replaces

@@ -140,7 +140,7 @@ The arms with WTA and no STDP were not calibrated on their own. They take the ga
 
 ## Operating points of experiment E1 (17 December 2026)
 
-E1 goes back to the published songs and adds two wirings. One is the connectome with its weights drawn like the controls draw them (Ks). The other is the configuration model with the real weights of each sending neuron (Ft). Each of the five wirings also runs with the WTA pool and no STDP at its own gain for 10 Hz (`wta_recal`). That made nine new calibrations, with the published rule, 10 Hz over the whole presentation and seeds 0 to 4. All nine converged, between 9.50 and 10.12 Hz.
+E1 goes back to the published songs and adds two wirings. One is the connectome with its weights drawn like the controls draw them (Ks). The other is the configuration model with the real weights of each sending neuron (Ft). Each of the five wirings also runs with the WTA pool and no STDP at its own gain for 10 Hz (`wta_recal`). That made nine new calibrations, with the published rule, 10 Hz over the whole presentation and seeds 0 to 4. All nine converged, between 9.50 and 10.20 Hz.
 
 | Wiring | Static | STDP + WTA | WTA only, recalibrated |
 |---|---|---|---|
@@ -185,6 +185,14 @@ The two populations differ a lot. The input layer fires at 34 to 56 Hz and the r
 
 ---
 
+## Notes for the revision (21 December 2026)
+
+Before releasing version 1.1.0 we read this phase again against the final conclusions of the 2027 revision. The notebook still offered the modular organization of the connectome as a likely cause of its double gain. The calibrations of E1 rule that out, because the connectome with shuffled weights needs half the gain. Cells 21 and 23 now leave the cause open, and cell 24 carries the dated note that [`results.md`](results.md) already had. Cell 16 no longer calls the contrast of rates the biological property under test, and cell 21 no longer says that a matched mean rate settles the question of excitability, since the two populations inside that mean differ a lot. In cells 10 and 23 two printed sentences were split in two.
+
+In `results.md` the header now lists the calibration script and the operating points of the revision. The readout of the static Erdős–Rényi graph is 7.1 Hz, not 7.2. The published rates and spike counts are labeled as such, with the values of the 80 new seeds next to them, and the limitation on the 10 Hz target gained a note on the matched optimization. No calibration changed.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -200,14 +208,14 @@ The two populations differ a lot. The input layer fires at 34 to 56 Hz and the r
     wta_sweep.csv             sweep of the lateral inhibition
 ```
 
-The configuration fixed in this phase is a three-channel LIF neuron (time constants of 5, 10 and 50 ms), weights normalized by the mean, the modulatory channel at gain 1.0, a sparse winner-take-all layer with `wta_inh = 0.6 nA`, STDP capped at the largest initial weight, and an input gain calibrated per arm so that all six arms run at 10 Hz before learning.
+The configuration fixed in this phase is a three-channel LIF neuron (time constants of 5, 10 and 50 ms), weights normalized by the mean, the modulatory channel at gain 1.0, a sparse winner-take-all layer with `wta_inh = 0.6 nA`, STDP capped at the largest initial weight, and an input gain calibrated per arm so that every arm, published or added in the revision, runs at 10 Hz before learning.
 
 ---
 
 ## Open questions
 
-- **The operating point is matched before learning, not after.** Plasticity moves it, and the plastic arms end between 17.74 and 33.94 Hz. Phase 04 compensates by reading the accuracy together with the spikes per correct classification and with the energy frontier, and a calibration that fixed the rate after learning would bring its own confound, one that the results judge worse than the problem (see the limitations in [`results.md`](results.md)).
-- **The 10 Hz target is a reasoned choice**, not a value taken from recordings of these neurons. No such rates have been published, and repeating the factorial design at other targets is the control that is still missing. Experiment E3 of the revision shows why it matters. With the new songs, the gain for 10 Hz left the connectome with STDP far from its best gain (see the [phase 04 log](../04-modeling/research-log.md)).
+- **The operating point is matched before learning, not after.** Plasticity moves it. The plastic arms end between 17.74 and 33.94 Hz in the published runs, and between 18 and 34 Hz on the 80 seeds of the revision. The common 10 Hz also hides an input layer at 34 to 56 Hz and a readout at 5.4 to 7.3 Hz. Phase 04 compensates by reading the accuracy together with the spikes per correct classification and with the energy frontier, and a calibration that fixed the rate after learning would bring its own confound, one that the results judge worse than the problem (see the limitations in [`results.md`](results.md)).
+- **The 10 Hz target is a reasoned choice**, not a value taken from recordings of these neurons. No such rates have been published, and repeating the factorial design at other targets is the control that is still missing. Experiment E3 of the revision shows why it matters. With the new songs, the gain for 10 Hz left the connectome with STDP far from its best gain (see the [phase 04 log](../04-modeling/research-log.md)). With the published songs, the lead of the connectome with STDP survives the matched optimization of the gain (+0.050), so there the choice of 10 Hz does not decide it.
 
 ---
 

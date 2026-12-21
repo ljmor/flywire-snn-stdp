@@ -18,8 +18,9 @@ Stage 7 is left out unless it is asked for by name. It runs every experiment
 of the 2027 revision in the order of 05-evaluation/preregistration.md, and its
 runners refuse to start from a working tree with uncommitted changes in
 snnlib/ or the phase folders. Stages 3 to 5 rewrite tracked files in those
-folders, so run stage 7 on its own, on a clean checkout. Every step skips the
-runs already stored, so on a complete clone it ends in a few minutes.
+folders, so run stage 7 on its own, on a clean checkout. The network runs and
+the ceilings skip the jobs already stored, and the few steps that recompute
+everything give the same files, so on a complete clone it ends in minutes.
 
 Prerequisite: the three FlyWire files in `data/raw/`. See
 `06-deployment/README.md` for how to get them and how to cite them.

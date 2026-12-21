@@ -64,11 +64,11 @@ The fourth objective is the evaluation objective, and it also sets the reach of 
 
 ## 4. The task
 
-The networks hear synthetic courtship songs and have to say which one is playing. The songs differ only in their **inter-pulse interval** (IPI), the time between two consecutive pulses, which is 25, 35, 45, 55 or 65 ms. The 35 ms song is typical of *D. melanogaster*, whose interval is about 34 ms. The 55 ms song falls in the range reported for its sister species *D. simulans* (Deutsch et al., 2019).
+The networks hear synthetic courtship songs and have to say which one is playing. The songs differ in their **inter-pulse interval** (IPI), the time between two consecutive pulses, which is 25, 35, 45, 55 or 65 ms. Every song has the same mean input rate, so a slow song has fewer pulses and each pulse is stronger. The 2027 revision added songs in which every pulse has the same strength, so that only the interval tells them apart ([Section 13.1 of the phase 05 results](../05-evaluation/results.md#131-songs-that-differ-only-in-the-interval-e3)). The 35 ms song is typical of *D. melanogaster*, whose interval is about 34 ms. The 55 ms song falls in the range reported for its sister species *D. simulans* (Deutsch et al., 2019).
 
 The network covers only the first stage of the song pathway, the JO neurons and their direct partners. In the fly, selectivity for the interval appears further downstream (Baker et al., 2022; Zhou et al., 2015). Classifying the interval is therefore a proxy task that we impose on this circuit, not a function known to happen there.
 
-With five classes, guessing gets one answer in five right, so the **chance level** is 0.200. Before comparing networks we measure how much the input already solves. The same readout applied to the input neurons alone, with no network in between, reaches 0.223. We call this the **input-only ceiling**. The readout counts spikes without looking at when they occur, which is why the ceiling stays this low. Anything a network scores above it is computed by the network.
+With five classes, guessing gets one answer in five right, so the **chance level** is 0.200. Before comparing networks we measure how much the input already solves. The same readout applied to the input neurons alone, with no network in between, gives the **input-only ceiling**. The first version measured it at 0.223. The readout counts spikes without looking at when they occur, which keeps the ceiling low. A network computes something only where it scores above the ceiling of its own input.
 
 **Update, December 2026.** The 0.223 read the input before its LIF neurons and over 500 ms. Read the way the networks are read, over 250 ms and at the gain of each network, the input alone scores 0.350 to 0.453. See [Section 13.2 of the phase 05 results](../05-evaluation/results.md#132-how-much-the-input-tells-on-its-own-e2).
 
@@ -80,9 +80,9 @@ We did not start with this task. An earlier version of the project asked the net
 
 The evaluation in phases 04 and 05 accepts an advantage of the connectome only when several conditions hold.
 
-A network counts as computing something only if it scores above the input-only ceiling, not just above chance. Every network is calibrated to the same **operating point** before it learns, a mean firing rate of 10 Hz, so that no network wins simply by firing more. The networks are then compared in **arms**, each a combination of wiring (the connectome or one of the two controls) and plasticity (static, or with STDP together with a winner-take-all inhibition that lets a few neurons specialize). Each arm is repeated with several **seeds**, the numbers that fix the random draws of a run.
+A network counts as computing something only if it scores above the input-only ceiling, not just above chance. Every network is calibrated to the same **operating point** before it learns, a mean firing rate of 10 Hz, so that no network wins simply by firing more. The networks are then compared in **arms**, each a combination of wiring (the connectome or one of its controls) and plasticity (static, or with STDP together with a winner-take-all inhibition that lets a few neurons specialize). The 2027 revision added arms with that inhibition alone. Each arm is repeated with several **seeds**, the numbers that fix the random draws of a run.
 
-Two arms are compared seed by seed with a two-sided paired t-test. Its **p-value** is the probability of a difference at least this large if there were none. We call a difference significant when that value is below 0.05, and we give its size as Cohen's d, the difference measured in standard deviations. The comparison that decides is the one against the control that keeps the degree of every neuron.
+Two arms are compared seed by seed with a two-sided paired t-test. Its **p-value** is the probability of a difference at least this large if there were none. We call a difference significant when that value is below 0.05, and we give its size in standard deviations. The comparison that decides is the one against the control that keeps the degree of every neuron. In the 2027 revision every experiment had its rules written down before it ran, in a [preregistration](../05-evaluation/preregistration.md), with 80 new seeds, Holm's correction within each experiment and a test of equivalence for every claim of no difference.
 
 Efficiency is judged by the spikes each correct answer costs, not by accuracy alone. Finally, the result has to survive a change of seed. It also has to survive other assignments of the sound channels to the input neurons, and other contact thresholds for the circuit.
 
@@ -96,7 +96,7 @@ The study compares spiking networks with one another, on one circuit and one tas
 - **The biological function of the circuit.** The task is a proxy, so the results say how useful this wiring is for a learning network. They do not say what the circuit does in the fly.
 - **Hardware.** Nothing runs on a neuromorphic chip. The networks are simulated in Brian2 (Stimberg et al., 2019).
 - **Biological detail.** The model has no synaptic delays and treats both ears as one input layer, and the songs are synthetic. Each phase report lists the limitations that apply to it.
-- **Statistical reach.** The p-values are not corrected for multiple comparisons, and the effect of plasticity includes the winner-take-all inhibition, which only the plastic arms have. The [results of phase 05](../05-evaluation/results.md#scope-and-limitations) give the details.
+- **Statistical reach.** The published p-values were not corrected for multiple comparisons, and the effect of plasticity included the winner-take-all inhibition, which only the plastic arms had. The 2027 revision corrects them with Holm's method and adds arms with the inhibition alone (Sections 13.3 and 13.6 of the phase 05 results). There is one connectome, so the seeds repeat the noise and the controls, not the circuit. The [results of phase 05](../05-evaluation/results.md#scope-and-limitations) give the details.
 
 ---
 
@@ -110,7 +110,7 @@ The repository follows CRISP-DM, the Cross-Industry Standard Process for Data Mi
 | 2. Data understanding | [`02-data-understanding/`](../02-data-understanding/results.md) | selection of the target data | the JO subgraph in `data/processed/` and its exploratory analysis |
 | 3. Data preparation | [`03-data-preparation/`](../03-data-preparation/results.md) | preprocessing and transformation | the calibrated network, with its operating point and inhibition sweep in `outputs/` |
 | 4. Modeling | [`04-modeling/`](../04-modeling/results.md) | data mining | the experiment scripts and their outputs |
-| 5. Evaluation | [`05-evaluation/`](../05-evaluation/results.md) | interpretation and evaluation | the statistical comparison of the six arms and the next steps |
+| 5. Evaluation | [`05-evaluation/`](../05-evaluation/results.md) | interpretation and evaluation | the statistical comparison of the six published arms, the preregistered 2027 revision and the next steps |
 | 6. Deployment | [`06-deployment/`](../06-deployment/README.md) | putting the discovered knowledge to use | the pipeline, the output checks, the reproduction guide and the web demo |
 
 Three folders serve every phase. [`data/`](../data/README.md) stores the FlyWire files and the subgraph, `snnlib/` is the library that all notebooks and scripts import, and `docs/figures/` holds the figures, each named after the phase that draws it.

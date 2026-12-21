@@ -16,7 +16,7 @@ export const CHANCE = 0.2
 /**
  * Input-only ceiling: the readout applied to the input layer alone, read like
  * the networks (through the LIF input neurons, over 250 ms, at the input gain of
- * each network). It grows with the gain. 05-evaluation/results.md, Section 13.2.
+ * each network). It depends on the gain. 05-evaluation/results.md, Section 13.2.
  */
 export const INPUT_CEILING_RANGE: [number, number] = [0.35, 0.453]
 /** Seeds behind every statistic of the page (05-evaluation/preregistration.md). */
@@ -251,8 +251,8 @@ export const STDP_GAIN: {
   },
 ]
 
-/* ---- 05-evaluation/results.md, Section 13.6 (C4), the connectome with STDP + WTA
-   against the other published arms, paired by seed */
+/* ---- 05-evaluation/results.md, Section 13.6 (C4), and 02-revision-analysis.ipynb, Part 6.3:
+   the connectome with STDP + WTA against the other published arms, paired by seed */
 export const CONTRASTS: {
   against: string
   delta: number
@@ -275,7 +275,7 @@ export const CONTRASTS: {
   },
 ]
 
-/* ------------------ 05-evaluation/results.md, Section 13.3, accuracy per window */
+/* ---------- 05-evaluation/02-revision-analysis.ipynb, Part 3.6, accuracy per window */
 export const LATENCY_MS = [25, 50, 100, 250, 500]
 
 export const LATENCY: { label: string; id?: ModelName; v: number[] }[] = [
@@ -285,7 +285,7 @@ export const LATENCY: { label: string; id?: ModelName; v: number[] }[] = [
     v: [0.416, 0.563, 0.726, 0.882, 0.89],
   },
   { label: 'Configuration model · STDP', v: [0.419, 0.488, 0.669, 0.801, 0.839] },
-  { label: 'Configuration model · static', v: [0.445, 0.397, 0.437, 0.576, 0.571] },
+  { label: 'Configuration model · static', v: [0.445, 0.398, 0.437, 0.576, 0.571] },
   {
     label: 'Connectome · static',
     id: 'connectome_static',
@@ -299,7 +299,7 @@ export const LATENCY: { label: string; id?: ModelName; v: number[] }[] = [
   },
 ]
 
-/* ---------------- 05-evaluation/results.md, Sections 13.3 and 13.5, spikes per correct answer */
+/* ---- 05-evaluation/02-revision-analysis.ipynb, Parts 3.5 and 5, spikes per correct answer */
 export const EFFICIENCY: { label: string; id?: ModelName; v: number }[] = [
   { label: 'Connectome · static', id: 'connectome_static', v: 5903 },
   { label: 'Connectome · STDP', id: 'connectome_stdp', v: 6314 },
@@ -311,7 +311,7 @@ export const EFFICIENCY: { label: string; id?: ModelName; v: number }[] = [
   { label: 'Erdős–Rényi · STDP', id: 'er_stdp', v: 25097 },
 ]
 
-/* --------------------- 05-evaluation/results.md, Section 13.3, pairs of songs */
+/* ------------- 05-evaluation/02-revision-analysis.ipynb, Part 3.6, pairs of songs */
 export const PAIRS = ['25 vs 65', '25 vs 55', '35 vs 55', '35 vs 45', '45 vs 55']
 
 export const GRADIENT: { label: string; id?: ModelName; v: number[] }[] = [
@@ -320,7 +320,7 @@ export const GRADIENT: { label: string; id?: ModelName; v: number[] }[] = [
     id: 'connectome_stdp',
     v: [1.0, 1.0, 0.999, 0.982, 0.968],
   },
-  { label: 'Configuration model · STDP', v: [0.997, 0.997, 0.994, 0.966, 0.967] },
+  { label: 'Configuration model · STDP', v: [0.997, 0.997, 0.994, 0.966, 0.968] },
   {
     label: 'Connectome · static',
     id: 'connectome_static',
@@ -353,7 +353,7 @@ export const ENERGY_RATIO = 2384
 
 /* ------------------------------------------------------------------- credits */
 export const CREDITS = {
-  title: 'A spiking network wired like the auditory circuit of Drosophila',
+  title: 'A spiking neural network wired like the auditory circuit of Drosophila',
   authors: 'Luis Javier Mora-Aguilar and Jean Carlo Alvarez-Torres',
   advisor: 'Alexandra Cristina Gonzáles-Eras',
   institution: 'Universidad Técnica Particular de Loja, 2026',

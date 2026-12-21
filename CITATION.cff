@@ -17,10 +17,10 @@ abstract: >-
   with the same rule, and it needs 26% fewer spikes per correct answer
   than the configuration model. The lead comes from the wiring, not from
   the synaptic weights, the input gain or the channel mapping, and it
-  disappears when only the interval tells the songs apart. STDP helps
-  every control whose neurons keep one sign, and more the closer the
-  wiring is to the real one. A linear classifier still needs far less
-  energy. The repository follows the phases of CRISP-DM and includes the
+  disappears when only the interval tells the songs apart. Learning helps
+  every control whose neurons keep one sign, and about as much the
+  degree-preserving control as the real wiring. A linear classifier still
+  needs far less energy. The repository follows the phases of CRISP-DM and includes the
   data pipeline, the experiments, their stored outputs, the
   preregistration, a reproduction guide and an interactive web demo.
 authors:

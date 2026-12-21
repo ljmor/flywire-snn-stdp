@@ -1,6 +1,6 @@
 """Structure of the control wirings over many realizations (2027 revision).
 
-The published table of structure (phase 02, Exploration 2) described one
+The published table of structure (phase 02 results, Section 9) described one
 realization of each control, the one of seed 0. Here we measure every
 realization the confirmatory analysis used, seeds 15 to 94, and give the mean
 and the standard deviation. The measures are those of phase 02:

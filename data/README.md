@@ -52,7 +52,7 @@ To check that you have the same release, run the phase 02 notebook. It prints th
 
 ## License and attribution
 
-`classification.csv.gz` and `consolidated_cell_types.csv.gz` are unmodified copies of FlyWire public-release v783 files, downloaded from Codex (https://codex.flywire.ai) between August 25 and 28, 2026. FlyWire public-release data are licensed under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/; see also https://flywire.ai/guidelines). We share them here for non-commercial research only, with attribution to the FlyWire Consortium and to the publications listed below. The license of this repository's code does not cover them.
+`classification.csv.gz` and `consolidated_cell_types.csv.gz` are unmodified copies of FlyWire public-release v783 files, downloaded from Codex (https://codex.flywire.ai) on August 27 and 28, 2026. FlyWire public-release data are licensed under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/; see also https://flywire.ai/guidelines). We share them here for non-commercial research only, with attribution to the FlyWire Consortium and to the publications listed below. The license of this repository's code does not cover them.
 
 The files derived from them, such as the Johnston's organ subgraph in `processed/` and the subgraphs in `interim/`, are adapted material. They remain under CC BY-NC 4.0.
 

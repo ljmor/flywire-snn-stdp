@@ -616,7 +616,7 @@ export function GradientChart() {
   const height = 268
   return (
     <Figure
-      title="The more alike the two songs, the more the wiring shows"
+      title="The closer the intervals, the harder the pair"
       subtitle="Only two songs per test, so chance here is 0.500, not 0.200 as everywhere else."
       height={height}
       footer={

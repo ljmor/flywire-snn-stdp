@@ -106,9 +106,10 @@ function EarGame() {
         <span className="eyebrow">Test yourself</span>
         <h3>Can you tell the two species apart?</h3>
         <p className="footnote">
-          One of the two songs plays at random. Only the time from one pulse to
-          the next changes: 35 ms is typical of{' '}
-          <i>D. melanogaster</i>, and 55 ms is in the range of <i>D. simulans</i>.
+          One of the two songs plays at random. The time from one pulse to the
+          next changes, and with it the strength of each pulse. 35 ms is typical
+          of <i>D. melanogaster</i>, and 55 ms is in the range of{' '}
+          <i>D. simulans</i>.
         </p>
       </header>
 
@@ -314,7 +315,7 @@ export function SongSection({
               Each line is a song pulse. The five songs use exactly the same
               carrier of 250 Hz, and the input layer receives the same number of
               spikes per second on average, so <b>their spectra are very
-              similar</b>. The rhythm is the main clue, but not the only one.
+              similar</b>. The rhythm is one clue, but not the only one.
               With the same mean rate, a slow song has fewer pulses and each
               one is stronger, and the networks use that strength too (see the
               numbers below).
@@ -476,10 +477,10 @@ export function NetworksSection({ bundle }: { bundle: Bundle }) {
             </ul>
           </div>
           <div className="equality-col different">
-            <span className="eyebrow">The only thing that changes</span>
+            <span className="eyebrow">What changes</span>
             <p className="equality-key">
               who is connected to whom
-              <em>and whether learning is allowed</em>
+              <em>which weight each connection gets, and whether learning is allowed</em>
             </p>
             <p className="footnote">
               Matching the operating point keeps the comparison from measuring
@@ -712,7 +713,8 @@ export function NumbersSection() {
           <p className="footnote">
             The last row is the one that matters most. The “configuration
             model” keeps, almost exactly, the degree sequence of the connectome (each neuron
-            keeps its number of connections) and only rewires where they go. So
+            keeps its number of connections), rewires where they go and draws
+            each weight from the weights of its sign. So
             the advantage is not explained by a few highly connected neurons
             alone. It comes from{' '}
             <b>the fine pattern of who connects to whom</b>, not from the

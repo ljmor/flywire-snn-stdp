@@ -12,8 +12,10 @@ Changes from an earlier version:
        channels (pole magnitudes 1.009256 and 1.010026) and stays mistuned
        below 250 Hz. See Section 2 of `04-modeling/01-audio-encoding.ipynb`
   Normalization. It fixes the mean rate, not the peak, so every stimulus has
-       the same expected number of spikes and the total spike count no longer
-       gives an artificial cue
+       the same expected number of Poisson input spikes over the whole sound.
+       The 2027 revision found that a cue remains. A slow song gets fewer and
+       stronger pulses, and after the LIF input neurons it gives 9 to 13%
+       fewer spikes (05-evaluation/results.md, Section 13.2)
   Envelope. The Hilbert envelope follows the amplitude of each channel, not
        its carrier cycle, so the rate is a true envelope and the code is a pure
        rate code. Phase locking can be measured with `vector_strength`
@@ -74,12 +76,12 @@ def impulse_response(fc, sr=SR, order=GT_ORDER, b=B_GT, n_tau=N_TAU):
 
     h(t) = t^(n-1) · exp(-2π·b·ERB(fc)·t) · cos(2π·fc·t)
 
-    The length follows each center frequency: n_tau time constants, which is
+    The length follows each center frequency. It is n_tau time constants, which is
     37.5 ms at 80 Hz and 19.0 ms at 380 Hz. This is why we build the filters
     ourselves. `scipy.signal.gammatone(ftype='fir')` uses 15 ms for ALL
     channels and cuts the tail of the low ones, so the 80 Hz channel ends up
     83.1 Hz wide instead of 33.3 Hz. The `ftype='iir'` variant is not usable
-    here: for an 80 Hz channel sampled at 44,100 Hz its poles sit so close to
+    here. For an 80 Hz channel sampled at 44,100 Hz its poles sit so close to
     the unit circle that the cascade diverges numerically.
     """
     k = (round(float(fc), 6), sr, order, b, n_tau)
@@ -108,7 +110,7 @@ def envelope(y):
     average of T ms cancels exactly the frequencies that are multiples of
     1000/T Hz, and the carrier ripple sits at 2·fc. With T = 2 ms the blind
     spot fell right on fc = 250 Hz, the song carrier. That channel came out
-    perfectly smooth while the others kept their ripple: 0.001 at 250 Hz
+    perfectly smooth while the others kept their ripple, 0.001 at 250 Hz
     against 0.169 at 150 Hz, 0.133 at 170 Hz and 0.052 at 300 Hz. It was a
     systematic difference BETWEEN FREQUENCIES with nothing to do with
     tonotopy. The analytic envelope needs no window and gives 0.000 at all of
@@ -154,8 +156,10 @@ def envelope_to_rates(ihc, mean_rate=MEAN_RATE, min_rate=MIN_RATE):
     """Afferent activation (0-1) -> instantaneous rate, with the MEAN fixed.
 
     Fixing the mean (and not the peak, as before) gives every stimulus the
-    SAME expected number of spikes, so the class cannot be inferred from the
-    total spike count of the network.
+    SAME expected number of Poisson spikes over the whole sound. It does not
+    remove every cue of amount. A slow song gets fewer and stronger pulses, and
+    the LIF input neurons give it fewer spikes (05-evaluation/results.md,
+    Section 13.2).
     """
     mu = ihc.mean()
     if mu <= 1e-12:
@@ -195,7 +199,7 @@ def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
 
     The Drosophila melanogaster male courts with a pulse song. The
     INTER-PULSE INTERVAL is one of the main cues the female uses to recognize
-    her species: about 34 ms in D. melanogaster and about 48 ms in D. simulans
+    her species, about 34 ms in D. melanogaster and about 48 ms in D. simulans
     (Bennet-Clark & Ewing, 1969; Kyriacou & Hall, 1980). In the fly,
     selectivity for the interval appears downstream of the JO -> AMMC stage
     that this project models (Zhou et al., 2015; Baker et al., 2022), so
@@ -203,9 +207,13 @@ def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
 
     For the experimental design, the key point is that two songs with the same
     carrier and different intervals have practically the same spectrum. The
-    interval is therefore NOT in the rate code of the input layer. It can only
-    be recovered through temporal dynamics, which is where the network
-    topology can make a difference.
+    first version therefore read the interval as absent from the rate code of
+    the input layer. The 2027 revision corrected that. With the published
+    normalization (level='mean') the strength of each pulse changes with the
+    class, and the input alone, read like the networks, names 0.350 to 0.453
+    of the songs at 250 ms (05-evaluation/results.md, Section 13.2). Only
+    level='fixed' with a fixed number of pulses leaves the interval as the
+    only cue.
 
     `jitter_ms` shifts each pulse at random, so the readout cannot memorize a
     particular temporal alignment.

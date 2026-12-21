@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests snnlib/stats.py against SciPy, statsmodels and the published numbers.
 
-Each test compares one of our functions with an independent computation:
+Each test compares one of our functions with an independent computation, such as
 a SciPy test, a statsmodels routine, a hand-worked example or a figure that
 phase 05 already reports. It exits with code 1 if any of them disagrees.
 

@@ -102,7 +102,7 @@ EXPERIMENTS = {
                  + [(key('original', w, m), 'x3.0') for w, m in [(K, 'static'), (F, 'static'), (F, 'stdp')]]
                  + [(key('original', w, 'static'), 'x4.0') for w in [K, F]],
     'e1_best': _arms('original', [K, F], ['static', 'stdp'], rule='best'),
-    # E4 and E5, only if phase 7 asks for them
+    # E4 and E5, added after E1 with their own preregistration
     'e4': _arms('original', [K, F], ['static', 'stdp'], mapping='random'),
     'e5': _arms('original', [RD], ['static', 'stdp']),
 }

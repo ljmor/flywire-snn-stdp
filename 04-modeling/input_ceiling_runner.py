@@ -31,7 +31,7 @@ _C = None
 
 
 def gains_of_task(task):
-    """Every gain that a confirmatory arm of the task uses.
+    """Every gain that a confirmatory arm of the task uses, with the published mapping.
 
     That is each calibrated gain and, once the tuning runs have picked them, the
     best gains of the matched optimization. The other tuning gains are left out,

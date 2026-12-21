@@ -64,7 +64,7 @@ The connection table is larger than the 100 MB per-file limit of GitHub, so you 
 2. Choose data version 783.
 3. In the downloads section, get `connections_buhmann_no_threshold.csv.gz` and save it in `data/raw/` without renaming it.
 
-Codex now also offers connection tables built with a newer synapse-detection method (Yu et al., 2025). Do not use them. Our numbers come from the file whose name contains `buhmann`: its synapses were detected with the method of Buhmann et al. (2021) and refined with that of Heinrich et al. (2018).
+Codex now also offers connection tables built with a newer synapse-detection method (Yu et al., 2025). Do not use them. Our numbers come from the file whose name contains `buhmann`. Its synapses were detected with the method of Buhmann et al. (2021) and refined with that of Heinrich et al. (2018).
 
 **Checking that you have the right release.** Stage 0 of the pipeline only checks that the three files are in place and prints their sizes (0.9, 212.1 and 0.9 MB). The real check happens in the phase 02 notebook, stage 2 of the pipeline. It prints the number of annotated neurons, 139,255, and the sum of the contact counts of the connection table, 54,492,922. That sum is consistent with the 54.5 million synapses published for v783 (Dorkenwald et al., 2024). Different counts mean a different release. Even within v783, Codex keeps its files in step with its current annotations, so a file downloaded later than ours (August 25–28, 2026) may differ slightly. [`data/README.md`](../data/README.md) gives the exact download date of each file, the layout of the data folder and the license notice.
 
@@ -79,9 +79,9 @@ python 06-deployment/pipeline.py --quick            # shorter test run (Section 
 python 06-deployment/pipeline.py --list             # list the stages and exit
 ```
 
-`--stages` takes the stage numbers shown by `--list`. The selected stages always run in their own order, whatever order you type them in. Each step prints the command it runs and the time it took. If one fails, the pipeline stops there and returns that step's exit code. The notebooks run in place: the pipeline overwrites each `.ipynb` file with its fresh outputs.
+`--stages` takes the stage numbers shown by `--list`. The selected stages always run in their own order, whatever order you type them in. Each step prints the command it runs and the time it took. If one fails, the pipeline stops there and returns that step's exit code. The notebooks run in place. The pipeline overwrites each `.ipynb` file with its fresh outputs.
 
-Some terms used in the table. The *operating point* is a common level of activity, a mean firing rate of 10 spikes per second (10 Hz). Every network is tuned to it before the comparison, and that tuning is the *calibration*. The experiment follows a *factorial design*: three wirings (the connectome and two random controls) are each tested with and without plasticity. Each of these six combinations is an *arm*. A *seed* is the number that fixes the random draws of a run, so that the run can be repeated exactly.
+Some terms used in the table. The *operating point* is a common level of activity, a mean firing rate of 10 spikes per second (10 Hz). Every network is tuned to it before the comparison, and that tuning is the *calibration*. The experiment follows a *factorial design*. Three wirings (the connectome and two random controls) are each tested with and without plasticity, and each of these six combinations is an *arm*. The 2027 revision added three wirings and a mode with the inhibition alone. A *seed* is the number that fixes the random draws of a run, so that the run can be repeated exactly.
 
 | Stage | What runs | What it writes | Time |
 |---|---|---|---|
@@ -89,22 +89,22 @@ Some terms used in the table. The *operating point* is a common level of activit
 | 1 | `snnlib.extraction.build()`, which extracts the JO subgraph from the raw files (phase 02) | `data/processed/` | 15 s |
 | 2 | `02-data-understanding/01-exploratory-data-analysis.ipynb` | the 5 figures `docs/figures/02-*.png`; it also writes `data/processed/` again, with the same content | 40 s |
 | 3 | `03-data-preparation/calibrate.py`, then `01-calibration.ipynb` | `outputs/operating_point.json`; `outputs/wta_sweep.csv` and the 4 figures `03-*.png` | 517 s (8.6 min) |
-| 4 | the scripts of `04-modeling/` listed below, then its four notebooks | the six JSON files of `04-modeling/outputs/` and the 13 figures `04-*.png` | 7,611 s (126.9 min) |
+| 4 | the scripts of `04-modeling/` listed below, then its four notebooks | the six published JSON files of `04-modeling/outputs/` and 13 of the 14 figures `04-*.png` | 7,611 s (126.9 min) |
 | 5 | `05-evaluation/01-comparative-evaluation.ipynb`, then `02-revision-analysis.ipynb` | the 15 figures `05-*.png` | 11 s |
 | 6 | `verify_outputs.py`, `check_wirings.py`, `check_stats.py` and `check_backward_compat.py --hashes` (Section 6) | nothing; they report in the console | 2 s |
-| 7 | only when asked for, the experiments of the 2027 revision (Section 6) | `03-data-preparation/outputs/operating_point_revision.json`, `04-modeling/outputs/revision/`, `04-modeling/outputs/energy_frontier_exact.json` | about 115 h on one core |
+| 7 | only when asked for, the experiments of the 2027 revision (Section 6) | `03-data-preparation/outputs/operating_point_revision.json`, `04-modeling/outputs/revision/`, `04-modeling/outputs/energy_frontier_exact.json` and the figure `04-revision-interval-stimuli.png` | about 115 h on one core |
 
 The times of stages 0 to 4 come from one full run of the pipeline on the machine described in Section 1. It took 136.5 min (8,190 s), and stage 4 took almost all of it. Stages 5 and 6 were timed again after the revision added its notebook and its checks.
 
 | Step of stage 4 | What it computes | Output | Time |
 |---|---|---|---|
-| `run_experiments.py` | the factorial design: the six arms with 5 seeds each, plus the controls of how the sound channels are assigned to the input neurons, the JO neurons through which the sound enters the network (70 runs in total) | `results.json` | 2,255 s |
+| `run_experiments.py` | the factorial design, with the six arms on 5 seeds each, plus the controls of how the sound channels are assigned to the input neurons, the JO neurons through which the sound enters the network (70 runs in total) | `results.json` | 2,255 s |
 | `extra_seeds.py` | 10 more seeds for the three arms with plasticity, which brings them to 15 | `extra_seeds.json` | 1,310 s |
 | `control_stdp.py` | four variants of the plasticity rule on the connectome | `control_stdp.json` | 500 s |
 | `threshold_sweep.py` | a reduced experiment (the connectome and one random control, with and without plasticity, 3 seeds) on subgraphs that keep only the connections with at least 1, 3, 5 or 10 contacts, recalibrated each time | `threshold_sweep.json` | 1,911 s |
 | `plot_threshold_validation.py` | the figure of that sweep | `docs/figures/04-contact-threshold-validation.png` | 2 s |
-| `energy_frontier.py` | the energy-accuracy frontier: accuracy against the estimated energy per classification of three arms, with weaker input gains and shorter listening times | `energy_frontier.json` | 1,594 s |
-| `baseline_ann.py` | conventional (second-generation) networks, whose units pass continuous values instead of spikes, on the same input: a linear classifier, a multilayer perceptron and a recurrent network of gated recurrent units (GRU) | `baseline_ann.json` | 21 s |
+| `energy_frontier.py` | the published energy-accuracy frontier, accuracy against the estimated energy per classification of three arms, with weaker input gains and shorter listening times | `energy_frontier.json` | 1,594 s |
+| `baseline_ann.py` | conventional (second-generation) networks, whose units pass continuous values instead of spikes, on the same input, namely a linear classifier, a multilayer perceptron and a recurrent network of gated recurrent units (GRU) | `baseline_ann.json` | 21 s |
 | the four notebooks | read those files and draw the figures; they do not simulate | 12 figures | 20 s |
 
 `threshold_sweep.py` builds its four subgraphs the first time it runs and stores them in `data/interim/`. Each build reads the connection table again and takes about 15 s. A first run in a fresh clone with a new environment pays two more one-time costs. The first import of the newly installed packages is slow, and Brian2 has to compile each model before its first simulation. We timed such a run from scratch. It took 139.8 min (8,390 s), 3.3 min more than the run in the table. Stage 0, which only checks the files and imports the packages, took 41 s instead of 2 s. Stage 3 took 612 s instead of 517 s, and `threshold_sweep.py` 1,980 s instead of 1,911 s. No other step changed by more than 11 s. In the run of the table the subgraphs were already there, and the time of `plot_threshold_validation.py` comes from a separate run of the script.
@@ -142,7 +142,7 @@ The script does not compare the numbers of the experiments. Each phase report qu
 
 ### Checks added in the 2027 revision
 
-In the revision of the article we added new control networks and new songs to `snnlib/`, plus a few extra measures. Three scripts check that work, and stage 6 runs them after `verify_outputs.py`, the first one with `--hashes`. Each prints one line per check and exits with code 1 if one fails.
+In the revision of the article we added new control networks and new songs to `snnlib/`, plus a few extra measures. Three scripts check that work, and stage 6 runs them after `verify_outputs.py`, with `check_backward_compat.py` in its quick mode, `--hashes`. Each prints one line per check and exits with code 1 if one fails.
 
 ```bash
 python 06-deployment/check_backward_compat.py     # about 5 min
@@ -152,7 +152,7 @@ python 06-deployment/check_stats.py               # a few seconds
 
 `check_backward_compat.py` makes sure the new code still gives the published results. It hashes the wirings of the three published networks for seeds 0 to 4, the channel maps and the rate maps of the five songs, and compares them with `reference_hashes.json`. We wrote that file with the code of commit `ad98603`, before the revision changed anything. Then it simulates five published runs again and compares every stored field. Two of those runs switch on the new measures, to show that they do not move the old ones. With `--hashes` it skips the simulations.
 
-`check_wirings.py` prints a table with one row per network. It counts the connections of each sign and the neurons that send both signs, and it measures how close the degrees are to those of the connectome. It also gives the mean weight of the excitatory connections that leave the input layer, which is 0.53 in the connectome and about 0.95 in the published controls. It fails if a network loses connections, if a shuffled copy changes its connections, or if a neuron of `er_dale` sends both signs.
+`check_wirings.py` prints a table with one row per network. It counts the connections of each sign and the neurons that send both signs, and it measures how close the degrees are to those of the connectome. It also gives the mean weight of the excitatory connections that leave the input layer, which is 0.53 in the connectome and about 0.95 in the published controls on the seeds 0 to 4 that the script uses (0.96 on seeds 15 to 94). It fails if a network loses connections, if a shuffled copy changes its connections, or if a neuron of `er_dale` sends both signs.
 
 `check_stats.py` tests every function of `snnlib/stats.py` against an independent computation. It also recomputes two published numbers from the stored runs, the decisive contrast and its interaction with plasticity.
 
@@ -164,9 +164,9 @@ Stage 7 runs every experiment of the revision, in the order the [preregistration
 python 06-deployment/pipeline.py --stages 7 --workers 4
 ```
 
-Its runners refuse to start from a working tree with uncommitted changes in `snnlib/` or the phase folders, and each output line records the commit of the code that made it. Stages 3 to 5 rewrite tracked files in those folders, so run stage 7 on its own, on a clean checkout. Every step skips the runs already in its output file, so on a complete clone the stage ends in a few minutes, and a run that stops can simply be started again. To compute everything from nothing, start from a clone of your own in which you delete `04-modeling/outputs/revision/` and `03-data-preparation/outputs/operating_point_revision.json`, and commit that change.
+Its runners refuse to start from a working tree with uncommitted changes in `snnlib/` or the phase folders, and each output line records the commit of the code that made it. Stages 3 to 5 rewrite tracked files in those folders, so run stage 7 on its own, on a clean checkout. The network runs and the ceilings skip the jobs already in their output files, so a run that stops can simply be started again. The split of the published rates, the stimulus check and the structure of the controls are recomputed each time, with the same results, so on a complete clone the stage ends in a few minutes. To compute everything from nothing, start from a clone of your own in which you delete `04-modeling/outputs/revision/` and `03-data-preparation/outputs/operating_point_revision.json`, and commit that change.
 
-These are the commands it runs.
+These are the commands it runs, followed by the analysis, which stage 5 runs.
 
 ```bash
 # 1. Input gain of each arm, 10 Hz on seeds 0 to 4, and the rates of its two populations
@@ -207,7 +207,7 @@ python 04-modeling/input_ceiling_runner.py --task original --gains 7.58125000000
 python 04-modeling/energy_frontier_exact.py
 python 04-modeling/control_structure_stats.py
 
-# 6. Analysis (reads the stored runs, simulates nothing; stage 5 runs it too)
+# 6. Analysis, run by stage 5 (reads the stored runs, simulates nothing)
 jupyter nbconvert --to notebook --execute --inplace 05-evaluation/02-revision-analysis.ipynb
 ```
 
@@ -238,11 +238,11 @@ The scripts run the simulations and store the results as JSON files. Apart from 
 | Module of `snnlib` | What it does |
 |---|---|
 | `__init__.py` | the paths of the repository (`ROOT`, `DATA_RAW`, `DATA_PROCESSED`, `FIGURES`) and the snapshot name `FLYWIRE_SNAPSHOT` |
-| `extraction.py` | from the raw FlyWire files to the JO subgraph: selection of the neurons, one neurotransmitter per neuron (the chemical a neuron releases at its contacts, which makes a connection excitatory, inhibitory or modulatory) and the threshold of 5 contacts per connection (`build()`) |
-| `graph.py` | loads the subgraph (`load()`, class `Connectome`), generates the control networks (`Connectome.wiring()`: the two published ones and the three of the revision) and assigns the sound channels to the input neurons (`Connectome.channel_map()`) |
-| `audio.py` | the artificial ear: synthetic courtship songs (`pulse_song()`), a gammatone filterbank, a widely used model of auditory filters, which splits the sound into 32 frequency bands, and the conversion of each band into random spike trains (`spike_trains()`) |
+| `extraction.py` | from the raw FlyWire files to the JO subgraph, with the selection of the neurons, one neurotransmitter per neuron (the chemical a neuron releases at its contacts, which makes a connection excitatory, inhibitory or modulatory) and the threshold of 5 contacts per connection (`build()`) |
+| `graph.py` | loads the subgraph (`load()`, class `Connectome`), generates the control networks (`Connectome.wiring()`, with the two published ones and the three of the revision) and assigns the sound channels to the input neurons (`Connectome.channel_map()`) |
+| `audio.py` | the artificial ear, with synthetic courtship songs (`pulse_song()`), a gammatone filterbank, a widely used model of auditory filters, which splits the sound into 32 frequency bands, and the conversion of each band into random spike trains (`spike_trains()`) |
 | `network.py` | the network in Brian2 (`simulate()`): leaky integrate-and-fire (LIF) neurons, which add up their input current, slowly lose it and fire when they cross a threshold; three synaptic channels; STDP; and a winner-take-all (WTA) inhibition that holds back the network when too many neurons fire. The default parameters are in `P`; the experiments take the input gain and the inhibition strength from phase 03 |
-| `calibration.py` | the operating point, found by bisection on the input gain (how strongly each input spike drives the neuron that receives it): the search interval is halved until the network fires at 10 Hz (`tune_w_input()`) |
+| `calibration.py` | the operating point, found by bisection on the input gain (how strongly each input spike drives the neuron that receives it). The search interval is halved until the network fires at 10 Hz (`tune_w_input()`) |
 | `evaluation.py` | the protocol: training with plasticity, frozen weights, test on unseen songs, a linear readout that counts the spikes of each neuron, and the metrics (`experiment()`, `load_results()`). It also measures the input-only ceiling the way the networks are read (`input_ceiling()`) |
 | `stats.py` | the statistics of the revision: paired tests with their confidence intervals and dz, equivalence tests, Holm's correction, the repeated-measures ANOVA and the mixed model |
 

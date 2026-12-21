@@ -10,6 +10,12 @@ bisection, because simulating with high gains and active plasticity makes the
 network fire out of control and the sweep becomes unworkable. For each
 integration window we measure the accuracy and estimate the synaptic events per
 inference.
+
+This is the published estimate. It multiplies the spikes by the MEAN
+out-degree, doubles the 250 ms count to get the 500 ms one and leaves out the
+WTA pool. energy_frontier_exact.py repeats the same sweep and counts every
+synaptic event, and the gap with the linear classifier grows from 461 to
+2,384 times. Its output is kept as it was, for comparison.
 """
 import json, sys, time
 from pathlib import Path

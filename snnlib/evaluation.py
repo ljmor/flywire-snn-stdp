@@ -7,7 +7,7 @@ was a correlation between rate profiles.
 
 Task design
 -----------
-Discrimination of the INTER-PULSE INTERVAL of the courtship song: five songs with
+Discrimination of the INTER-PULSE INTERVAL of the courtship song, with five songs of
 the same carrier and different intervals (25 to 65 ms). The interval is one of
 the main cues the Drosophila female uses to recognize her species. In the fly,
 selectivity for it appears downstream of the JO -> AMMC stage modeled here
@@ -55,7 +55,7 @@ Protocol (the same for every arm, with and without plasticity)
 The readout is trained in ALL arms, the static ones included. The comparison
 therefore measures how well the network's representation separates the songs,
 not whether a decoder is present. The readout population leaves out the input
-neurons: the stimulus is injected straight into them, so reading them would
+neurons. The stimulus is injected straight into them, so reading them would
 measure the input rather than the network (the input-only ceiling does that).
 """
 from __future__ import annotations
@@ -391,7 +391,7 @@ def input_ceiling(C, w_input, seed, stimulus=None, windows_ms=None, n_train=20, 
 def load_results(directory=None):
     """Gathers every run of the factorial design into a single DataFrame.
 
-    The experiments ran in two batches: five seeds for the six arms, and ten
+    The experiments ran in two batches, five seeds for the six arms and ten
     more seeds for the three arms with plasticity, where the spread kept the
     contrast from being resolved. This function joins them so the notebooks
     see a single set.

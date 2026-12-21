@@ -30,7 +30,7 @@ We replaced it with a standard train, freeze and read-out protocol.
 
 The readout is trained in every arm, the static ones included, so that the comparison measures how well the network separates the stimuli and not whether a decoder is present. The readout population leaves out the input neurons.
 
-The new measure has a meaning: the proportion of correct answers on unseen stimuli, against a known chance level. It also gives the efficiency metrics that matter for edge AI, machine learning that runs inside small devices instead of in the cloud.
+The new measure has a meaning. It is the proportion of correct answers on unseen stimuli, against a known chance level. It also gives the efficiency metrics that matter for edge AI, machine learning that runs inside small devices instead of in the cloud.
 
 ---
 
@@ -94,11 +94,11 @@ It is the most important methodological finding of the phase, and it was hidden.
 
 We replaced the task with the discrimination of the **inter-pulse interval** of the courtship song, the time between the clicks that a male produces with his wing. It is one of the main cues a female uses to recognize her species (Bennet-Clark & Ewing, 1969). Our network covers only the first stage of the song pathway. In the fly the selectivity for the interval appears further downstream (Baker et al., 2022; Zhou et al., 2015), so the interval is a proxy task imposed on this circuit.
 
-It had the property we needed. Two songs with the same carrier have the same spectrum (cosine 0.99996), so **the interval is not in the rate code of the input**. The input-only ceiling dropped to 0.226 with the five seeds of the time, and it is 0.223 over the sixty runs of the final design.
+It had the property we needed. Two songs with the same carrier have the same spectrum (cosine 0.99996), so **the interval is not in the rate code of the input**. The input-only ceiling dropped to 0.226 with the five seeds of the time, and it was 0.223 over the sixty runs of the final design. The 2027 revision found that the strength of the pulses still changes with the class, and that the input read like the networks names 0.350 to 0.453 of the songs.
 
 A design decision came with the change. **The readout counts spikes in a window, with no temporal resolution.** A readout with temporal resolution would read the interval straight from the input and bring the ceiling back. By counting, the network has to turn temporal structure into differences in firing rate.
 
-This change turned a negative result that could not be interpreted into a positive and significant one. With tones, plasticity made the connectome slightly worse. With songs, on the same five seeds, it improved it by **+0.314** (p = 0.0047), and the connectome with plasticity beat the random network with plasticity by +0.452 (p = 0.0006). The central finding appeared at once. **Plasticity pays off on the biological topology** (+0.314), and much less on the controls (+0.120, not significant, on the degree-preserving control, and −0.016 on the random network). With fifteen seeds the current values are +0.309, +0.164 and −0.001, as [`results.md`](results.md) reports. Their direction is the same.
+This change turned a negative result that could not be interpreted into a positive and significant one. With tones, plasticity made the connectome slightly worse. With songs, on the same five seeds, it improved it by **+0.314** (p = 0.0047), and the connectome with plasticity beat the random network with plasticity by +0.452 (p = 0.0006). The central finding appeared at once. **Plasticity pays off on the biological topology** (+0.314), and much less on the controls (+0.120, not significant, on the degree-preserving control, and −0.016 on the random network). With fifteen seeds the published values are +0.309, +0.164 and −0.001, as [`results.md`](results.md) reports. Their direction is the same. On the 80 seeds of the 2027 revision they are +0.334, +0.226 and +0.023, so the gain of the configuration model is significant after all.
 
 The ceiling check became a **permanent metric**. Every run now reports `input_accuracy` next to the accuracy of the network.
 
@@ -116,7 +116,7 @@ The axis of difficulty became the **integration window**, the length of the resp
 
 The 32 channels of the filterbank were assigned to the input neurons in order of their FlyWire identifier (`root_id`), a statistical proxy with no anatomical basis. Once phase 02 recovered the JO-A and JO-B subtypes, the mapping was anchored to anatomy, with JO-B on the low channels and JO-A on the high ones. Four mappings now run as comparable conditions. Besides the anchored one there is its inverse, the earlier proxy and a random assignment.
 
-The control rules out a lucky assignment. With all four mappings the connectome with plasticity stays between 0.880 and 0.920. It also showed something we had not expected to see so clearly. In the interval task tonotopic anchoring **does not help**, which makes sense because the five songs share the carrier and there is no frequency axis to exploit. We kept the anchored mapping anyway, because it is the **conservative** choice: the connectome reaches its advantage from the least favorable of the four mappings.
+The control rules out a lucky assignment. With all four mappings the connectome with plasticity stays between 0.880 and 0.920. It also showed something we had not expected to see so clearly. In the interval task tonotopic anchoring **does not help**, which makes sense because the five songs share the carrier and there is no frequency axis to exploit. We kept the anchored mapping anyway, because it is the **conservative** choice. The connectome reaches its advantage from the least favorable of the four mappings.
 
 ---
 
@@ -138,7 +138,7 @@ The cause is neither the topology nor plasticity but the **scale of the problem*
 
 The one advantage we found is silence, and it rests on an assumption. If silence produces no input spikes, the spiking network fires nothing and costs nothing, while a conventional network runs a full inference in every window. In an always-on setting the spiking network is cheaper below a duty cycle of 13.06 % in its sparsest regime, and below 0.22 % in its most accurate one.
 
-**What this means for the project.** The claim of energy efficiency over conventional networks **cannot be made**. It lies outside the declared scope, which compares the spiking networks with one another, and there the connectome needs 4.0 times fewer spikes per correct answer than the random network.
+**What this means for the project.** The claim of energy efficiency over conventional networks **cannot be made**. It lies outside the declared scope, which compares the spiking networks with one another, and there the connectome needed 4.0 times fewer spikes per correct answer than the random network. The revision made the fair comparison, with the configuration model, and it is 26% fewer.
 
 ---
 
@@ -208,7 +208,7 @@ Three scripts run the new experiments. `revision_specs.py` writes every arm of t
 
 Every new option has a default that gives the old behavior. We tested that with `06-deployment/check_backward_compat.py`. The published wirings, channel maps and songs give the same hashes as before the changes. Five published runs, simulated again, come out identical to the stored ones, field by field. Two of them had the new metrics switched on, one with the WTA pool recorded, and still did not move.
 
-Two things came out of these tests. The first is about energy. The published estimate multiplies the spikes by the mean out-degree, 16.19. Counted neuron by neuron, the static connectome (seed 0) needs 62,246 synaptic events per song at 250 ms, not about 52,300. That is 19% more, because the neurons that fire carry more connections than the average neuron. The WTA pool, still missing from that figure, adds more in the plastic arms. The energy frontier will be computed again in a later step of the revision. The second is a check of the new songs. The four-pulse song reproduces the pilot run exactly (static connectome, seed 0, accuracy 0.51). At 250 ms it gives the input layer the same number of spikes for every class, between 1,693 and 1,709, so the spike count no longer names the song.
+Two things came out of these tests. The first is about energy. The published estimate multiplies the spikes by the mean out-degree, 16.19. Counted neuron by neuron, the static connectome (seed 0) needs 62,246 synaptic events per song at 250 ms, not about 52,300. That is 19% more, because the neurons that fire carry more connections than the average neuron. The WTA pool, still missing from that figure, adds more in the plastic arms. The energy frontier will be computed again in a later step of the revision. The second is a check of the new songs. The four-pulse song reproduces the pilot run exactly (static connectome, seed 0, accuracy 0.51). At 250 ms it gives the LIF neurons of the input layer, inside the network, the same number of spikes for every class, between 1,693 and 1,709, so the spike count no longer names the song. These count the spikes of the input neurons, not the expected Poisson spikes that the stimulus check below reports.
 
 ---
 
@@ -216,13 +216,13 @@ Two things came out of these tests. The first is about energy. The published est
 
 E3 asks whether the networks read the interval between pulses. Before any network ran, [`e3_stimulus_check.py`](e3_stimulus_check.py) checked the songs alone, on the 80 confirmatory seeds and with the same training and test songs the networks will hear. The five checks and their limits come from the preregistration.
 
-The published songs show the problem that started E3. Their peak rate grows from 117 Hz at 25 ms to 288 Hz at 65 ms. Within the first 250 ms the classes also get different numbers of input spikes (from 1,195 to 1,321), because the mean rate is fixed over the whole 500 ms and not over the window the readout uses. A readout that sees only the total input count already scores 0.440. That is double chance, and a stronger cue than the 0.223 we published as the ceiling.
+The published songs show the problem that started E3. Their peak rate grows from 117 Hz at 25 ms to 288 Hz at 65 ms, averaged over the jittered songs of seeds 15 to 94 (115.8 and 285.3 Hz for the songs without jitter). Within the first 250 ms the classes also get different numbers of input spikes (from 1,195 to 1,321), because the mean rate is fixed over the whole 500 ms and not over the window the readout uses. A readout that sees only the total input count already scores 0.440. That is double chance, and a stronger cue than the 0.223 we published as the ceiling.
 
 The songs with one pulse strength and full-length trains are worse. A fast song brings more pulses, and the total count alone names the class 98% of the time. We do not use them.
 
-The two new tasks passed every check. In `interval4` (four pulses, read at 250 ms) the five classes get 904 to 908 expected input spikes and exactly the same peak rate. The slowest song ends at 221 ms. The readout on the 123 input neurons scores 0.203, and the total count 0.199, both at chance. In `interval_rand` (3 to 7 pulses, read at 500 ms) the figures are 1,260 to 1,265 spikes, an end at 416 ms, and 0.204 and 0.199. A readout that sees the input in 25 time bins still names every song, so the interval is there for a network that can use timing.
+The two new tasks passed every check. In `interval4` (four pulses, read at 250 ms) the five classes get 904 to 908 expected Poisson input spikes and exactly the same peak rate. The slowest song ends at 221 ms. The readout on the 123 input neurons scores 0.203, and the total count 0.199, both at chance. In `interval_rand` (3 to 7 pulses, read at 500 ms) the figures are 1,260 to 1,265 spikes, an end at 416 ms, and 0.204 and 0.199. A readout that sees the input in 25 time bins still names every song, so the interval is there for a network that can use timing.
 
-The check also turned up a detail of the encoder. `audio.envelope()` takes the Hilbert transform with the FFT, which treats each 500 ms sound as if it repeated. The onset of the first pulse therefore leaks into the last 4.6 ms of every sound, at up to 91% of the peak. It is the same in all classes, since every song starts with a pulse at time zero and the songs of one repetition share its jitter. It also lies outside the 250 ms window. We noted it as a deviation in the preregistration, because check 3 had to learn to ignore it. We found it on pilot seeds, before the confirmatory run.
+The check also turned up a detail of the encoder. `audio.envelope()` takes the Hilbert transform with the FFT, which treats each 500 ms sound as if it repeated. The onset of the first pulse therefore leaks into the last 4.5 ms or so of every sound, at up to 91% of the peak. It is the same in all classes, since every song starts with a pulse at time zero and the songs of one repetition share its jitter. It also lies outside the 250 ms window. We noted it as a deviation in the preregistration, because check 3 had to learn to ignore it. We found it on pilot seeds, before the confirmatory run.
 
 ![The songs of E3](../docs/figures/04-revision-interval-stimuli.png)
 
@@ -241,7 +241,7 @@ The ten arms were calibrated first (see the [phase 03 log](../03-data-preparatio
 
 The tuning held a surprise. The connectome with STDP + WTA did best at the lowest multiplier, 0.5, and its accuracy fell steadily as the gain rose, from 0.705 to 0.402. The configuration model with STDP + WTA peaked at 0.75 (0.736) and moved much less. So the gain that brings the connectome to 10 Hz, 30.0 nA, is far from its best. At that gain its input layer fires at 37.8 Hz, against 23.8 Hz in the configuration model. One likely reason is the weak connections that leave its input layer (see the revision entry above). They force a high gain, and the input then drives the learning rule too hard. Experiment E1 will test the weights directly.
 
-Since the best gain sat at the edge of the grid, we added an exploratory run after the confirmatory one. `e3_tuning_low` tried the two STDP arms at 0.25 and 0.375 times their gain, on the tuning seeds only. The connectome kept improving down to 0.25 (0.763) and fell below it (0.709 at 0.1875, 0.653 at 0.125). The configuration model was already falling (0.534 at 0.375, 0.436 at 0.25). Following a rule we wrote down first, the connectome then ran at 0.25 on seeds 15 to 94 (`e3_low_check`, 80 runs). There it scored 0.696. That is no better than at 0.5, and still behind the configuration model. Both steps are recorded as deviations in the preregistration and do not enter the verdict.
+Since the best gain sat at the edge of the grid, we added an exploratory run after the confirmatory one. `e3_tuning_low` tried the two STDP arms at 0.25 and 0.375 times their gain, and then the connectome alone at 0.1875 and 0.125, on the tuning seeds only (60 runs). The connectome kept improving down to 0.25 (0.763) and fell below it (0.709 at 0.1875, 0.653 at 0.125). The configuration model was already falling (0.534 at 0.375, 0.436 at 0.25). Following a rule we wrote down first, the connectome then ran at 0.25 on seeds 15 to 94 (`e3_low_check`, 80 runs). There it scored 0.696. That is no better than at 0.5, and still behind the configuration model. Both steps are recorded as deviations in the preregistration and do not enter the verdict.
 
 The analysis is in phase 05, in [`02-revision-analysis.ipynb`](../05-evaluation/02-revision-analysis.ipynb) and Section 13 of its [results](../05-evaluation/results.md). In short, the connectome loses its lead. With the gains for 10 Hz the configuration model wins by about 0.21 on both sets of songs. With the best gain of each, the two are equivalent. Every network still scores well above its own input.
 
@@ -267,7 +267,7 @@ Those stops left a small mark in the outputs. Before each restart we stored the 
 
 The matched optimization ran the connectome and the configuration model, static and with STDP + WTA, at 0.25 to 2 times their gain for 10 Hz, on the tuning seeds 100 to 109. Three arms did best at 2, the top of the grid. By the rule of the preregistration we added 3 for those three, in [`revision_specs.py`](revision_specs.py), and committed it before running. The two static arms then did best at 3, so they got 4, the last point the rule allows. Neither improved at 4. In all, 330 tuning runs in about an hour. `--select-best` then picked 3 for both static arms, 0.75 for the connectome with STDP + WTA and 2 for the configuration model with STDP + WTA. The four winners made 320 runs on seeds 15 to 94, in 70 minutes.
 
-The input-only ceiling had to follow every new gain. [`input_ceiling_runner.py`](input_ceiling_runner.py) takes them from the operating-point file, so we ran it twice. The first time covered the nine new calibrated gains, 665 runs in about 90 minutes. The second covered the four best gains, 380 runs. No run used uncommitted code.
+The input-only ceiling had to follow every new gain. [`input_ceiling_runner.py`](input_ceiling_runner.py) takes them from the operating-point file, so we ran it twice. The first time covered the seven distinct gains of the nine new calibrations, 665 runs in about 90 minutes. Two of the nine share a gain with another arm. The second covered the four best gains, 380 runs. No run used uncommitted code.
 
 The analysis is in Part 3 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.3 of the [phase 05 results](../05-evaluation/results.md#133-wiring-weights-wta-and-stdp-one-at-a-time-e1).
 
@@ -277,7 +277,7 @@ The analysis is in Part 3 of the [revision notebook](../05-evaluation/02-revisio
 
 E4 gives each input neuron a random channel, drawn anew for each seed, and runs the connectome and the configuration model, static and with STDP + WTA. Its rules went into the preregistration first. Before the runs, `check_backward_compat.py` passed in full. The four calibrations converged between 9.94 and 10.35 Hz (see the [phase 03 log](../03-data-preparation/research-log.md)). The 320 runs on seeds 15 to 94 took about 70 minutes on four processes, with one pause to let the machine cool.
 
-One detail of the ceiling runner. It takes its gains from the arms with the published mapping only, so it did not pick up the gains of E4 by itself. Three of the four were already there, 5.711 and 15.062 nA. We ran the fourth, 7.581 nA for the static connectome, with `--gains`. The ceiling uses the published mapping, which is fine here. A random mapping only changes which input neuron gets which channel, and the readout of the input layer alone treats every neuron the same way.
+One detail of the ceiling runner. It takes its gains from the arms with the published mapping only, so it did not pick up the gains of E4 by itself. Three of the four were already there, 5.711 nA for the static configuration model and 15.062 nA for both arms with STDP + WTA. We ran the fourth, 7.581 nA for the static connectome, with `--gains`. The ceiling uses the published mapping, which is fine here. A random mapping only changes which input neuron gets which channel, and the readout of the input layer alone treats every neuron the same way.
 
 No run used uncommitted code. The analysis is in Part 4 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.4 of the [phase 05 results](../05-evaluation/results.md#134-a-random-channel-mapping-e4).
 
@@ -300,6 +300,14 @@ The first repeats the energy sweep of Section 11 with an exact count of the syna
 The second measures the structure of the controls over many realizations. [`control_structure_stats.py`](control_structure_stats.py) needs no simulation. It took half a minute for the 240 graphs of seeds 15 to 94.
 
 The results are in Section 11 of [`results.md`](results.md), in Part 6 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb) and in Section 13.6 of the [phase 05 results](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5).
+
+---
+
+## Notes for the revision in the notebooks (21 December 2026)
+
+The four notebooks of this phase still read as they did in October, and none of them said that the revision had changed some of their claims. We added dated notes, the same ones that [`results.md`](results.md) carries, without running anything again. The notebook of the encoding now says that a slow song also has stronger pulses, that inside 250 ms the classes get different numbers of input spikes, and that the ceiling measured like the networks is 0.350 to 0.453. The notebooks of the controls and of the static connectome note the weights that the controls redraw, the cause of the double gain, the significant gain of the configuration model on more seeds and the random mapping of E4. The notebook with STDP gained a note after its conclusions that says which of the four held. Where a sentence of the notebooks or of a printed line used a colon to introduce an explanation, we split it in two. The printed numbers are the ones the notebooks gave when they ran.
+
+The same pass corrected this log and `results.md` where they still stated published values as current, and it marked [`energy_frontier.py`](energy_frontier.py) as the published estimate that [`energy_frontier_exact.py`](energy_frontier_exact.py) replaces. The open questions below gained one, what the connectome reads better in the published songs.
 
 ---
 
@@ -338,7 +346,8 @@ The results are in Section 11 of [`results.md`](results.md), in Part 6 of the [r
 - **The readout is linear.** A non-linear decoder could extract structure that logistic regression misses, and not necessarily to the same degree in every topology.
 - **Five intervals, one carrier.** The result should be checked with other carriers and with recorded natural songs.
 - **No synaptic delays.** In a temporal task, delays proportional to anatomical distance would give the spatial structure of the connectome an extra dynamic consequence.
-- **Why does the connectome need so little gain in E3?** With STDP it does best at a quarter to a half of the gain that brings it to 10 Hz. The weak connections that leave its input layer are one candidate. E1 shows the same pattern on the published songs. There the connectome with STDP does best at 0.75 times its gain, and the configuration model at twice its own. E1 did not tune the connectome with shuffled weights, so the question stays open.
+- **What does the connectome read better in the published songs?** Most likely how much input arrives, since the lead is gone when only the interval differs. No experiment has tested that directly.
+- **Why does the connectome need so little gain in E3?** With STDP it does best at a quarter to a half of the gain that brings it to 10 Hz. The real weights on the real wiring are one candidate, since neither the wiring nor the weights alone ask for the high gain that brings it to 10 Hz. E1 shows the same pattern on the published songs. There the connectome with STDP does best at 0.75 times its gain, and the configuration model at twice its own. E1 did not tune the connectome with shuffled weights, so the question stays open.
 
 ---
 

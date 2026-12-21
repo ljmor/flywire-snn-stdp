@@ -12,6 +12,7 @@ import {
   SERIES_ORDER,
   SERIES,
   WINDOWS_MS,
+  N_SEEDS,
 } from '../data/constants'
 import type { ModelName, Bundle } from '../data/types'
 import {
@@ -367,7 +368,7 @@ function NetworkPanel({
           />
           <p className="panel-micro">
             top band: the 123 input neurons, which receive the same input
-            in the three networks
+            spikes in the three networks
           </p>
         </div>
 
@@ -474,10 +475,10 @@ function Scoreboard({ bundle, ipiClass }: { bundle: Bundle; ipiClass: number }) 
         </table>
       </div>
       <Note>
-        One simulation run, with one seed: one presentation per song, with the
+        One simulation run, with one seed, and one presentation per song, with the
         weights learned (where the network learns) and then frozen.
-        The figures with statistics (15 independent seeds in the arms that learn,
-        5 in the static ones) are further down, in “The numbers”.
+        The figures with statistics ({N_SEEDS} preregistered seeds per network, 15
+        to 94) are further down, in “The numbers”.
       </Note>
     </div>
   )
@@ -513,9 +514,10 @@ export function Lab({
       lead={
         <>
           Pick a song and press Listen. The three networks receive exactly the
-          same input, neuron by neuron. All that differs between them is how
-          they are wired and whether they are allowed to learn (STDP plus
-          winner-take-all inhibition).
+          same input spikes, neuron by neuron. They differ in how they are
+          wired, in the weight each connection gets, in the input gain that
+          brings each of them to 10 Hz, and in whether they are allowed to learn
+          (STDP plus winner-take-all inhibition).
         </>
       }
       wide
@@ -555,7 +557,7 @@ export function Lab({
                 to play)
               </>
             )}
-            . Below is the artificial ear: 32 filters between 80 and 380 Hz, a
+            . Below is the artificial ear, with 32 filters between 80 and 380 Hz, a
             range we chose so that it covers the carrier of the song pulses.
           </p>
 

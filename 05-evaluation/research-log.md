@@ -2,7 +2,7 @@
 
 Evaluation: the final comparison of the three wirings.
 
-This log follows the phase in chronological order. It records how the evaluation took shape, what we found when we checked it again and what we changed. The current results are in [`results.md`](results.md), and the code is in the notebook [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb).
+This log follows the phase in chronological order. It records how the evaluation took shape, what we found when we checked it again and what we changed. The current results are in [`results.md`](results.md), and the code is in the notebooks [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), for the published evaluation, and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb), for the revision of 2027.
 
 A few terms first. The project compares **spiking neural networks** (SNNs), networks whose neurons communicate with brief electrical events called **spikes**. One is wired like the auditory circuit of Johnston's organ (JO), the fly's ear, taken from the FlyWire **connectome** (Dorkenwald et al., 2024). The other two are random controls of the same size. An **Erdős–Rényi** graph keeps only the number of connections, and a **configuration model** also keeps how many connections enter and leave each neuron. Each wiring runs with fixed weights (static) and with **spike-timing-dependent plasticity** (STDP), a local learning rule, and each of these six combinations is an experimental **arm**. A **seed** fixes the random generators so that a run can be repeated. A linear **readout** names one of five songs from the spike counts of the network, so the **chance level** of the task is 0.200. Two arms are compared seed by seed with a **paired t-test**. Its **p-value** is the probability of a difference at least this large if there were none. The size of a difference is given by **Cohen's d**, the difference in units of standard deviation. The **input-only ceiling** is the accuracy of the same readout on the input layer alone, and the **operating point** is the common firing rate of 10 Hz at which every network starts. The **integration window** is how much of the response the readout counts, and the **difficulty gradient** compares the songs two at a time. **Selectivity** and **coverage** describe how concentrated the response is, and the mean weight change |Δw| and the **drift** say how much the weights moved and whether they settled.
 
@@ -160,7 +160,7 @@ The tests are in `snnlib/stats.py`. `06-deployment/check_stats.py` compares each
 
 The verdict is E3-NO. With songs that differ only in the interval, the connectome with STDP has no advantage over the configuration model. At the gains for 10 Hz it is 0.21 behind with both sets of songs (Holm p below 10⁻²¹). At the best gain of each wiring the two are equivalent, −0.019, with a 90% CI from −0.048 to +0.009. Every network still scores well above its own input-only ceiling, so the verdict does not come from a task the networks cannot do.
 
-Two details deserve a note. The rank test of H3.2 gives p = 0.02 in favor of the configuration model, although the t-test does not. And the best gain of the connectome with STDP lay at the edge of the tuning grid. So we went below the grid, as an exploratory step whose rule we fixed first. On the tuning seeds the connectome peaked at 0.25 times its gain. On the confirmatory seeds that gain gave 0.696, still 0.029 behind the configuration model. A lower gain does not change the verdict.
+Two details deserve a note. The rank test of H3.2 gives p = 0.02 in favor of the configuration model, although the t-test does not. And the best gain of the connectome with STDP lay at the edge of the tuning grid. So we went below the grid, as an exploratory step whose rule we fixed first. On the tuning seeds the connectome peaked at 0.25 times its gain. On the confirmatory seeds that gain gave 0.697, still 0.029 behind the configuration model. A lower gain does not change the verdict.
 
 The connectome does keep one edge, and it is about cost. At its best gains it needs 7,188 spikes per correct answer against 10,549 for the configuration model, and 5,579 at the lower gain. Spikes per correct answer were a secondary measure in the preregistration.
 
@@ -198,7 +198,7 @@ Part 3 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers E1, 
 
 Four of the six preregistered tests went the way the rules call clear. The lead of the connectome with STDP + WTA over the configuration model replicates on seeds 15 to 94, at +0.081 instead of the published +0.107. It holds against the configuration model with the real weights too, at +0.067. And it does not come from the weights. The connectome with shuffled weights is equivalent to the connectome, +0.004 with a 90% CI from −0.009 to +0.017. So the wiring adds something beyond the degrees and the weights.
 
-The fifth test changed our reading of the published work. STDP helps the configuration model as well, by 0.253 against its WTA-only arm. With five static seeds that gain had not been significant, and we had written that plasticity pays off only on the biological wiring. That sentence is gone from the README and from Sections 4, 12 and 13 of [`results.md`](results.md).
+The fifth test changed our reading of the published work. STDP helps the configuration model as well, by 0.253 against its WTA-only arm. With five static seeds that gain had not been significant, and we had written that plasticity pays off only on the biological wiring. The README no longer says it, and Sections 4 and 12 of [`results.md`](results.md) keep it with a dated note.
 
 The sixth test fell between the two outcomes we had planned for. STDP adds 0.045 more to the connectome than to the configuration model. That is significant after Holm (p = 0.0056), but below the 0.05 we required before calling the wiring the substrate of learning, and the TOST cannot call it equivalent to zero. So the claim cannot be made, and it cannot be ruled out. The published interaction, measured against the static arms, is larger, +0.109. About 0.06 of it is the WTA pool, which helps the connectome and hurts the configuration model even without STDP.
 
@@ -222,7 +222,7 @@ Part 4 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers E4. 
 
 The lead of the connectome with STDP + WTA survives a random mapping, at +0.073 against +0.081 with the published one. The two are equivalent (TOST p = 0.001). So the lead does not depend on which input neuron hears which channel.
 
-The surprise was without learning. With a random mapping the static connectome beats the static configuration model by 0.097 (Holm p = 1.8 × 10⁻¹⁴). The random mapping lifts the static connectome by 0.134 and barely moves the control. With the published mapping the static connectome had been 0.028 behind. So the published finding that the wiring helps only when the network learns came from the mapping we chose. With a random mapping STDP adds as much to the configuration model as to the connectome, and the published interaction is gone (−0.024, p = 0.098).
+The surprise was without learning. With a random mapping the static connectome beats the static configuration model by 0.097 (Holm p = 1.8 × 10⁻¹⁴). The random mapping lifts the static connectome by 0.134 and barely moves the control. With the published mapping the static connectome had been 0.028 behind. So the published finding that the wiring helps only when the network learns came from the mapping we chose. With a random mapping STDP + WTA adds as much to the configuration model as to the connectome, measured against the static arms, and the published interaction is gone (−0.024, p = 0.098). E4 had no arms with the pool alone, so it says nothing about the extra 0.045 of STDP alone.
 
 This changes the account that E1 had left us with. On the published songs the real wiring helps with and without learning. What it does not do is help learning more than it helps a static network. The sentence "without learning the real wiring gives no advantage" now carries "with the published mapping" in Section 13.3, in the README and in the phase 04 report.
 
@@ -256,13 +256,27 @@ With the experiments done, we turn to four published measures that the review fo
 
 ## Corrections to the published measures: the analysis (21 December 2026)
 
-Part 6 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers the four corrections, and Section 13.6 of [`results.md`](results.md) reports them.
+Part 6 of [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb) covers the corrections, and Section 13.6 of [`results.md`](results.md) reports them.
 
 The energy gap grew the most. Counted exactly, the connectome with STDP + WTA spends 956,543 synaptic events per song instead of 184,859, two thirds of them in the WTA pool, so a linear classifier now does the task for 2,384 times less energy, not 461. Our conclusion of no energy advantage only gets stronger. The rates of the two populations showed that the static connectome is read from its quietest population, 5.4 Hz at calibration against 7.3 Hz in the configuration model, and that after learning about 66 neurons respond at about 278 Hz each. The structure of the controls over 80 realizations matched what seed 0 had shown.
 
 The statistics on the same seeds held one surprise. With every static arm now run on all fifteen published seeds, plasticity helps the configuration model significantly there too, by 0.196. So the published sentence that it pays off only on the biological wiring rested on five static seeds, not on the wiring. Against the configuration model, the connectome needs 26% fewer spikes per correct answer, the number that replaces "four times fewer" in the abstract.
 
-With this the revision is complete. We added Section 14 to `results.md` with the conclusions that hold now, renamed Section 12 to mark it as the published one, and rewrote the limitations and the parts of the next steps that the revision had made stale. The next steps had one wrong number of their own. The Erdős–Rényi graph with STDP + WTA ends 0.352 below the configuration model on the published songs, not 0.325.
+With this the revision is complete. We added Section 14 to `results.md` with the conclusions that hold now, renamed Section 12 to mark it as the published one, and rewrote the limitations and the parts of the next steps that the revision had made stale. The next steps had one wrong number of their own. The Erdős–Rényi graph with STDP + WTA ends 0.353 below the configuration model on the published songs, not 0.325.
+
+---
+
+## A coherence pass before version 1.1.0 (21 December 2026)
+
+Before the release we read the whole repository against the conclusions of Section 14, with four independent read-throughs, one for phases 01 to 03, one for phase 04, one for this phase and one for the rest. Most findings were wording, and no measured value changed.
+
+- **STDP against STDP + WTA.** E4's −0.024 and the +0.103 of the random graph with one sign per neuron compare STDP + WTA with the static arms. H1.4 compares STDP with the WTA pool alone. Several sentences read the first as if it settled the second. They now say which contrast they mean, and the analysis of E4 notes that it had no arms with the pool alone.
+- **Rounding.** Means that fall exactly halfway are now rounded up everywhere. Four values moved by 0.001, to 0.037 (the WTA pool alone on the connectome), 0.191 (the random graph with one sign per neuron above its ceiling), 0.353 (the gap between the configuration model and the Erdős–Rényi graph with STDP + WTA) and 0.697 (the connectome at a quarter of its gain). Two other values were wrong. The readout of the static connectome at test is 5.2 Hz, not 5.3, and the cost of the static connectome changes by 1.05 to 1.48 times across gains, not 1.1 to 1.5.
+- **Traceability.** The tables of the [revision notebook](02-revision-analysis.ipynb) now print small p-values in scientific notation instead of 0.0000. They also print the bootstrap interval and the range left when one seed is dropped, which the preregistration promised for every confirmatory test. Both agree with the t-tests except for H2.6. Its bootstrap interval just misses zero while the t-test does not, and the decision stays with the t-test, as a dated note in the preregistration explains. The notebook also prints a few numbers that `results.md` quoted and no output showed.
+- **The published notebook.** [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb) keeps its numbers and now carries dated notes where Section 14 changed its reading.
+- **Results.** The random graph with one sign per neuron carries the caveat of its wider input reach wherever its gain is read. The next steps now state what experiment E3 predicts for bearing faults, use the methods of the revision and make the WTA pool, which spends two thirds of the events, a target of the work on energy.
+
+The web demo had already moved to the 80 seeds in the commit that followed the analysis. This pass corrected two of its numbers, 0.398 and 0.968, and a few sentences.
 
 ---
 

@@ -10,7 +10,7 @@ A few terms first. A **connectome** is a map of every neuron of a brain and of t
 
 ## Starting point (June–July 2026)
 
-The phase began with the public FlyWire files and a plain aim: isolate the auditory circuit of Johnston's organ and turn it into something we could simulate. A notebook built the subgraph. Next to it sat a separate extraction script, and the notebook's tables were copied by hand into the folder that the later phases read.
+The phase began with the public FlyWire files and a plain aim, to isolate the auditory circuit of Johnston's organ and turn it into something we could simulate. A notebook built the subgraph. Next to it sat a separate extraction script, and the notebook's tables were copied by hand into the folder that the later phases read.
 
 That first version already produced the subgraph we use today, with 1,239 neurons, 20,059 connections and 269 JO neurons. What changed afterwards was the sign given to part of the connections and the choice of the neurons that receive the stimulus.
 
@@ -95,7 +95,7 @@ We ran two checks. The first looked at how the synaptic weight is spread.
 
 Single-contact connections are 41.5 % of all connections and carry 7.0 % of the contacts, so dropping them removes most of the likely detection noise at very little cost in signal.
 
-The second check rebuilt the subgraph at 1, 3, 5 and 10 contacts, recalibrated each network and ran the whole task (phase 04). Without any threshold the connectome network with learning **gets worse**, 0.727 accuracy against 0.863 at five contacts, although it has 2.7 times more input neurons. At three contacts its advantage over the random control looks larger, mostly because the control drops (0.223 against 0.467 at five) while the connectome rises only a little (0.903). A threshold tuned on the results would produce exactly that pattern. With five contacts, a value fixed before any result, the conclusion holds at every threshold where the controls can be calibrated. The threshold went from an inherited decision to a tested one.
+The second check rebuilt the subgraph at 1, 3, 5 and 10 contacts, recalibrated each network and ran the whole task (phase 04). Without any threshold the connectome network with learning **gets worse**, 0.727 accuracy against 0.863 at five contacts, although it has 2.7 times more input neurons. At three contacts its advantage over the random control looks larger, mostly because the control drops (0.223 against 0.467 at five) while the connectome rises only a little (0.903). A threshold tuned on the results would produce exactly that pattern. With five contacts, a value fixed before any result, the conclusion holds at every threshold where the Erdős–Rényi control can be calibrated. The threshold went from an inherited decision to a tested one.
 
 ---
 
@@ -109,7 +109,7 @@ The **−31.6 %** loss was measured from a base the table does not use. The text
 
 **The cholinergic prior had two counts.** The notebook measured 64 non-cholinergic JO connections, while the extraction reported 757 reassigned ones. They do not contradict each other. The prior is applied before the threshold, on the 71,621 merged connections, and 64 is what remains in the final graph of 20,059. The text now says so before the reader meets the two numbers.
 
-No decision and no measured value changed. The subgraph, regenerated from the raw files, came out identical: 1,239 neurons, 20,059 connections, 269 JO neurons and 123 input neurons.
+No decision and no measured value changed. The subgraph, regenerated from the raw files, came out identical, with 1,239 neurons, 20,059 connections, 269 JO neurons and 123 input neurons.
 
 ---
 
@@ -118,6 +118,12 @@ No decision and no measured value changed. The subgraph, regenerated from the ra
 The table of structure in Section 9 of [`results.md`](results.md) described one realization of each control, the one of seed 0. The 2027 revision measured every realization that its confirmatory analysis used, seeds 15 to 94, with [`control_structure_stats.py`](../04-modeling/control_structure_stats.py) and the same measures as the notebook of this phase. Seed 0 is representative. The configuration model keeps a modularity of 0.1305 ± 0.0021, against 0.1307 for seed 0, and the Erdős–Rényi graph 0.1531 ± 0.0033.
 
 Two other points of Section 9 needed a note. The controls do not share the weights of the connectome connection by connection, since they draw each weight from its polarity. And 1,238 of the 1,239 neurons of the Erdős–Rényi graph send both signs. The note in Section 9 says what the revision did about each.
+
+---
+
+## Notes for the revision (21 December 2026)
+
+Before releasing version 1.1.0 we read this phase again against the final conclusions of the 2027 revision. A few sentences claimed more than the revision supports. The notebook said that the controls share everything with the connectome except who connects to whom, but they also draw every weight anew. It called modularity the structure that phase 04 puts to the test, although no experiment isolates it, and the Erdős–Rényi graphs are more modular than the configuration model and still learn worse. And it described the songs of phase 04 as differing only in their rhythm. Cells 1, 29, 37 and 41 now say what holds, and cell 37 carries a dated note on the random mapping of experiment E4. In cells 16 and 21 two printed sentences were split in two, with no change of content. The same corrections went into [`results.md`](results.md). No number changed.
 
 ---
 

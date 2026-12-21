@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Checks that the revision code leaves every published result untouched.
 
-The 2027 revision adds options to snnlib: new control wirings, new stimuli and
-extra metrics. Each new option has a default that keeps the old behavior. This
+The 2027 revision adds options to snnlib, such as new control wirings, new
+stimuli and extra metrics. Each new option has a default that keeps the old behavior. This
 script tests that promise in two ways.
 
 1. Hashes. We hash the wirings of the three published topologies (seeds 0 to 4),
-   the channel map and the rate maps of the five songs. The reference values in
+   the channel maps and the rate maps of the five songs. The reference values in
    reference_hashes.json were written with the code of commit ad98603, the last
    one before the revision touched snnlib.
 2. Re-runs. We run published experiments again and compare them, number by

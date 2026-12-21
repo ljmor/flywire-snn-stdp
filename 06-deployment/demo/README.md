@@ -14,7 +14,7 @@ Everything that moves on the page comes from real simulated spikes. We did not d
 |---|---|
 | **Hero** | The subgraph of Johnston's organ (1,239 neurons, FlyWire release v783) in 3D, firing in response to a song with a 35 ms interval. Johnston's organ is the hearing organ in the antenna of the fly. |
 | **The song** | What the inter-pulse interval (IPI) is, the five songs of the experiment, and a game of six rounds in which the visitor tries to tell a typical *D. melanogaster* interval (35 ms) from one in the range of *D. simulans* (55 ms). |
-| **The networks** | The real wiring next to a random one, in 3D and as an adjacency matrix, with two properties of each graph: clustering and reciprocal pairs. |
+| **The networks** | The real wiring next to a random one, in 3D and as an adjacency matrix, with two properties of each graph, clustering and reciprocal pairs. |
 | **Live** | The lab. A song plays and three networks hear it at once. The page shows the artificial ear, the three networks in 3D, how well each one follows the rhythm, its spikes as a raster plot (one dot per spike, time against neuron) and its answer as the listening time grows. |
 | **The decision** | The spike counts that the classifier reads, projected onto two dimensions, with one ellipse per song and the path of the song that is playing. |
 | **The numbers** | Accuracy, what learning adds to each wiring, latency, the difficulty gradient, spike efficiency, the paired contrasts and the songs where the lead stops. These are the statistics of the study. |
@@ -134,7 +134,7 @@ The simulations behind the page were run with Brian2 (Stimberg et al., 2019). Th
 - The five songs are a **magnitude**, not categories, so they share an ordinal amber ramp.
 - On the decision map, color never works alone. Each cloud also has its ellipse and a number.
 - In the charts, the arms that do not appear in the lab are drawn in neutral ink and labeled directly, so that they do not use up a series color.
-- The page respects `prefers-reduced-motion`: the automatic rotation and the transitions stop.
+- The page respects `prefers-reduced-motion`. The automatic rotation and the transitions stop.
 - Touch targets are between 38 and 46 px tall. Focus is always visible, there is a link to skip to the lab, tables have headers, and the canvases have text alternatives.
 - The audio **never** starts when the page opens. It starts the first time the interactive zone comes into view and stops when it leaves. The space bar plays and pauses.
 - If the browser blocks autoplay, the simulation keeps running against its own clock and the page says so.
@@ -144,7 +144,7 @@ The simulations behind the page were run with Brian2 (Stimberg et al., 2019). Th
 
 ## Credits and license
 
-Luis Mora and Jean Alvarez · Advisor: Alexandra Cristina Gonzáles Eras · Universidad Técnica Particular de Loja, 2026.
+Luis Javier Mora-Aguilar and Jean Carlo Alvarez-Torres · Advisor: Alexandra Cristina Gonzáles-Eras · Universidad Técnica Particular de Loja, 2026.
 
 The connectome of *Drosophila melanogaster* comes from **FlyWire**, public release **v783** (Dorkenwald et al., 2024; Schlegel et al., 2024). FlyWire was created at Princeton University with support from the US BRAIN Initiative (grants MH117815, MH129268 and U24 NS126935 to Murthy and Seung). Its data are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (FlyWire, n.d.), and so are the files of `public/data/`, which derive from them. Using the FlyWire resource also requires citing the publication behind each part of the data. The connectome was traced in the electron-microscopy volume of Zheng et al. (2018). The synapses were detected with the methods of Buhmann et al. (2021) and Heinrich et al. (2018), and the neurotransmitters were predicted by Eckstein et al. (2024). The cell types come from Matsliah et al. (2024) and Deutsch et al. (2025). The files were downloaded from Codex (Matsliah et al., 2023). The full data notice is in [`data/README.md`](../../data/README.md).
 

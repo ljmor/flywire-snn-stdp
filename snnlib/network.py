@@ -1,15 +1,18 @@
 """Spiking network: three-channel LIF neurons, STDP and sparse WTA on Brian2.
 
-A single function builds and simulates any of the experimental arms, so the
-compared topologies differ ONLY in their wiring.
+A single function builds and simulates any of the experimental arms. The arms
+share every parameter except their topology, which sets who connects to whom
+and how the weights are given out (see graph.py), their plasticity and the
+input gain that brings each of them to the common operating point.
 
 Changes from an earlier version:
   wmax is set to the largest initial excitatory weight, so no connection is
        clipped at the first spike. Before, wmax = 4·mean clipped 230
        connections that carried 16.7 % of the excitatory weight mass, and
        mixed up plasticity with truncation
-  The same constructor builds the arms with and without plasticity for the
-       three topologies, so the design is factorial (topology × plasticity)
+  The same constructor builds the arms with and without plasticity for every
+       topology, so the design is factorial (topology × plasticity). The 2027
+       revision added the mode with the WTA pool and no STDP
   Every arm is actually simulated
 """
 from __future__ import annotations
@@ -23,7 +26,8 @@ prefs.codegen.target = 'cython'
 
 # --- default model parameters (phase 03) ------------------------------------
 # The experiments override w_input and wta_inh with the values that phase 03
-# stores in 03-data-preparation/outputs/operating_point.json.
+# stores in 03-data-preparation/outputs/operating_point.json, and the arms of
+# the 2027 revision with those of operating_point_revision.json.
 P = dict(
     V_rest=-65., V_reset=-65., V_thresh=-52.,   # mV
     tau_m=10., tau_ref=2., R_m=10.,             # ms, ms, MOhm

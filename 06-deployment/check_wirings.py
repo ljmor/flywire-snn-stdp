@@ -5,7 +5,8 @@ For every topology and a few seeds it checks the number of connections of each
 polarity, the degrees, the sign of each neuron's outputs and the weights of the
 excitatory connections that leave the input layer. The last one is the detail
 that the 2027 revision brought up. The connectome gives those connections a
-mean weight of 0.53, and the published controls about 0.96.
+mean weight of 0.53, and the published controls about 0.95 on the seeds 0 to 4
+that this script uses (0.96 on seeds 15 to 94).
 
 It prints one table and exits with code 1 if a property that must hold does not.
 

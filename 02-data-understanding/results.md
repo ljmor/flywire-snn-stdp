@@ -115,7 +115,7 @@ The **E/I ratio**, excitatory connections divided by inhibitory ones, is **0.744
 | **Modularity Q** | **0.3524** | strength of that split into groups (Newman, 2006) |
 | E/I ratio | 0.7443 | excitatory divided by inhibitory connections |
 
-**Modularity carries the most weight.** A value of 0.3524 means that the circuit is organized in blocks densely wired inside and loosely wired between them. Random wiring does not produce that, and Section 9 shows that neither control reproduces it. It is the concrete structure that phase 04 puts to the test. The graph is also a single weakly connected component, so it has no isolated islands.
+**Modularity carries the most weight.** A value of 0.3524 means that the circuit is organized in blocks densely wired inside and loosely wired between them. Random wiring does not produce that, and Section 9 shows that neither control reproduces it. Phase 04 tests the wiring as a whole, and modularity is one feature that the controls lack. The graph is also a single weakly connected component, so it has no isolated islands.
 
 ## 7. The input layer
 
@@ -167,6 +167,8 @@ This segregation supports anchoring the frequency mapping on anatomy. JO-B prefe
 
 Phase 04 checked how much the mapping matters by repeating the experiment with four mappings (anchored, anchored but inverted, `root_id` order and random). The connectome network that learns with spike-timing-dependent plasticity (STDP, a local learning rule) stayed between 0.880 and 0.920 accuracy with all of them, and the anchored mapping was the least favorable of the four. The main results use it for that reason, as the conservative choice.
 
+**Update, December 2026.** The revision ran the configuration model with a random mapping too, on 80 new seeds. Without learning the mapping decides the comparison. With the anchored mapping the static connectome trails the configuration model by 0.028, and with a random one it leads by 0.097. With STDP the lead of the connectome is the same under both mappings, +0.073 with the random one ([Section 13.4 of the phase 05 results](../05-evaluation/results.md#134-a-random-channel-mapping-e4)).
+
 ### The earlier proxy, for reference
 
 Before the cell-type table was available, the mapping relied on the `root_id` order, which keeps some spatial locality from the segmentation. A permutation test with 5,000 random orders measured how similar neighbors are in that order.
@@ -201,7 +203,7 @@ Values from the notebook, with seed 0 for the control wiring and seed 42 for Lou
 **Update, December 2026.** Three points from the 2027 revision.
 
 - **One realization is representative.** Over the 80 realizations that the confirmatory analysis used, seeds 15 to 94, the configuration model has a modularity of 0.1305 ± 0.0021, a clustering of 0.1008 ± 0.0028 and a reciprocity of 0.0414 ± 0.0016, with 9.8 ± 0.9 communities. The Erdős–Rényi graph has 0.1531 ± 0.0033, 0.0259 ± 0.0003 and 0.0131 ± 0.0011. Seed 0 falls within one to three standard deviations of each mean ([`control_structure_stats.py`](../04-modeling/control_structure_stats.py), Section 13.6 of the [phase 05 results](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5)).
-- **The weights do not travel with the connections.** The controls draw every weight at random from the weights of its polarity, so the sentence above, that only the pattern of connections differs, is not exact. The revision added the connectome with its weights drawn that way and the configuration model with the real weights of each sending neuron. The weights do not explain the results (Section 13.3 of the phase 05 results).
+- **The weights do not travel with the connections.** The controls draw every weight at random from the weights of its polarity, so the sentence above, that only the pattern of connections differs, is not exact. The revision added the connectome with its weights drawn that way and the configuration model with the real weights of each sending neuron. The weights do not explain the lead of the connectome with STDP, although the real weights lower the accuracy of the static networks and save spikes (Sections 13.3 and 13.6 of the phase 05 results).
 - **The Erdős–Rényi graph mixes signs.** Its connections of each polarity leave from any neuron, so 1,238 of its 1,239 neurons send both excitatory and inhibitory connections, which real neurons do not do. The revision added a random graph in which every neuron keeps its sign (Section 13.5 of the phase 05 results).
 
 ![Structure of the three topologies](../docs/figures/02-control-topologies-structure.png)
@@ -236,9 +238,9 @@ The tail is long. The strongest connection has about 35 times the contacts of th
 
 1. **Provenance is verified.** The neuron and synapse counts agree with the published v783 connectome.
 2. **The circuit is a subgraph of 1,239 neurons and 20,059 connections**, with 338,013 synaptic contacts and 269 JO neurons. Only **123 of those JO neurons can pass the stimulus on**, and that number shapes the whole later design.
-3. **The contact threshold has a measured and uneven cost.** It removes 124 of the 393 annotated JO neurons (31.6 %; 30.8 % of the 389 with any connection). The left side loses more than twice as much as the right. Phase 04 shows that removing the threshold makes the task worse, and that the advantage of the connectome holds at every threshold where the controls can be calibrated.
+3. **The contact threshold has a measured and uneven cost.** It removes 124 of the 393 annotated JO neurons (31.6 %; 30.8 % of the 389 with any connection). The left side loses more than twice as much as the right. Phase 04 shows that removing the threshold makes the task worse, and that the advantage of the connectome over the Erdős–Rényi graph holds at every threshold where that graph can be calibrated (three seeds, no statistical test).
 4. **Inhibition dominates** (E/I ratio 0.7443), and modulatory connections are marginal (0.5 %) once the transmitter is estimated per neuron.
-5. **The biological topology is clearly modular** (Q = 0.3524), and neither control reproduces it, not even the one that keeps the degree sequence. This is the property whose usefulness phase 04 tests.
+5. **The biological topology is clearly modular** (Q = 0.3524), and neither control reproduces it, not even the one that keeps the degree sequence. Phase 04 tests the wiring as a whole, and no experiment isolates modularity.
 6. **The frequency mapping is anchored on anatomy.** JO-A and JO-B are typed for all 393 neurons and project to different targets (4.84 times more similar within than between subtypes).
 
 ## Limitations
@@ -247,7 +249,7 @@ The tail is long. The strongest connection has about 35 times the contacts of th
 - **JO-A covers a narrow range and is strongly lateralized**, with 36 input neurons against 87 for JO-B, and 29 on the right against 7 on the left.
 - **Left–right imbalance.** The right side contributes twice as many input neurons as the left (82 against 41), and we cannot tell whether the cause is technical or biological.
 - **Both hemispheres form one input layer.** Both antennae receive the same sound, and we do not model differences between the two ears. Restricting the analysis to one hemisphere would be a useful control.
-- **The structure of the controls comes from one realization.** Their metrics in Section 9 use one wiring of each control (seed 0) and one Louvain seed.
+- **The table of Section 9 uses one realization of each control** (seed 0). The revision measured the 80 realizations of its confirmatory analysis and found seed 0 representative. Louvain still uses one seed of its own (42).
 - **The neurotransmitter is a prediction.** A mean purity of 0.866 means that, on average, about 13 % of the synapses of a neuron carry a label other than the winner. Electrical synapses are absent from the data.
 - **Synapse detection is imperfect.** The threshold of five contacts reduces spurious connections but cannot remove them all. The newer synapse detection of FlyWire also improves least for JO neurons (Yu et al., 2025). This repository uses the original synapse table of release v783.
 

@@ -63,7 +63,7 @@ def tune_w_input(C, topology, stdp, wta, target_hz, seeds=(0, 1, 2),
     stable. Each step averages several seeds, so the calibration does not
     depend on one particular realization.
 
-    Added in 2027, all off by default: `stimulus`, `window_ms` and `map_mode`
+    Added in 2027, all off by default. `stimulus`, `window_ms` and `map_mode`
     go to mean_rate(). If the target is out of reach at `hi` and `retry_hi` is
     given, the search starts again with that upper bound.
     """
