@@ -284,6 +284,8 @@ The web demo had already moved to the 80 seeds in the commit that followed the a
 
 Zenodo did not archive version 1.1.0. Its GitHub integration answered the release with a server error, and the most likely cause is the citation file, which now lists two licenses, MIT for the code and CC BY-NC 4.0 for the data. Zenodo reads a `.zenodo.json` before the citation file, so we added one with the same metadata and the MIT license, and kept both licenses in `CITATION.cff` for GitHub. The tag v1.1.0 stays as it was published. Version 1.1.1 also carries the corrections we found while preparing the article, among them two means that fall exactly halfway, now rounded up like the rest (0.539 and 0.383 in the table of E3).
 
+**22 December 2026.** The ORCID iDs of the two authors were swapped in `README.md`, `CITATION.cff` and `.zenodo.json`, and the Zenodo record of version 1.1.1 took them from there. We checked both iDs in the ORCID registry and swapped them back. Luis Javier Mora-Aguilar is 0009-0004-1318-2306 and Jean Carlo Alvarez-Torres is 0009-0004-9406-639X. The record of version 1.1.1 has to be fixed on Zenodo itself, and the next release will read the corrected files.
+
 ---
 
 ## Where the phase stands

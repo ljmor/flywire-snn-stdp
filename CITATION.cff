@@ -27,11 +27,11 @@ abstract: >-
 authors:
   - family-names: "Mora-Aguilar"
     given-names: "Luis Javier"
-    orcid: "https://orcid.org/0009-0004-9406-639X"
+    orcid: "https://orcid.org/0009-0004-1318-2306"
     affiliation: "Universidad Técnica Particular de Loja"
   - family-names: "Alvarez-Torres"
     given-names: "Jean Carlo"
-    orcid: "https://orcid.org/0009-0004-1318-2306"
+    orcid: "https://orcid.org/0009-0004-9406-639X"
     affiliation: "Universidad Técnica Particular de Loja"
 # MIT for the code; CC BY-NC 4.0 for the FlyWire data and everything derived
 # from them (see README.md, License).

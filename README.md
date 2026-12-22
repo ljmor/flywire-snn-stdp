@@ -306,7 +306,7 @@ Every release is archived in Zenodo except version 1.1.0, whose citation file Ze
 
 ## Authors
 
-Luis Javier Mora-Aguilar ([ORCID 0009-0004-9406-639X](https://orcid.org/0009-0004-9406-639X)) and Jean Carlo Alvarez-Torres ([ORCID 0009-0004-1318-2306](https://orcid.org/0009-0004-1318-2306))\
+Luis Javier Mora-Aguilar ([ORCID 0009-0004-1318-2306](https://orcid.org/0009-0004-1318-2306)) and Jean Carlo Alvarez-Torres ([ORCID 0009-0004-9406-639X](https://orcid.org/0009-0004-9406-639X))\
 Advisor: Alexandra Cristina Gonzáles-Eras\
 Undergraduate thesis project, Computer Science program, Universidad Técnica Particular de Loja (UTPL), Ecuador, 2026
 
