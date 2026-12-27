@@ -2,7 +2,7 @@
 
 We wrote this file before running any of the experiments it describes. Git keeps the date of every version, so the history shows which rules existed before which runs. If we change a rule after a run, the old text stays and a dated note goes under [Deviations](#deviations).
 
-E3 came first. The sections for E2 and E1 were written after E3 and before either of them ran. The section for E4 was written after E1 and before any run of E4, and the one for E5 after E4 and before any run of E5.
+E3 came first. The sections for E2 and E1 were written after E3 and before either of them ran. The section for E4 was written after E1 and before any run of E4, and the one for E5 after E4 and before any run of E5. The section on the second round of the review was written on 27 December 2026, before its only new run.
 
 ---
 
@@ -33,6 +33,8 @@ Before any run, `06-deployment/check_backward_compat.py` must pass. It rebuilds 
 | Pilots | 0 to 9 for the interval-only songs; 0 to 4 for the WTA-only and shuffled-weight arms | already seen during the review, so they enter no confirmatory test |
 | Confirmatory | 15 to 94 (80 seeds) | every claim we make |
 | Tuning | 100 to 109 | only to pick the best gain in the matched optimization |
+
+*Note added on 27 December 2026.* Seeds 15 to 44 were not new to everyone. The C version of the model had already run them with the published songs. See [the second round of the review](#r1-seeds-15-to-44-were-not-new-to-everyone) and the last deviation.
 
 Why 80 seeds? The paired differences we have seen so far spread with a standard deviation of 0.12 to 0.18. With 30 seeds, the chance of showing that a difference lies within ±0.05 would be 0.03 to 0.44. With 80 it is 0.60 to 0.96. For the one-sided version, which is the one we need before writing that a network has no advantage, 80 seeds give 0.79 to 0.98. They also detect a paired effect of dz = 0.37 with a power of 0.9.
 
@@ -391,6 +393,69 @@ Both are secondary analyses of E1, with no Holm correction.
 
 ---
 
+## Second round of the review
+
+*Written on 27 December 2026, after the second round of the internal review and before the run of the WTA-only arm of Rd.*
+
+### Why there is a second round
+
+On 26 December 2026 Omar Ruiz-Vivanco read the revised manuscript, the summary we wrote for the directors and the corrected thesis. He also analyzed the stored runs of version 1.1.1 again. He asked for four changes and a few smaller ones. Only one of them needs a new run. The rest are new analyses of runs that already exist, or changes of text.
+
+Before writing this section we checked his numbers against the stored runs, and every one of them came out the same. So the analyses below that use existing runs are not blind, and we say so for each one. The WTA-only arm of Rd has never run, and nobody has seen it.
+
+### R1. Seeds 15 to 44 were not new to everyone
+
+During the first round Omar wrote a version of the model in C. It ran seeds 0 to 44 with the published songs, and it took the songs, the noise and the controls from our own code with the same seeds. Only the simulation of the network was his. Its results per seed were in the package he sent us on 15 December 2026, the day before we wrote the first section of this file. His static runs of the connectome match ours on all 30 seeds from 15 to 44, and those of the configuration model on 27 of them. His plastic runs draw the WTA pool with another generator, so they match ours in distribution and not seed by seed. So seeds 15 to 44 were not unseen, as the table of seeds suggested and the manuscript said. The songs of E3, the random mapping of E4 and the graph Rd were never run on them before.
+
+To show how much this matters, every confirmatory test of E1 to E5, H5.4 included, runs again on seeds 45 to 94 alone. That is 50 seeds, with Holm's correction inside each family as before. Omar computed four of these tests (H1.1, H1.4, H5.1 and H5.2), and so did we while checking his numbers. The others have not been computed yet.
+
+- **Rule.** A conclusion is robust to the overlap if, on seeds 45 to 94, its estimate keeps its sign and its 95% CI still excludes zero. A test of equivalence has to keep its 90% CI inside ±0.05. If a test fails this, we report it next to the main result and say that the conclusion leans on seeds 15 to 44.
+- The main analysis stays on seeds 15 to 94, as preregistered. Fifty seeds have less power, so this is a check and not a replacement.
+
+### R2. Does STDP itself help the graph with one sign per neuron?
+
+E5 measured what STDP + WTA adds to Rd against its static arm (H5.3, +0.103). That contrast mixes the rule with the WTA pool. E1 solved the same problem for the other wirings with a WTA-only arm, and Rd has none yet. Against those arms, STDP adds 0.298 to the connectome and 0.253 to the configuration model. It takes 0.025 from the Erdős–Rényi graph (p = 0.026, secondary).
+
+- **Arm.** Rd with the WTA pool and without STDP (`original|er_dale|wta|subtype`). It runs at the gain of the STDP arm of Rd, 10.075 nA, the rule of every WTA-only arm, so it needs no calibration. Published songs and mapping, seeds 15 to 94, 80 runs (`e5_wta` in `04-modeling/revision_specs.py`).
+- **Hypothesis H5.4.** Rd with STDP + WTA minus Rd with WTA only, at 250 ms, with the paired t-test of the common rules. It is the only test of its family, so there is no correction. We also run the TOST with ±0.05.
+- **Secondary.**
+  - Rd with WTA only minus Rd static, which is what the pool alone does.
+  - The gain of STDP over the WTA-only arm in the four wirings that have one (R, Rd, F and K), side by side, and the difference between the gains of F and Rd.
+  - Rd with WTA only against its input-only ceiling.
+  - Spikes per correct answer and every window.
+- **Rules.**
+  - If H5.4 is significant and positive, we write that STDP helps Rd, and its gain over the WTA-only arm replaces the +0.103.
+  - If H5.4 is not significant, or is negative, the +0.103 leaves the conclusions. The texts then say how much of the gain of Rd over its static arm comes from the WTA pool. If the TOST shows equivalence, we write that STDP adds nothing to Rd beyond the pool.
+  - Whatever the result, the texts give what STDP adds against the WTA-only arm of each wiring, and no longer against its static arm.
+- **What we expect.** This is a guess, since the arm has never run. The pool alone helps the Erdős–Rényi graph (+0.048) and the connectome (+0.037), and it hurts the configuration model (−0.027). If it helps Rd as much as it helps the Erdős–Rényi graph, about half of the +0.103 is left for STDP.
+
+### R3. A stricter input-only ceiling
+
+The ceiling of E2 is a logistic regression on the 123 input neurons, trained on 100 presentations with C = 1. One feature does better, the total spike count of the input layer. At 250 ms it names 0.44 to 0.55 of the songs, against 0.35 to 0.45 for the regression. So the regression does not get everything that a readout of counts can get from the input. From now on the ceiling of an arm, at each seed and window, is the better of the two readouts. Both are stored for every run of the ceiling (`lif_accuracy_vs_window` and `lif_total_accuracy_vs_window`), so this needs no simulation. Tuning C by cross-validation would need the input counts of every presentation, and those were not stored.
+
+- The six tests of E2 are computed again with this ceiling, with Holm over the six. This is a post hoc analysis, and the preregistered result with the first ceiling stays in the report beside it.
+- Every other arm is compared with this ceiling too, as a secondary analysis.
+- This part is not blind. While checking the review we compared every arm with this ceiling at 250 ms.
+- Every figure that draws the ceiling is drawn again with it.
+
+Both readouts count spikes over the whole window. The songs bring the same mean rate by design, so a longer window can say less about the class, and the ceiling can fall as the window grows. The ceiling is what a readout of counts gets from the input alone. It is not a bound on the information in the input, which a readout that sees the timing of the spikes reads almost perfectly.
+
+### R4 to R6. Three more checks on stored runs
+
+- **R4. Real weights without learning.** K minus Ks and Ft minus F, static, with WTA only and with STDP + WTA, on seeds 15 to 94. Secondary. Omar computed the static contrast of the connectome (−0.061), and so did we.
+- **R5. Spikes per correct answer with the pool.** We count the spikes of the 1239 neurons of the circuit and of the 50 neurons of the WTA pool during the test, and divide by the number of correct answers. The static arms have no pool, so their value does not change. From now on this is the main measure of spike efficiency in the texts, and the count without the pool is reported as secondary. K against F, against Ft and against Ks with STDP + WTA, by paired t-tests, all secondary. Omar computed K against F (7443 against 10,066), and so did we.
+- **R6. Two static arms that fire unevenly.** At calibration the static Ft and the static Rd vary from seed to seed by ±4.3 and ±5.9 Hz. For every contrast that uses one of them, we regress the difference in accuracy of each seed on its difference in firing rate during the test, by least squares. The intercept is the difference expected at equal rates, and we report it with its 95% CI. The contrasts are H5.3, Rd with WTA only minus Rd static, Rd static minus R static, F static minus Rd static, Ft static minus F static and K static minus Ft static. We also give the range of the test rate over the 80 seeds. A contrast stands if its adjusted estimate keeps the sign, and still excludes zero when the raw one did. None of these has been computed yet.
+
+### What changes in the texts, whatever the results
+
+- The ceiling and the spikes per correct answer follow R3 and R5.
+- The ladder of learning in the manuscript and the thesis gives the gain of STDP against the WTA-only arm of each wiring (R2).
+- The abstract says what E3 found at each gain. At the preregistered gains the configuration model won by 0.207, and at the best gain of each network the two were equivalent.
+- Where the texts say that the lead does not come from the weights, they add that this holds for the networks that learn (R4).
+- Tables 3, 5 and 7 of the manuscript get the notes that the review asked for.
+
+---
+
 ## Deviations
 
 **16 December 2026, before any confirmatory run.** We tried the stimulus check of E3 on the pilot seeds 0 to 2, to make sure the script worked. Check 3 failed for a reason that has nothing to do with the pulses.
@@ -415,6 +480,8 @@ This contrast is exploratory, because we chose it after seeing the confirmatory 
 **21 December 2026, before the runs of the corrections.** C2 needs the rates of the input layer and of the readout population at calibration. The arms calibrated in the revision stored them, but the six published arms kept only the rate of the whole circuit. So C2 needs one short run after all. `03-data-preparation/calibrate_revision.py --split-published` measures the two populations of those six arms at their published gains, on seeds 0 to 4, with the same call the published calibration made. The rate of the whole circuit must come out exactly as stored, and no gain changes.
 
 **21 December 2026, after the analyses.** Two points of the rules above need a word. First, the common rules promise a bootstrap interval and the range of the mean when one seed is left out for every test. The notebook had printed the bootstrap only for the corrections and the leave-one-out range never. It now prints both for every confirmatory test of E1 to E5. They agree with the paired t-test in every test but one. In H2.6, the Erdős–Rényi graph with STDP + WTA against its own ceiling, the bootstrap interval runs from +0.001 to +0.050 and just misses zero, while the t-test (p = 0.055) and the Wilcoxon test (p = 0.15) do not reject. The decision rule is the t-test, so the verdict of H2.6 stays. Second, the section on the corrections says that C4 and C5 carry no Holm correction, and then gives the table of C4 one. That table corrects within each set of five contrasts so that a reader can compare it with the confirmatory tables. It remains a secondary analysis.
+
+**27 December 2026, second round of the review.** The table of seeds calls seeds 15 to 94 confirmatory, and the first section says that E3 runs on seeds nobody has looked at. That was true for the songs of E3, the random mapping of E4 and the graph Rd. It was not true for the published songs on seeds 15 to 44. The C version of the model had run them during the first round, with our own code for the songs, the noise and the controls, and its results per seed reached us on 15 December 2026, before this file existed. Its static runs of the connectome are identical to ours on those 30 seeds. We did not change any rule because of this, and the confirmatory analysis stays on seeds 15 to 94. What we add is the check on seeds 45 to 94 described in [R1](#r1-seeds-15-to-44-were-not-new-to-everyone).
 
 ---
 

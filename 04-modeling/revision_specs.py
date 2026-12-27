@@ -105,6 +105,9 @@ EXPERIMENTS = {
     # E4 and E5, added after E1 with their own preregistration
     'e4': _arms('original', [K, F], ['static', 'stdp'], mapping='random'),
     'e5': _arms('original', [RD], ['static', 'stdp']),
+    # Second round of the review (R2 in the preregistration). Rd with the WTA pool
+    # and no STDP, at the gain of its STDP arm, like every other WTA-only arm
+    'e5_wta': _arms('original', [RD], ['wta']),
 }
 
 # Arms that need their own calibration, per experiment.
