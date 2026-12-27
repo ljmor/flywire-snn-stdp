@@ -23,7 +23,7 @@ ceiling drops to 0.223 over a chance level of 0.200 (the mean over the 60 runs
 of the experiment; a single measurement gives 0.250). Two songs with the same
 carrier have the same spectrum (cosine 0.99996).
 
-Two corrections from the 2027 revision. First, the 0.223 counts the Poisson
+Two corrections from the December 2026 revision. First, the 0.223 counts the Poisson
 spikes of the whole 500 ms presentation, before they reach any neuron. The
 networks are read over 250 ms, after their LIF neurons, so that number is not a
 fair yardstick for them. `input_ceiling()` measures the input layer under the
@@ -97,7 +97,7 @@ class Stimuli:
     repetitions of a class shared the same temporal alignment, the readout
     could memorize it and the accuracy would be spurious.
 
-    `stimulus` (added in 2027) is a dict of extra arguments for
+    `stimulus` (added in the revision) is a dict of extra arguments for
     audio.song_rates, such as {'level': 'fixed', 'n_pulses': 4}. None gives the
     published songs.
     """
@@ -177,7 +177,7 @@ def experiment(C, topology='connectome', stdp=False, wta=False, seed=0,
                main_window_ms=250.0, stimulus=None, extended=False):
     """Runs one complete arm and returns all the evaluation metrics.
 
-    Two options were added in 2027. Their defaults give exactly the published
+    Two options were added in the revision. Their defaults give exactly the published
     runs. `stimulus` chooses the songs (see Stimuli). `extended=True` adds the
     measures below, which the revision needs. No published field changes.
 
@@ -340,7 +340,7 @@ def input_ceiling(C, w_input, seed, stimulus=None, windows_ms=None, n_train=20, 
                   n_channels=A.N_CHANNELS, map_mode='subtype', map_seed=0):
     """How much the input layer alone tells, read the way the networks are read.
 
-    Added in 2027. It builds the same training and test songs as experiment(),
+    Added in the December 2026 revision. It builds the same training and test songs as experiment(),
     with the same seeds, and simulates the network with every recurrent weight
     set to zero and no WTA pool. Only the 123 input neurons can then fire. They
     are LIF neurons driven by the input spikes with gain `w_input`, as in the arm

@@ -1,4 +1,4 @@
-"""Structure of the control wirings over many realizations (2027 revision).
+"""Structure of the control wirings over many realizations (December 2026 revision).
 
 The published table of structure (phase 02 results, Section 9) described one
 realization of each control, the one of seed 0. Here we measure every

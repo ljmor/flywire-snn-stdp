@@ -1,4 +1,4 @@
-"""Input-only ceiling of the 2027 revision, read the way the networks are read.
+"""Input-only ceiling of the December 2026 revision, read the way the networks are read.
 
 For each task, input gain and seed it runs evaluation.input_ceiling(): the
 input layer alone, as LIF neurons driven with that gain, read over every

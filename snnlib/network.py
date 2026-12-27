@@ -11,8 +11,8 @@ Changes from an earlier version:
        connections that carried 16.7 % of the excitatory weight mass, and
        mixed up plasticity with truncation
   The same constructor builds the arms with and without plasticity for every
-       topology, so the design is factorial (topology × plasticity). The 2027
-       revision added the mode with the WTA pool and no STDP
+       topology, so the design is factorial (topology × plasticity). The December
+       2026 revision added the mode with the WTA pool and no STDP
   Every arm is actually simulated
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ prefs.codegen.target = 'cython'
 # --- default model parameters (phase 03) ------------------------------------
 # The experiments override w_input and wta_inh with the values that phase 03
 # stores in 03-data-preparation/outputs/operating_point.json, and the arms of
-# the 2027 revision with those of operating_point_revision.json.
+# the December 2026 revision with those of operating_point_revision.json.
 P = dict(
     V_rest=-65., V_reset=-65., V_thresh=-52.,   # mV
     tau_m=10., tau_ref=2., R_m=10.,             # ms, ms, MOhm
@@ -76,7 +76,7 @@ def simulate(C, indices, times, duration_ms, topology='connectome', stdp=False,
     frozen weights). If it is None, the run starts from the initial weights of
     the chosen topology.
 
-    Added in 2027, for the exact count of synaptic events. The result also gives
+    Added in the December 2026 revision, for the exact count of synaptic events. The result also gives
     the out-degree of every neuron in the wiring that was simulated, and the
     out-degree of every neuron of the WTA pool. With `record_wta=True` it also
     returns the spikes of the pool (`wta_t`, `wta_i`). A monitor only reads the

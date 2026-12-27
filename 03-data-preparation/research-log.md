@@ -187,9 +187,15 @@ The two populations differ a lot. The input layer fires at 34 to 56 Hz and the r
 
 ## Notes for the revision (21 December 2026)
 
-Before releasing version 1.1.0 we read this phase again against the final conclusions of the 2027 revision. The notebook still offered the modular organization of the connectome as a likely cause of its double gain. The calibrations of E1 rule that out, because the connectome with shuffled weights needs half the gain. Cells 21 and 23 now leave the cause open, and cell 24 carries the dated note that [`results.md`](results.md) already had. Cell 16 no longer calls the contrast of rates the biological property under test, and cell 21 no longer says that a matched mean rate settles the question of excitability, since the two populations inside that mean differ a lot. In cells 10 and 23 two printed sentences were split in two.
+Before releasing version 1.1.0 we read this phase again against the final conclusions of the December 2026 revision. The notebook still offered the modular organization of the connectome as a likely cause of its double gain. The calibrations of E1 rule that out, because the connectome with shuffled weights needs half the gain. Cells 21 and 23 now leave the cause open, and cell 24 carries the dated note that [`results.md`](results.md) already had. Cell 16 no longer calls the contrast of rates the biological property under test, and cell 21 no longer says that a matched mean rate settles the question of excitability, since the two populations inside that mean differ a lot. In cells 10 and 23 two printed sentences were split in two.
 
 In `results.md` the header now lists the calibration script and the operating points of the revision. The readout of the static Erdős–Rényi graph is 7.1 Hz, not 7.2. The published rates and spike counts are labeled as such, with the values of the 80 new seeds next to them, and the limitation on the 10 Hz target gained a note on the matched optimization. No calibration changed.
+
+---
+
+## The second round of the review (27 December 2026)
+
+The second round of the review added one arm, the random graph with one sign per neuron with the WTA pool alone. It takes the gain of the STDP arm of the same graph, so this phase calibrated nothing new. The texts of the phase now call the revision by its month, December 2026, instead of 2027. The [results](results.md) now quote the spikes per correct answer with the WTA pool counted, 7,443 against 10,066, and keep the counts without it.
 
 ---
 
@@ -199,12 +205,12 @@ In `results.md` the header now lists the calibration script and the operating po
 03-data-preparation/
   01-calibration.ipynb        the five decisions, with sweeps over several seeds
   calibrate.py                matching of the operating point, runnable on its own
-  calibrate_revision.py       the same matching for the arms of the 2027 revision
+  calibrate_revision.py       the same matching for the arms of the December 2026 revision
   results.md                  findings of the phase
   research-log.md             this document
   outputs/
     operating_point.json      calibrated input gains of the six arms
-    operating_point_revision.json   gains of the 2027 revision, published arms included
+    operating_point_revision.json   gains of the December 2026 revision, published arms included
     wta_sweep.csv             sweep of the lateral inhibition
 ```
 

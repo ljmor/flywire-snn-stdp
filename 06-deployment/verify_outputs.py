@@ -6,7 +6,7 @@ read (the operating point and the results of the factorial design) exist, that
 the key numbers of the subgraph match the documented ones, that the notebooks
 ran without errors, and that the phase reports and the figures are in place.
 
-For the 2027 revision it also checks that every experiment holds the number of
+For the December 2026 revision it also checks that every experiment holds the number of
 runs the preregistration asks for, that no run came from uncommitted code, and
 that the 60 published runs, run again inside E1, give the published numbers.
 Exits with code 0 when nothing failed. Warnings do not count as failures.
@@ -76,11 +76,11 @@ for f in ['03-data-preparation/outputs/operating_point.json',
           '04-modeling/outputs/results.json']:
     check_exists(f, 500)
 
-print('\n--- The 2027 revision ---')
+print('\n--- The December 2026 revision ---')
 REV = ROOT / '04-modeling' / 'outputs' / 'revision'
 EXPECTED_RUNS = {'e3_main': 640, 'e3_tuning': 200, 'e3_best': 320, 'e3_tuning_low': 60,
                  'e3_low_check': 80, 'e3_rand': 320, 'e1': 1900, 'e1_tuning': 330,
-                 'e1_best': 320, 'e4': 320, 'e5': 160, 'ceiling_interval4': 720,
+                 'e1_best': 320, 'e4': 320, 'e5': 160, 'e5_wta': 80, 'ceiling_interval4': 720,
                  'ceiling_interval_rand': 320, 'ceiling_original': 1710,
                  'energy_frontier_exact': 60}
 runs = {}
@@ -127,10 +127,10 @@ for phase_dir in ['02-data-understanding', '03-data-preparation',
 
 print('\n--- Figures ---')
 figs = sorted((ROOT / 'docs/figures').glob('*.png'))
-if len(figs) >= 38:
+if len(figs) >= 40:
     ok(f'{len(figs)} figures in docs/figures/')
 else:
-    warn(f'only {len(figs)} figures in docs/figures/ (expected 38)')
+    warn(f'only {len(figs)} figures in docs/figures/ (expected 40)')
 try:
     from PIL import Image
     for f in figs:

@@ -13,7 +13,7 @@ Changes from an earlier version:
        below 250 Hz. See Section 2 of `04-modeling/01-audio-encoding.ipynb`
   Normalization. It fixes the mean rate, not the peak, so every stimulus has
        the same expected number of Poisson input spikes over the whole sound.
-       The 2027 revision found that a cue remains. A slow song gets fewer and
+       The December 2026 revision found that a cue remains. A slow song gets fewer and
        stronger pulses, and after the LIF input neurons it gives 9 to 13%
        fewer spikes (05-evaluation/results.md, Section 13.2)
   Envelope. The Hilbert envelope follows the amplitude of each channel, not
@@ -208,7 +208,7 @@ def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
     For the experimental design, the key point is that two songs with the same
     carrier and different intervals have practically the same spectrum. The
     first version therefore read the interval as absent from the rate code of
-    the input layer. The 2027 revision corrected that. With the published
+    the input layer. The December 2026 revision corrected that. With the published
     normalization (level='mean') the strength of each pulse changes with the
     class, and the input alone, read like the networks, names 0.350 to 0.453
     of the songs at 250 ms (05-evaluation/results.md, Section 13.2). Only
@@ -218,7 +218,7 @@ def pulse_song(ipi_ms, carrier_hz=SONG_CARRIER_HZ, width_ms=PULSE_WIDTH_MS,
     `jitter_ms` shifts each pulse at random, so the readout cannot memorize a
     particular temporal alignment.
 
-    `n_pulses` (added in 2027). By default the train fills the whole sound, so a
+    `n_pulses` (added in the revision). By default the train fills the whole sound, so a
     slow song has fewer pulses than a fast one. With an integer, the train stops
     after that many pulses, and every class gets the same number. Only the
     spacing between pulses then tells the songs apart.
@@ -265,7 +265,7 @@ def song_rates(ipi_ms, jitter_seed=None, jitter_ms=2.0, level='mean',
     """Shortcut: inter-pulse interval -> rate matrix.
 
     The defaults give the published stimulus. The other options were added in
-    2027 to test whether the networks read the interval or something else.
+    the December 2026 revision to test whether the networks read the interval or something else.
 
     level='mean'   (default) every song gets the same mean rate. A slow song has
                    fewer pulses, so each of its pulses comes out stronger, with a

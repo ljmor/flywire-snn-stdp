@@ -6,11 +6,11 @@
 
 We copied the hearing circuit of the fruit fly into a simulated network, neuron by neuron and connection by connection. Then we asked whether that wiring helps a network that learns with a local rule. On the fly's courtship songs it does. With spike-timing-dependent plasticity, the fly's wiring names five song rhythms with an accuracy of 0.882. A random network that keeps the number of connections of every neuron reaches 0.801 with the same rule, and the fly's wiring needs 26% fewer spikes per correct answer.
 
-Each biological feature we gave a random network made the same rule work better. A plain random graph, whose neurons send excitatory and inhibitory connections at once, gets nothing from learning (0.449). Giving each neuron a single sign, as in real neurons, lifts it to 0.587. Copying the number of connections of each neuron takes it to 0.801, and the real wiring adds the last 0.081. The spikes spent per correct answer fall at every step, from 25,097 to 6,314.
+Each biological feature we gave a random network made the same learning network more accurate. A plain random graph, whose neurons send excitatory and inhibitory connections at once, reaches 0.449. Giving each neuron a single sign, as in real neurons, lifts it to 0.587, through the inhibitory pool and not through the learning rule. Copying the number of connections of each neuron takes it to 0.801, and the real wiring adds the last 0.081. STDP itself only helps the networks that keep those numbers. The spikes spent per correct answer fall at every step, from 29,643 to 7,443.
 
-The lead has limits, and we went looking for them. In the published songs a slow song also has stronger clicks. When every click has the same strength and only the interval tells the songs apart, the fly's wiring no longer beats the control. So its advantage most likely lies in reading how much input arrives, not the rhythm itself. And on this small task a conventional classifier is still far cheaper in energy.
+The lead has limits, and we went looking for them. In the published songs a slow song also has stronger clicks. When every click has the same strength and only the interval tells the songs apart, the fly's wiring no longer beats the control. At the gains fixed beforehand the control wins, and at the best gain of each network the two are level. So its advantage most likely lies in reading how much input arrives, not the rhythm itself. And on this small task a conventional classifier is still far cheaper in energy.
 
-These claims rest on 80 seeds that we fixed, with every test and decision rule, before running them ([preregistration](05-evaluation/preregistration.md)). The first version of this repository, v1.0.0, reported 60 runs on 15 seeds. Those runs come out the same today, number for number, but some of their readings changed. [The first version and what changed](#the-first-version-and-what-changed) says which.
+These claims rest on 80 seeds that we fixed, with every test and decision rule, before running them ([preregistration](05-evaluation/preregistration.md)). Seeds 15 to 44 had been run once before, by a version of the model written for the review, and the claims keep their sign without them. The first version of this repository, v1.0.0, reported 60 runs on 15 seeds. Those runs come out the same today, number for number, but some of their readings changed. [The first version and what changed](#the-first-version-and-what-changed) says which.
 
 This repository holds the whole study. Every stored result sits next to the notebook that prints it. A single pipeline rebuilds everything from the raw data, and a web demo lets you hear the songs the networks heard.
 
@@ -26,7 +26,7 @@ So the question is this.
 
 > Does a spiking network wired like the fly's auditory circuit, and trained with STDP, classify sounds better and with fewer spikes than networks of the same size with artificial wiring?
 
-**Yes on the songs we tested, with limits we measured.** The fly's wiring with STDP is the most accurate network we built, and among the networks that learn it spends the fewest spikes per correct answer. Its lead over the control that keeps the degree of every neuron is moderate, 0.081. It comes from where the connections go, not from their weights, the input gain or the way the sound channels reach the input neurons. It disappears when only the interval between the clicks tells the songs apart. And STDP is not special to the real wiring. Learning helps every network whose neurons keep one sign. Measured against the inhibitory pool alone, STDP adds almost as much to the control that keeps the degrees (0.253) as to the real wiring (0.298).
+**Yes on the songs we tested, with limits we measured.** The fly's wiring with STDP is the most accurate network we built, and among the networks that learn it spends the fewest spikes per correct answer. Its lead over the control that keeps the degree of every neuron is moderate, 0.081. In the networks that learn it comes from where the connections go, not from their weights, the input gain or the way the sound channels reach the input neurons. When only the interval between the clicks tells the songs apart, it reverses at the gains fixed beforehand and disappears at the best gain of each network. And STDP is not special to the real wiring. Measured against the inhibitory pool alone, it adds almost as much to the control that keeps the degrees (0.253) as to the real wiring (0.298). It adds nothing to the two random graphs that do not keep them.
 
 The background, the objectives and the scope of the project are in [`01-problem-understanding/`](01-problem-understanding/README.md).
 
@@ -42,30 +42,32 @@ The background, the objectives and the scope of the project are in [`01-problem-
 
 **The controls.** Random networks of the same size serve as controls. They keep the neurons, the input layer and the number of connections of each sign. An **Erdős–Rényi** graph places those connections at random (Erdős & Rényi, 1959), so almost every neuron ends up sending excitatory and inhibitory connections at once. A real neuron releases the same transmitter at all of its synapses, so it sends a single sign, a rule known as Dale's principle (Eccles, 1976). A second random graph keeps that rule. A **configuration model** also keeps how many connections enter and leave each neuron, its degree (Molloy & Reed, 1995; Newman et al., 2001). The controls draw every weight at random from the weights of its sign. Two more networks tell the wiring apart from the weights. One is the connectome with its weights drawn that way, and the other is the configuration model with the real weights of each sending neuron.
 
-**The design.** Each wiring runs without plasticity (static) and with STDP + WTA, and the five wirings that test the weights also run with the WTA pool alone. Before learning, every network is tuned to the same **operating point**, a mean firing rate of 10 Hz. A **seed** is the number that fixes the random draws, so that a run can be repeated exactly. Seeds 0 to 14 hold the published runs. Seeds 15 to 94 test the claims, under rules we wrote down before the runs, and the results below come from them.
+**The design.** Each wiring runs without plasticity (static), with the WTA pool alone and with STDP + WTA. Before learning, every network is tuned to the same **operating point**, a mean firing rate of 10 Hz. A **seed** is the number that fixes the random draws, so that a run can be repeated exactly. Seeds 0 to 14 hold the published runs. Seeds 15 to 94 test the claims, under rules we wrote down before the runs, and the results below come from them.
 
-**Reading the numbers.** Accuracy is the fraction of unseen test songs that the readout names correctly. With five classes, guessing gets 0.200 right, the **chance level**. The same readout applied to the input layer alone, with no network in between, gives the **input-only ceiling**. We measure it the way the networks are read, through the LIF input neurons, over 250 ms and at the gain of each network, and it lies between 0.350 and 0.453. Two networks are compared seed by seed with a two-sided paired t-test. We give the mean difference with its 95% confidence interval (CI), and **dz**, the mean difference divided by the standard deviation of the differences (Cohen, 1988/2013). Within each experiment the p-values are corrected with Holm's method (Holm, 1979). To call two networks equivalent we require the 90% CI of their difference to lie within ±0.05, five test songs in 100, which is the two one-sided tests procedure (TOST; Schuirmann, 1987).
+**Reading the numbers.** Accuracy is the fraction of unseen test songs that the readout names correctly. With five classes, guessing gets 0.200 right, the **chance level**. The same readout applied to the input layer alone, with no network in between, gives the **input-only ceiling**. We measure it the way the networks are read, through the LIF input neurons, over 250 ms and at the gain of each network. The readout of the 123 input neurons gives 0.350 to 0.453, and a single feature, the total spike count of the input layer, gives more. Since the second round of the review the ceiling is the better of the two, 0.442 to 0.553 for the published networks. Two networks are compared seed by seed with a two-sided paired t-test. We give the mean difference with its 95% confidence interval (CI), and **dz**, the mean difference divided by the standard deviation of the differences (Cohen, 1988/2013). Within each experiment the p-values are corrected with Holm's method (Holm, 1979). To call two networks equivalent we require the 90% CI of their difference to lie within ±0.05, five test songs in 100, which is the two one-sided tests procedure (TOST; Schuirmann, 1987).
 
 ---
 
 ## Key results
 
-Five-class accuracy with a 250 ms window, mean over seeds 15 to 94, with the published songs unless said otherwise. Chance is 0.200 and the input-only ceiling 0.350 to 0.453, depending on the gain of each network.
+Five-class accuracy with a 250 ms window, mean over seeds 15 to 94, with the published songs unless said otherwise. Chance is 0.200 and the input-only ceiling 0.442 to 0.553, depending on the gain of each network.
 
-### Each biological feature makes the learning rule work better
+### Each biological feature makes the learning network more accurate
 
-| Wiring | What it keeps from the fly | Static | STDP + WTA | Spikes per correct answer, STDP + WTA |
-|---|---|---|---|---|
-| Erdős–Rényi | the number of connections of each sign | 0.426 | 0.449 | 25,097 |
-| Random, one sign per neuron | also the sign of each neuron | 0.485 | 0.587 | 16,833 |
-| Configuration model | also the degree of each neuron | 0.576 | 0.801 | 8,523 |
-| **Connectome** | the real wiring | 0.548 | **0.882** | **6,314** |
+| Wiring | What it keeps from the fly | Static | WTA only | STDP + WTA | Spikes per correct answer, STDP + WTA |
+|---|---|---|---|---|---|
+| Erdős–Rényi | the number of connections of each sign | 0.426 | 0.474 | 0.449 | 29,643 |
+| Random, one sign per neuron | also the sign of each neuron | 0.485 | 0.606 | 0.587 | 19,832 |
+| Configuration model | also the degree of each neuron | 0.576 | 0.548 | 0.801 | 10,066 |
+| **Connectome** | the real wiring | 0.548 | 0.584 | **0.882** | **7,443** |
 
-With STDP + WTA every step up the table is significant. One sign per neuron adds 0.139 to the random graph (p = 4 × 10⁻¹¹), the degrees add another 0.214 (p = 1 × 10⁻¹⁸) and the real wiring the last 0.081 (p = 6 × 10⁻⁸), each after Holm's correction. STDP itself follows the same ladder. Against its own static arm it adds nothing significant to the Erdős–Rényi graph (+0.023, p = 0.11), 0.103 to the random graph with one sign per neuron, 0.226 to the configuration model and 0.334 to the connectome.
+The spikes are those of the 1,239 neurons of the circuit and of the 50 neurons of the WTA pool during the test.
+
+With STDP + WTA every step up the table is significant. One sign per neuron adds 0.139 to the random graph (p = 4 × 10⁻¹¹), the degrees add another 0.214 (p = 1 × 10⁻¹⁸) and the real wiring the last 0.081 (p = 6 × 10⁻⁸), each after Holm's correction. STDP itself does not follow the whole ladder. Against the WTA pool alone it takes 0.025 from the Erdős–Rényi graph (p = 0.026). It adds nothing to the random graph with one sign per neuron (−0.018, equivalent within ±0.05). It adds 0.253 to the configuration model and 0.298 to the connectome. The second step of the table comes from the pool, which alone lifts the graph with one sign per neuron by 0.121. Against its static arm that graph gains 0.103 with STDP + WTA, the number we reported before its WTA-only arm ran.
 
 One caution comes with the second row, and we stated it before the runs. When every neuron keeps its sign, the input neurons send about 1,800 excitatory connections instead of 960, so that graph also spreads the input wider. Its gain over the Erdős–Rényi graph mixes the two effects.
 
-![A random graph with one sign per neuron](docs/figures/05-revision-dale.png)
+![What STDP adds over the WTA pool alone](docs/figures/05-revision-stdp-over-wta.png)
 
 ### The lead of the real wiring is in where the connections go
 
@@ -79,13 +81,13 @@ With STDP + WTA the connectome beats the configuration model by 0.081 (95% CI fr
 | each network at its best input gain, chosen on separate seeds | +0.050 [+0.031, +0.068] |
 | a random channel mapping, drawn for each seed | +0.073 [+0.054, +0.093] |
 
-The connectome with its weights shuffled scores the same as the connectome (+0.004, equivalent by TOST), and the real weights do not help the configuration model. So the weights do not explain the lead, nor does the operating point, nor the mapping of sound channels to input neurons. The lead is in the wiring itself. Two recent preprints, not yet peer reviewed, warn that such leads can vanish against controls that keep the degrees (Dhiman, 2026) or that are tuned as carefully as the real wiring (Liu, 2026). Here the lead survives both, on the published songs.
+The connectome with its weights shuffled scores the same as the connectome (+0.004, equivalent by TOST), and the real weights do not help the configuration model. So the weights do not explain the lead, nor does the operating point, nor the mapping of sound channels to input neurons. The lead is in the wiring itself. Without learning the picture differs. The real weights then cost the connectome 0.061 and the configuration wiring 0.053, and STDP erases both gaps. Two recent preprints, not yet peer reviewed, warn that such leads can vanish against controls that keep the degrees (Dhiman, 2026) or that are tuned as carefully as the real wiring (Liu, 2026). Here the lead survives both, on the published songs.
 
 ![Wiring and weights, two by two](docs/figures/05-revision-weights-2x2.png)
 
-### Learning helps every wiring that keeps one sign per neuron
+### STDP needs the degrees
 
-Against an arm with the WTA pool and no learning, STDP adds 0.298 to the connectome and 0.253 to the configuration model, both with p < 10⁻³⁴. It adds 0.045 more to the connectome, a difference below the 0.05 we had fixed before calling the wiring a substrate of learning. Measured against the static arms, STDP + WTA adds 0.109 more to the connectome with the published channel mapping, and nothing more with a random one (−0.024, p = 0.098). So the rule needs a wiring whose neurons keep their sign, and the degrees of the real circuit take it most of the way. It does not need the exact wiring of the fly.
+Against an arm with the WTA pool and no learning, STDP adds 0.298 to the connectome and 0.253 to the configuration model, both with p < 10⁻³⁴. On the two random graphs it adds nothing or takes a little away. It adds 0.045 more to the connectome than to the configuration model. That is below the 0.05 we had fixed before calling the wiring a substrate of learning, although on seeds 45 to 94 alone it comes out at 0.054. Measured against the static arms, STDP + WTA adds 0.109 more to the connectome with the published channel mapping, and nothing more with a random one (−0.024, p = 0.098). So the rule needs a wiring that keeps the degrees of a real circuit, and one sign per neuron helps through the inhibitory pool. It does not need the exact wiring of the fly.
 
 ### Without learning, the result depends on the channel mapping
 
@@ -95,11 +97,11 @@ Without plasticity the connectome trails the configuration model by 0.028 with t
 
 ### Fewer spikes per correct answer
 
-We count all the spikes that the 1,239 neurons of the circuit fire during the test and divide by the number of correct answers. On neuromorphic chips such as Loihi, hardware built to run spiking networks, energy is spent only when spikes occur (Davies et al., 2018; Schuman et al., 2022), so this count measures the activity a network needs. With STDP + WTA the connectome needs 6,314. That is 26% fewer than the configuration model (8,523, p = 7 × 10⁻¹², fewer in 78 of 80 seeds) and 17% fewer than the configuration model with the real weights (7,582, p = 1 × 10⁻⁹). Its advantage in spikes holds with a random mapping (15% fewer) and at the best gain of each network (35% fewer).
+We count all the spikes that the 1,239 neurons of the circuit and the 50 neurons of the WTA pool fire during the test. Then we divide by the number of correct answers. On neuromorphic chips such as Loihi, hardware built to run spiking networks, energy is spent only when spikes occur (Davies et al., 2018; Schuman et al., 2022), so this count measures the activity a network needs. With STDP + WTA the connectome needs 7,443. That is 26% fewer than the configuration model (10,066, p = 1 × 10⁻¹¹, fewer in 78 of 80 seeds). It is also 17% fewer than the configuration model with the real weights (8,948, p = 1 × 10⁻⁹). Its advantage in spikes holds with a random mapping (15% fewer) and at the best gain of each network (36% fewer). Without the pool the counts are 6,314 and 8,523, the same 26%.
 
 ### Where the lead stops
 
-With the interval-only songs the connectome no longer beats the configuration model. At the gains for 10 Hz it trails by 0.207, and at the best gain of each network the two are equivalent (0.706 against 0.725, 90% CI within ±0.05). With 3 to 7 clicks per song, read over 500 ms, it trails by 0.217. The networks do read the interval, since every arm scores far above its input, which stays at chance. STDP still helps both the connectome (+0.246) and the configuration model (+0.231) at their best gains, and still gives nothing to the Erdős–Rényi graph. The connectome keeps one edge there too, fewer spikes per correct answer (7,188 against 10,549 at the best gains).
+With the interval-only songs the connectome no longer beats the configuration model. At the gains for 10 Hz it trails by 0.207, and there STDP adds only 0.051 to it over its pool alone, against 0.341 to the configuration model. At the best gain of each network the two are equivalent (0.706 against 0.725, 90% CI within ±0.05). With 3 to 7 clicks per song, read over 500 ms, it trails by 0.217. The networks do read the interval, since every arm scores far above its input, which stays at chance. STDP still helps both the connectome (+0.246) and the configuration model (+0.231) at their best gains, and still gives nothing to the Erdős–Rényi graph. The connectome keeps one edge there too, fewer spikes per correct answer (8,462 against 12,468 at the best gains).
 
 ![Songs that differ only in the interval](docs/figures/05-revision-interval-only.png)
 
@@ -107,9 +109,9 @@ So the real wiring does not read the rhythm better. In the published songs the c
 
 ### How much the input tells on its own
 
-The same readout applied to the 123 input neurons, read like the networks, names 0.350 to 0.453 of the songs at 250 ms, depending on the gain. Five of the six networks of the first version beat their own input. The Erdős–Rényi graph with STDP + WTA does not (+0.025, p = 0.055). In the shortest window, 25 ms, the input alone beats every network, because the first click of a slow song is already stronger.
+The same readout applied to the 123 input neurons, read like the networks, names 0.350 to 0.453 of the songs at 250 ms, depending on the gain. The total spike count of the input layer names more, and the better of the two readouts names 0.442 to 0.553. Against that stricter ceiling, four of the six networks of the first version beat their own input. They are the connectome and the configuration model, with and without learning. The two Erdős–Rényi networks do not. In the shortest window, 25 ms, the input alone beats every network, because the first click of a slow song is already stronger.
 
-![Each network against its own input](docs/figures/05-revision-ceiling-by-window.png)
+![Each network against the stricter ceiling of its own input](docs/figures/05-revision-ceiling-strict.png)
 
 ### Speed, and the two species
 
@@ -127,18 +129,19 @@ Version 1.0.0 of this repository and the thesis behind it reported 60 runs on se
 | Configuration model | 0.604 ± 0.050 | 0.768 ± 0.148 |
 | Erdős–Rényi | 0.444 ± 0.057 | 0.443 ± 0.080 |
 
-A co-author then reviewed the manuscript the way a referee would. We fixed the rules of every new experiment in the [preregistration](05-evaluation/preregistration.md) before running it, on 80 seeds no earlier analysis had seen. Some readings of the first version held and some did not.
+A co-author then reviewed the manuscript the way a referee would. We fixed the rules of every new experiment in the [preregistration](05-evaluation/preregistration.md) before running it, on 80 seeds that the first version had not used. Seeds 15 to 44 had been run once before, by the version of the model that the reviewer wrote in C. So a second round of the review checked every test without them. Some readings of the first version held and some did not.
 
 - **Held.** The connectome with STDP beats the configuration model with STDP, by 0.107 in the first version and by 0.081 on the new seeds. The order of the networks and the result on the pair of species are the same.
 - **Changed.** "Plasticity pays off significantly only on the biological wiring" does not hold. With five static seeds the gain of the configuration model looked unclear, and with 80 it is 0.226. Part of the extra gain of the connectome came from the WTA pool, which the static arms did not have, and part from the channel mapping.
 - **Changed.** "Without learning the wiring gives no advantage" holds for the published mapping only.
-- **Changed.** The input-only ceiling of 0.223 read the input spikes over 500 ms, before any neuron. Read the way the networks are read it is 0.350 to 0.453.
+- **Changed.** The input-only ceiling of 0.223 read the input spikes over 500 ms, before any neuron. Read the way the networks are read it is 0.350 to 0.453, and 0.442 to 0.553 with the better of two readouts.
 - **Changed.** The first version compared spikes per correct answer with the Erdős–Rényi graph, which needs four times as many. The fair comparison is with the configuration model, and against it the connectome needs 26% fewer.
 - **Changed.** The energy estimate left out the WTA pool and used the mean number of connections per neuron. Counted exactly, the gap with a conventional classifier grows from 461 to 2,384 times.
 - **Changed.** The first version said that the controls changed only the wiring. They also give out the weights at random, and the two networks added in the revision show that the weights do not explain the lead.
 - **New.** The lead of the connectome is gone when only the interval tells the songs apart.
+- **Second round.** The gain of the random graph with one sign per neuron comes from the WTA pool, not from STDP, and the spike counts now include the pool.
 
-Every published number keeps its place in the phase reports, with a note where a reading changed. The revision has its own sections, Section 13 of the [phase 05 results](05-evaluation/results.md#13-the-2027-revision), and its own notebook, whose Part 6 corrects the published measures.
+Every published number keeps its place in the phase reports, with a note where a reading changed. The revision has its own sections, Section 13 of the [phase 05 results](05-evaluation/results.md#13-the-december-2026-revision), and its own notebook. Part 6 of that notebook corrects the published measures, and Part 7 holds the second round of the review.
 
 ---
 
@@ -159,13 +162,14 @@ Where this could lead, from the song of a fly to low-power sensors, is discussed
 | Experiment | Question | Answer |
 |---|---|---|
 | E3 | Does the connectome keep its lead when only the interval differs? | No. At the best input gain of each wiring the connectome and the configuration model are equivalent, and at the gains for 10 Hz the configuration model wins. The connectome still needs fewer spikes per correct answer |
-| E2 | How much does the input tell on its own, read the way the networks are read? | 0.350 to 0.453 at 250 ms, not 0.223. Five of the six published networks beat their own input, the Erdős–Rényi graph with STDP does not, and at 25 ms the input alone beats every network |
+| E2 | How much does the input tell on its own, read the way the networks are read? | 0.350 to 0.453 at 250 ms, not 0.223. Five of the six published networks beat their own input, and four of them beat the stricter ceiling of the second round. At 25 ms the input alone beats every network |
 | E1 | What do the wiring, the weights, the WTA pool and STDP each add, on the published songs? | The lead replicates at +0.081 and comes from the wiring, not from the weights. STDP helps the configuration model too, and the connectome only 0.045 more. Without learning the real wiring gives nothing with the published mapping. At the best gain of each wiring the lead is +0.050 |
 | E4 | Does the comparison depend on which input neuron hears which sound channel? | The lead with STDP does not (+0.073). Without learning the connectome now leads too (+0.097), and STDP + WTA helps both wirings equally |
-| E5 | Why does the Erdős–Rényi graph not learn? | Both of its differences count. With one sign per neuron it gains 0.139 with STDP + WTA and learns (+0.103), although part of that may come from the wider reach of its input layer. Keeping the degrees adds another 0.214 |
+| E5 | Why does the Erdős–Rényi graph not learn? | Both of its differences count. With one sign per neuron it gains 0.139 with STDP + WTA, although part of that may come from the wider reach of its input layer. Keeping the degrees adds another 0.214 |
+| Second round | What did the review still ask for? | Rd with the WTA pool alone. STDP adds nothing to it (H5.4), so its gain came from the pool. Against a stricter ceiling four of the six published networks beat their input. On seeds 45 to 94 alone every conclusion keeps its sign. With the spikes of the pool counted the connectome still needs 26% fewer |
 | C1 to C5 | Corrections to published measures | Exact energy with the WTA pool, the rate of each population, the structure of the controls over 80 realizations, every test on the same seeds and spikes per correct answer against the configuration models |
 
-One set of scripts runs every experiment of the revision. [`04-modeling/revision_specs.py`](04-modeling/revision_specs.py) lists every arm as data, [`revision_runner.py`](04-modeling/revision_runner.py) runs them and [`input_ceiling_runner.py`](04-modeling/input_ceiling_runner.py) measures the input-only ceilings. The runs go to [`04-modeling/outputs/revision/`](04-modeling/outputs/revision/), one JSON line per run, each with the commit of the code that made it. One notebook, [`05-evaluation/02-revision-analysis.ipynb`](05-evaluation/02-revision-analysis.ipynb), analyses them, with a part for each experiment and a last part for the corrections. The results are in [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-2027-revision). The published scripts, notebooks and outputs stay as they were.
+One set of scripts runs every experiment of the revision. [`04-modeling/revision_specs.py`](04-modeling/revision_specs.py) lists every arm as data, [`revision_runner.py`](04-modeling/revision_runner.py) runs them and [`input_ceiling_runner.py`](04-modeling/input_ceiling_runner.py) measures the input-only ceilings. The runs go to [`04-modeling/outputs/revision/`](04-modeling/outputs/revision/), one JSON line per run, each with the commit of the code that made it. One notebook, [`05-evaluation/02-revision-analysis.ipynb`](05-evaluation/02-revision-analysis.ipynb), analyses them. It has a part for each experiment, one for the corrections and a last one for the second round of the review. The results are in [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-december-2026-revision). The published scripts, notebooks and outputs stay as they were.
 
 ---
 
@@ -213,10 +217,10 @@ flywire-snn-stdp/
 ├── 02-data-understanding/        exploratory notebook, results.md, research-log.md
 ├── 03-data-preparation/          calibrate.py, calibrate_revision.py, calibration notebook, outputs/, results.md, research-log.md
 ├── 04-modeling/                  experiment scripts, revision runners, four notebooks, outputs/, results.md, research-log.md
-├── 05-evaluation/                two notebooks (published evaluation, 2027 revision), preregistration.md, results.md, research-log.md
+├── 05-evaluation/                two notebooks (published evaluation, December 2026 revision), preregistration.md, results.md, research-log.md
 ├── 06-deployment/                pipeline.py, verify_outputs.py, the revision checks, README.md (reproduction guide)
 │   └── demo/                     interactive web page (React, Three.js, Vite)
-└── docs/figures/                 the 38 figures, prefixed with the phase that draws them
+└── docs/figures/                 the 40 figures, prefixed with the phase that draws them
 ```
 
 ---
@@ -238,11 +242,11 @@ The two small FlyWire files are already in `data/raw/`. The connection table (21
 ```bash
 python 06-deployment/pipeline.py             # stages 0 to 6, from the raw files to the figures and the checks
 python 06-deployment/pipeline.py --quick     # skips the extra seeds and the robustness and energy scripts
-python 06-deployment/pipeline.py --stages 7  # the experiments of the 2027 revision, on a clean checkout
+python 06-deployment/pipeline.py --stages 7  # the experiments of the revision, on a clean checkout
 python 06-deployment/verify_outputs.py       # checks the outputs
 ```
 
-On our machine, an Apple M4, the published part of the pipeline took 136.5 min and quick mode 46.0 min. The experiments of the revision add about 115 hours of computing on one core, which took a few days on four to nine workers. Every result is already stored in the repository, so you can read the notebooks, or run them again, without running the experiment scripts. Even without the connection table, `python 06-deployment/pipeline.py --stages 3 4 5 6 --quick` re-runs the calibration, the main experiment and the notebooks of phases 03 to 05.
+On our machine, an Apple M4, the published part of the pipeline took 136.5 min and quick mode 46.0 min. The experiments of the revision add about 117 hours of computing on one core, which took a few days on four to nine workers. Every result is already stored in the repository, so you can read the notebooks, or run them again, without running the experiment scripts. Even without the connection table, `python 06-deployment/pipeline.py --stages 3 4 5 6 --quick` re-runs the calibration, the main experiment and the notebooks of phases 03 to 05.
 
 In the web demo a courtship song plays and three networks listen to it at the same time. It runs locally with two commands.
 
@@ -269,7 +273,7 @@ The [reproduction guide](06-deployment/README.md) covers every stage, its run ti
 | Which rules were fixed before the new runs? | [Preregistration](05-evaluation/preregistration.md) |
 | Is it more energy-efficient than a conventional network? | [Comparison with conventional networks](04-modeling/results.md#11-comparison-with-conventional-networks). It is not, and the section explains why. |
 | How did the project reach its current form? | the `research-log.md` of each phase, from [phase 02](02-data-understanding/research-log.md) to [phase 05](05-evaluation/research-log.md) |
-| What changed in the 2027 revision? | [The first version and what changed](#the-first-version-and-what-changed), and [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-2027-revision) |
+| What changed in the revision of December 2026? | [The first version and what changed](#the-first-version-and-what-changed), and [Section 13 of the phase 05 results](05-evaluation/results.md#13-the-december-2026-revision) |
 | What could come next? | [Next steps](05-evaluation/results.md#next-steps-from-the-fly-to-low-power-devices) |
 | How do I reproduce it all? | [Reproduction guide](06-deployment/README.md) |
 | Can I see and hear it? | [Demo README](06-deployment/demo/README.md) |
@@ -296,9 +300,9 @@ The MIT License does not cover the data. The FlyWire files in `data/raw/` and ev
 
 If you use this code or its results, please cite the repository.
 
-> Mora-Aguilar, L. J., & Alvarez-Torres, J. C. (2026). *A spiking neural network wired like the auditory circuit of* Drosophila (Version 1.1.1) [Computer software]. Universidad Técnica Particular de Loja. https://doi.org/10.5281/zenodo.24357468
+> Mora-Aguilar, L. J., & Alvarez-Torres, J. C. (2026). *A spiking neural network wired like the auditory circuit of* Drosophila (Version 1.2.0) [Computer software]. Universidad Técnica Particular de Loja. https://doi.org/10.5281/zenodo.24357468
 
-Every release is archived in Zenodo except version 1.1.0, whose citation file Zenodo could not read. Version 1.1.1 holds the same work with a few small corrections. The DOI [10.5281/zenodo.24357468](https://doi.org/10.5281/zenodo.24357468) stands for all the versions and always resolves to the latest one.
+Every release is archived in Zenodo except version 1.1.0, whose citation file Zenodo could not read. Version 1.1.1 holds the same work with a few small corrections, and version 1.2.0 adds the second round of the review. The DOI [10.5281/zenodo.24357468](https://doi.org/10.5281/zenodo.24357468) stands for all the versions and always resolves to the latest one.
 
 [`CITATION.cff`](CITATION.cff) holds the same information in machine-readable form. If you use the data, please cite FlyWire as described above. If you run the simulations, please cite Brian2 (Stimberg et al., 2019) as well. The [data credits of the reproduction guide](06-deployment/README.md#10-data-credits-and-license) list the references of all the software the project uses.
 
@@ -310,7 +314,7 @@ Luis Javier Mora-Aguilar ([ORCID 0009-0004-1318-2306](https://orcid.org/0009-000
 Advisor: Alexandra Cristina Gonzáles-Eras\
 Undergraduate thesis project, Computer Science program, Universidad Técnica Particular de Loja (UTPL), Ecuador, 2026
 
-We thank Omar Alexander Ruiz-Vivanco, whose review of the manuscript started the 2027 revision, the FlyWire Consortium, whose members proofread and annotated the connectome, and the Princeton FlyWire team, which develops and maintains it.
+We thank Omar Alexander Ruiz-Vivanco, whose review of the manuscript started the revision of December 2026, the FlyWire Consortium, whose members proofread and annotated the connectome, and the Princeton FlyWire team, which develops and maintains it.
 
 ---
 

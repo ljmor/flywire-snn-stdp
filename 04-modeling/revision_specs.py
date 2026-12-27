@@ -1,4 +1,4 @@
-"""The experiments of the 2027 revision, written as data.
+"""The experiments of the December 2026 revision, written as data.
 
 Everything here was fixed in 05-evaluation/preregistration.md before the runs.
 An arm is a task, a wiring, a mode and a channel mapping. Its key, for example

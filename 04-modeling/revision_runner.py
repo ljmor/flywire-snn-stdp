@@ -1,4 +1,4 @@
-"""Runs the experiments of the 2027 revision (see revision_specs.py).
+"""Runs the experiments of the December 2026 revision (see revision_specs.py).
 
 Each job is one arm and one seed, run with evaluation.experiment(extended=True)
 and the gain that the operating-point file gives for the arm. The results go,

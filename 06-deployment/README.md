@@ -8,9 +8,9 @@ The heart of the phase is a pipeline, a chain of steps that goes from the raw fi
 
 | File | What it does |
 |---|---|
-| `pipeline.py` | runs the stages of the project in order, 0 to 6, and the experiments of the 2027 revision as stage 7 |
+| `pipeline.py` | runs the stages of the project in order, 0 to 6, and the experiments of the December 2026 revision as stage 7 |
 | `verify_outputs.py` | checks the outputs once the pipeline has finished, those of the revision included |
-| `check_backward_compat.py` | checks that the code of the 2027 revision leaves the published results as they were (Section 6) |
+| `check_backward_compat.py` | checks that the code of the December 2026 revision leaves the published results as they were (Section 6) |
 | `check_wirings.py` | measures what each control network keeps from the connectome (Section 6) |
 | `check_stats.py` | tests the statistics of the revision against SciPy, statsmodels and the published numbers (Section 6) |
 | `reference_hashes.json` | fingerprints of the published wirings and songs, used by `check_backward_compat.py` |
@@ -24,7 +24,7 @@ The heart of the phase is a pipeline, a chain of steps that goes from the raw fi
 - **A C++ compiler.** Brian2 turns the model equations into code when the simulation starts. `snnlib/network.py` sets its code-generation target to Cython, a tool that translates Python-like code into C or C++. Brian2 then compiles that code with a C++ compiler. On macOS that is `clang`, which comes with the Xcode Command Line Tools (`xcode-select --install`); on Linux it is `g++`. There is no fallback to slower pure-Python code. When we hid the compiler, the first simulation stopped with a `BrianObjectException`. Brian2 keeps the compiled models in a cache, so each model is compiled only once.
 - **Disk space.** A fresh clone takes 12.4 MB. The connection table that you download adds 212.1 MB. The threshold sweep of phase 04 writes another 12.6 MB of subgraphs to `data/interim/`, and the Python environment needs 1.37 GB.
 - **Memory.** The full pipeline ran on our 16 GB machine. We measured memory during a quick run, sampling every 5 s. All the processes of the pipeline together never went above 2.2 GB, and the largest single one, `run_experiments.py`, reached 1.7 GB. Stage 1, which reads the connection table in chunks, peaks at 0.96 GB. In a full run, the largest single process reached 2.4 GB; it is one of the scripts that quick mode skips.
-- **Time.** Stages 0 to 6 took 136.5 min on our machine, an Apple M4 with 10 cores and 16 GB of memory, and quick mode 46.0 min. The experiments of the 2027 revision, stage 7, add about 115 hours of computing on one core, a few days on four to nine workers. Section 4 gives the time of every stage.
+- **Time.** Stages 0 to 6 took 136.5 min on our machine, an Apple M4 with 10 cores and 16 GB of memory, and quick mode 46.0 min. The experiments of the December 2026 revision, stage 7, add about 117 hours of computing on one core, a few days on four to nine workers. Section 4 gives the time of every stage.
 - **Node.js 18 or later**, only if you want to build the web demo (Section 9).
 
 We ran everything on macOS. We have not tested Linux or Windows.
@@ -43,7 +43,7 @@ pip install -r requirements-lock.txt      # exact versions, as in our runs
 
 Two files list the packages, and they serve different purposes.
 
-- `requirements-lock.txt` pins all 129 packages of the environment we worked in, with their exact versions. We rebuilt that environment from scratch with this file and re-ran the whole pipeline. Every stored output came out the same, apart from the run times that some of them record. Use it to reproduce the numbers. In the 2027 revision we added statsmodels, for the repeated-measures analyses, together with the four small packages it pulls in. None of the pinned versions changed, and no earlier number depends on them.
+- `requirements-lock.txt` pins all 129 packages of the environment we worked in, with their exact versions. We rebuilt that environment from scratch with this file and re-ran the whole pipeline. Every stored output came out the same, apart from the run times that some of them record. Use it to reproduce the numbers. In the December 2026 revision we added statsmodels, for the repeated-measures analyses, together with the four small packages it pulls in. None of the pinned versions changed, and no earlier number depends on them.
 - `requirements.txt` lists only the packages that the code imports, with minimum versions. They are Brian2, NumPy, pandas, SciPy, scikit-learn, NetworkX, Matplotlib, Jupyter, nbformat, nbconvert, Pillow, statsmodels and PyTorch. It is the better choice if you want to build on the code with newer packages. Results may then differ from ours in the last decimals. PyTorch is only used by one script of phase 04, the comparison with conventional networks, but the full pipeline runs that script.
 
 The pipeline runs the notebooks with the Python of the active environment. If you open a notebook yourself, start Jupyter from the activated environment (`jupyter lab`). Its default kernel, `python3`, then uses the same Python and the same packages.
@@ -81,7 +81,7 @@ python 06-deployment/pipeline.py --list             # list the stages and exit
 
 `--stages` takes the stage numbers shown by `--list`. The selected stages always run in their own order, whatever order you type them in. Each step prints the command it runs and the time it took. If one fails, the pipeline stops there and returns that step's exit code. The notebooks run in place. The pipeline overwrites each `.ipynb` file with its fresh outputs.
 
-Some terms used in the table. The *operating point* is a common level of activity, a mean firing rate of 10 spikes per second (10 Hz). Every network is tuned to it before the comparison, and that tuning is the *calibration*. The experiment follows a *factorial design*. Three wirings (the connectome and two random controls) are each tested with and without plasticity, and each of these six combinations is an *arm*. The 2027 revision added three wirings and a mode with the inhibition alone. A *seed* is the number that fixes the random draws of a run, so that the run can be repeated exactly.
+Some terms used in the table. The *operating point* is a common level of activity, a mean firing rate of 10 spikes per second (10 Hz). Every network is tuned to it before the comparison, and that tuning is the *calibration*. The experiment follows a *factorial design*. Three wirings (the connectome and two random controls) are each tested with and without plasticity, and each of these six combinations is an *arm*. The December 2026 revision added three wirings and a mode with the inhibition alone. A *seed* is the number that fixes the random draws of a run, so that the run can be repeated exactly.
 
 | Stage | What runs | What it writes | Time |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Some terms used in the table. The *operating point* is a common level of activit
 | 4 | the scripts of `04-modeling/` listed below, then its four notebooks | the six published JSON files of `04-modeling/outputs/` and 13 of the 14 figures `04-*.png` | 7,611 s (126.9 min) |
 | 5 | `05-evaluation/01-comparative-evaluation.ipynb`, then `02-revision-analysis.ipynb` | the 15 figures `05-*.png` | 11 s |
 | 6 | `verify_outputs.py`, `check_wirings.py`, `check_stats.py` and `check_backward_compat.py --hashes` (Section 6) | nothing; they report in the console | 2 s |
-| 7 | only when asked for, the experiments of the 2027 revision (Section 6) | `03-data-preparation/outputs/operating_point_revision.json`, `04-modeling/outputs/revision/`, `04-modeling/outputs/energy_frontier_exact.json` and the figure `04-revision-interval-stimuli.png` | about 115 h on one core |
+| 7 | only when asked for, the experiments of the December 2026 revision (Section 6) | `03-data-preparation/outputs/operating_point_revision.json`, `04-modeling/outputs/revision/`, `04-modeling/outputs/energy_frontier_exact.json` and the figure `04-revision-interval-stimuli.png` | about 117 h on one core |
 
 The times of stages 0 to 4 come from one full run of the pipeline on the machine described in Section 1. It took 136.5 min (8,190 s), and stage 4 took almost all of it. Stages 5 and 6 were timed again after the revision added its notebook and its checks.
 
@@ -133,14 +133,14 @@ Stage 6 runs this script, and you can also run it on its own at any time. It che
 - The subgraph has its documented size, with 1,239 neurons, 20,059 connections, 269 JO neurons, 123 of them in the input layer, and snapshot v783. A connection here is a directed pair of neurons, and its weight is the number of synaptic contacts between them; the 20,059 connections add up to 338,013 contacts. The input layer is formed by the JO neurons that send connections into the subgraph.
 - The eight notebooks of phases 02 to 05 contain no cell that ended in an error. A code cell that never ran gives a warning.
 - `03-data-preparation/outputs/operating_point.json` and `04-modeling/outputs/results.json` exist, the two outputs that the later stages read.
-- Every experiment of the 2027 revision holds the number of runs its preregistration asks for, and no run came from uncommitted code. The 60 published runs, run again inside E1, give the published numbers.
+- Every experiment of the December 2026 revision holds the number of runs its preregistration asks for, and no run came from uncommitted code. The 60 published runs, run again inside E1, give the published numbers.
 - The `results.md` and `research-log.md` reports of phases 02 to 05 exist, and `docs/figures/` holds the 38 figures, each of at least 400 × 300 pixels. A missing report, fewer than 38 figures or a small figure gives a warning. Measuring the figures needs Pillow.
 
 The script ends with `All checks passed` or with the number of failures. Warnings are listed but do not count as failures. With at least one failure it exits with code 1, so it can run in continuous integration, the automatic checks that a code-hosting service runs after every change. On the current repository it passes with no warnings and finds 38 figures.
 
 The script does not compare the numbers of the experiments. Each phase report quotes the numbers that its notebook prints, and the notebooks are in the repository with their outputs.
 
-### Checks added in the 2027 revision
+### Checks added in the December 2026 revision
 
 In the revision of the article we added new control networks and new songs to `snnlib/`, plus a few extra measures. Three scripts check that work, and stage 6 runs them after `verify_outputs.py`, with `check_backward_compat.py` in its quick mode, `--hashes`. Each prints one line per check and exits with code 1 if one fails.
 
@@ -156,7 +156,7 @@ python 06-deployment/check_stats.py               # a few seconds
 
 `check_stats.py` tests every function of `snnlib/stats.py` against an independent computation. It also recomputes two published numbers from the stored runs, the decisive contrast and its interaction with plasticity.
 
-### Running the 2027 revision
+### Running the December 2026 revision
 
 Stage 7 runs every experiment of the revision, in the order the [preregistration](../05-evaluation/preregistration.md) gives. Every result is already stored, so you only need it to run them again. It is left out of a plain run of the pipeline and starts only when asked for by name.
 
@@ -195,6 +195,7 @@ python 04-modeling/revision_runner.py --select-best e1_tuning
 python 04-modeling/revision_runner.py --exp e1_best --seeds 15-94
 python 04-modeling/revision_runner.py --exp e4 --seeds 15-94
 python 04-modeling/revision_runner.py --exp e5 --seeds 15-94
+python 04-modeling/revision_runner.py --exp e5_wta --seeds 15-94   # second round of the review
 
 # 4. Input-only ceiling at every gain a task uses. The runner takes the gains of
 #    the arms with the published mapping, so the one new gain of E4 is given by hand
@@ -211,7 +212,7 @@ python 04-modeling/control_structure_stats.py
 jupyter nbconvert --to notebook --execute --inplace 05-evaluation/02-revision-analysis.ipynb
 ```
 
-Stage 7 passes `--workers` to every script that runs in parallel. On our Apple M4 a static run takes about 30 to 70 s and a run with STDP about 1 to 2 min, per worker. All the network runs and ceilings of the revision add up to about 115 hours of computing on one core. The 1,480 network runs of E3 took about four and a half hours on nine workers, its 140 exploratory runs about an hour more, and its 1,040 ceiling runs almost two hours on six. E2 added 475 ceiling runs, in 54 minutes, and 570 network runs that also belong to E1, in 110 minutes on six workers. E1 added 1,980 network runs and 1,045 ceiling runs, about eight and a half hours on four to six workers. E4 added 320 network runs and 95 ceiling runs, about an hour and a half on four. E5 added 160 network runs and 95 ceiling runs, under an hour on four. The exact energy sweep took 15 minutes on four workers, and the structure of the controls half a minute.
+Stage 7 passes `--workers` to every script that runs in parallel. On our Apple M4 a static run takes about 30 to 70 s and a run with STDP about 1 to 2 min, per worker. All the network runs and ceilings of the revision add up to about 117 hours of computing on one core. The 1,480 network runs of E3 took about four and a half hours on nine workers, its 140 exploratory runs about an hour more, and its 1,040 ceiling runs almost two hours on six. E2 added 475 ceiling runs, in 54 minutes, and 570 network runs that also belong to E1, in 110 minutes on six workers. E1 added 1,980 network runs and 1,045 ceiling runs, about eight and a half hours on four to six workers. E4 added 320 network runs and 95 ceiling runs, about an hour and a half on four. E5 added 160 network runs and 95 ceiling runs, under an hour on four. The second round of the review added the 80 runs of the WTA-only arm of Rd, in 14 minutes on four workers. The exact energy sweep took 15 minutes on four workers, and the structure of the controls half a minute.
 
 ## 7. How the framework is organized
 

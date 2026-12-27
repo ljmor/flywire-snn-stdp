@@ -1,7 +1,8 @@
 /* ---------------------------------------------------------------------------
    Numbers of the study. They all come from the reports of the repository; each
    block names the section it comes from, so that anyone can check it. Since
-   version 1.1.0 they are the preregistered results of the 2027 revision, mean
+   version 1.1.0 they are the preregistered results of the December 2026 revision (and,
+   since version 1.2.0, of its second round), mean
    over the 80 seeds 15 to 94 with the published songs, unless a block says
    otherwise.
      05-evaluation/results.md    Sections 13 and 14: accuracy, gain from STDP,
@@ -14,11 +15,13 @@ import type { ModelName } from './types'
 
 export const CHANCE = 0.2
 /**
- * Input-only ceiling: the readout applied to the input layer alone, read like
- * the networks (through the LIF input neurons, over 250 ms, at the input gain of
- * each network). It depends on the gain. 05-evaluation/results.md, Section 13.2.
+ * Input-only ceiling: the better of two readouts of the input layer alone, read
+ * like the networks (through the LIF input neurons, over 250 ms, at the input
+ * gain of each network). One readout reads the 123 input neurons, the other only
+ * their total spike count. It depends on the gain. 05-evaluation/results.md,
+ * Section 13.7.
  */
-export const INPUT_CEILING_RANGE: [number, number] = [0.35, 0.453]
+export const INPUT_CEILING_RANGE: [number, number] = [0.442, 0.615]
 /** Seeds behind every statistic of the page (05-evaluation/preregistration.md). */
 export const N_SEEDS = 80
 export const N_NEURONS = 1239
@@ -197,13 +200,14 @@ export const ACCURACY: AccuracyRow[] = [
   },
 ]
 
-/* -------- 05-evaluation/results.md, Section 13.5, what STDP + WTA adds to each wiring.
-   Each row keeps one more feature of the real circuit than the row below it. */
+/* -------- 05-evaluation/results.md, Section 13.7, what STDP adds to each wiring over
+   the WTA pool alone. Each row keeps one more feature of the real circuit than the
+   row below it. */
 export const STDP_GAIN: {
   topology: Topology
   name: string
   keeps: string
-  staticAcc: number
+  wtaAcc: number
   plasticAcc: number
   delta: number
   p: string
@@ -213,41 +217,41 @@ export const STDP_GAIN: {
     topology: 'Connectome',
     name: 'Connectome',
     keeps: 'the real wiring',
-    staticAcc: 0.548,
+    wtaAcc: 0.584,
     plasticAcc: 0.882,
-    delta: 0.334,
-    p: '4 × 10⁻⁶⁰',
+    delta: 0.298,
+    p: '2 × 10⁻⁴⁸',
     significant: true,
   },
   {
     topology: 'Configuration model',
     name: 'Configuration model',
     keeps: 'the degree of each neuron',
-    staticAcc: 0.576,
+    wtaAcc: 0.548,
     plasticAcc: 0.801,
-    delta: 0.226,
-    p: '2 × 10⁻²⁶',
+    delta: 0.253,
+    p: '4 × 10⁻³⁶',
     significant: true,
   },
   {
     topology: 'Random, one sign per neuron',
     name: 'One sign per neuron',
     keeps: 'the sign of each neuron',
-    staticAcc: 0.485,
+    wtaAcc: 0.606,
     plasticAcc: 0.587,
-    delta: 0.103,
-    p: '4 × 10⁻⁸',
-    significant: true,
+    delta: -0.018,
+    p: '0.30',
+    significant: false,
   },
   {
     topology: 'Erdős–Rényi',
     name: 'Erdős–Rényi',
     keeps: 'only the number of connections',
-    staticAcc: 0.426,
+    wtaAcc: 0.474,
     plasticAcc: 0.449,
-    delta: 0.023,
-    p: '0.11',
-    significant: false,
+    delta: -0.025,
+    p: '0.026',
+    significant: true,
   },
 ]
 
@@ -299,16 +303,17 @@ export const LATENCY: { label: string; id?: ModelName; v: number[] }[] = [
   },
 ]
 
-/* ---- 05-evaluation/02-revision-analysis.ipynb, Parts 3.5 and 5, spikes per correct answer */
+/* ---- 05-evaluation/02-revision-analysis.ipynb, Part 7.5, spikes per correct answer,
+   the spikes of the WTA pool included (the static networks have no pool) */
 export const EFFICIENCY: { label: string; id?: ModelName; v: number }[] = [
   { label: 'Connectome · static', id: 'connectome_static', v: 5903 },
-  { label: 'Connectome · STDP', id: 'connectome_stdp', v: 6314 },
   { label: 'Configuration model · static', v: 6469 },
+  { label: 'Connectome · STDP', id: 'connectome_stdp', v: 7443 },
   { label: 'One sign per neuron · static', v: 8190 },
-  { label: 'Configuration model · STDP', v: 8523 },
+  { label: 'Configuration model · STDP', v: 10066 },
   { label: 'Erdős–Rényi · static', v: 10620 },
-  { label: 'One sign per neuron · STDP', v: 16833 },
-  { label: 'Erdős–Rényi · STDP', id: 'er_stdp', v: 25097 },
+  { label: 'One sign per neuron · STDP', v: 19832 },
+  { label: 'Erdős–Rényi · STDP', id: 'er_stdp', v: 29643 },
 ]
 
 /* ------------- 05-evaluation/02-revision-analysis.ipynb, Part 3.6, pairs of songs */

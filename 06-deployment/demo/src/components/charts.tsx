@@ -99,11 +99,14 @@ export function AccuracyBars() {
       height={height}
       footer={
         <p className="footnote">
-          The shaded band is the <b>input-only ceiling</b>, what the input layer
-          achieves by itself when it is read like the networks, from 0.350 to
-          0.453 depending on the input gain of each network. Every network
-          beats its own ceiling except the Erdős–Rényi graph with STDP. Hollow
-          bars are the networks that do not learn.
+          The shaded band is the <b>input-only ceiling</b>, the better of two
+          readouts of the input layer alone. It is read like the networks and
+          goes from 0.442 to 0.615, depending on the input gain of each network. The connectome
+          and the configuration model beat their own ceiling with and without
+          learning, and so does the graph with one sign per neuron when it
+          learns. The two Erdős–Rényi networks and the static graph with one
+          sign per neuron do not. Hollow bars are the networks that do not
+          learn.
         </p>
       }
     >
@@ -260,17 +263,18 @@ export function InteractionChart() {
 
   return (
     <Figure
-      title="How much does learning add on each wiring?"
-      subtitle="The same STDP rule and parameters, on networks of the same size. From the bottom up, each wiring keeps one more feature of the real circuit."
+      title="How much does STDP add on each wiring?"
+      subtitle="Accuracy with the inhibitory pool alone (open circle) and with STDP added (filled circle). The same rule and parameters, on networks of the same size. From the bottom up, each wiring keeps one more feature of the real circuit."
       height={height}
       footer={
         <p className="footnote">
-          STDP helps every wiring whose neurons keep a single sign, as real
-          neurons do, and it helps more the closer the wiring is to the real
-          one. The plain random graph, whose neurons send excitatory and
-          inhibitory connections at once, gains nothing. With the sound
-          channels assigned at random, learning adds as much to the
-          configuration model as to the connectome.
+          STDP helps the two wirings that keep the number of connections of
+          every neuron, and the real one a little more. It adds nothing to the
+          random graph with one sign per neuron, whose gain over its static
+          version came from the inhibitory pool. It also takes a little from
+          the plain random graph. With the sound channels assigned at random,
+          learning adds as much to the configuration model as to the
+          connectome.
         </p>
       }
     >
@@ -307,7 +311,7 @@ export function InteractionChart() {
               return (
                 <g key={f.name}>
                   <title>
-                    {f.name}, which keeps {f.keeps}: {dec3(f.staticAcc)} without learning →{' '}
+                    {f.name}, which keeps {f.keeps}: {dec3(f.wtaAcc)} with the inhibitory pool alone →{' '}
                     {dec3(f.plasticAcc)} with STDP ({signed(f.delta)}, p = {f.p})
                   </title>
                   <text
@@ -322,7 +326,7 @@ export function InteractionChart() {
                   </text>
 
                   <line
-                    x1={x(f.staticAcc)}
+                    x1={x(f.wtaAcc)}
                     x2={x(f.plasticAcc)}
                     y1={y}
                     y2={y}
@@ -332,7 +336,7 @@ export function InteractionChart() {
                     strokeLinecap="round"
                   />
                   <circle
-                    cx={x(f.staticAcc)}
+                    cx={x(f.wtaAcc)}
                     cy={y}
                     r={6}
                     fill="#0e1116"
@@ -342,14 +346,14 @@ export function InteractionChart() {
                   <circle cx={x(f.plasticAcc)} cy={y} r={7} fill={c} />
 
                   <text
-                    x={x(f.staticAcc)}
-                    y={Math.abs(x(f.plasticAcc) - x(f.staticAcc)) < 46 ? y + 20 : y - 15}
+                    x={x(f.wtaAcc)}
+                    y={Math.abs(x(f.plasticAcc) - x(f.wtaAcc)) < 46 ? y + 20 : y - 15}
                     fill={INK_2}
                     fontSize="11"
                     textAnchor="middle"
                     className="mono"
                   >
-                    {dec3(f.staticAcc)}
+                    {dec3(f.wtaAcc)}
                   </text>
                   <text
                     x={x(f.plasticAcc)}
@@ -543,7 +547,7 @@ export function EfficiencyBars() {
   return (
     <Figure
       title="Spikes spent per correct answer"
-      subtitle="On event-driven neuromorphic chips, energy is spent only when spikes occur. Fewer is better."
+      subtitle="On event-driven neuromorphic chips, energy is spent only when spikes occur. The spikes of the inhibitory pool are counted. Fewer is better."
       height={height}
       footer={
         <p className="footnote">

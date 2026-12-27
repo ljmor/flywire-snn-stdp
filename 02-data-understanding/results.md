@@ -200,7 +200,7 @@ To isolate the effect of the wiring we generated two control networks. They shar
 
 Values from the notebook, with seed 0 for the control wiring and seed 42 for Louvain. A seed fixes the random number generator, so the same networks and communities come out on every run.
 
-**Update, December 2026.** Three points from the 2027 revision.
+**Update, December 2026.** Three points from the December 2026 revision.
 
 - **One realization is representative.** Over the 80 realizations that the confirmatory analysis used, seeds 15 to 94, the configuration model has a modularity of 0.1305 ± 0.0021, a clustering of 0.1008 ± 0.0028 and a reciprocity of 0.0414 ± 0.0016, with 9.8 ± 0.9 communities. The Erdős–Rényi graph has 0.1531 ± 0.0033, 0.0259 ± 0.0003 and 0.0131 ± 0.0011. Seed 0 falls within one to three standard deviations of each mean ([`control_structure_stats.py`](../04-modeling/control_structure_stats.py), Section 13.6 of the [phase 05 results](../05-evaluation/results.md#136-corrections-to-the-published-measures-c1-to-c5)).
 - **The weights do not travel with the connections.** The controls draw every weight at random from the weights of its polarity, so the sentence above, that only the pattern of connections differs, is not exact. The revision added the connectome with its weights drawn that way and the configuration model with the real weights of each sending neuron. The weights do not explain the lead of the connectome with STDP, although the real weights lower the accuracy of the static networks and save spikes (Sections 13.3 and 13.6 of the phase 05 results).

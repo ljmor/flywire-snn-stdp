@@ -11,11 +11,11 @@ Usage:
     python 06-deployment/pipeline.py                  # stages 0 to 6, in order
     python 06-deployment/pipeline.py --stages 2 3     # only stages 2 and 3
     python 06-deployment/pipeline.py --quick          # skips the long phase-04 runs (test run)
-    python 06-deployment/pipeline.py --stages 7       # the experiments of the 2027 revision
+    python 06-deployment/pipeline.py --stages 7       # the experiments of the December 2026 revision
     python 06-deployment/pipeline.py --list           # lists the stages
 
 Stage 7 is left out unless it is asked for by name. It runs every experiment
-of the 2027 revision in the order of 05-evaluation/preregistration.md, and its
+of the December 2026 revision in the order of 05-evaluation/preregistration.md, and its
 runners refuse to start from a working tree with uncommitted changes in
 snnlib/ or the phase folders. Stages 3 to 5 rewrite tracked files in those
 folders, so run stage 7 on its own, on a clean checkout. The network runs and
@@ -118,7 +118,7 @@ def stage_4_experiments(args):
 
 
 def stage_5_evaluation(_):
-    """Phase 05: the published evaluation and the analysis of the 2027 revision."""
+    """Phase 05: the published evaluation and the analysis of the December 2026 revision."""
     run_notebook('01-comparative-evaluation.ipynb', ROOT / '05-evaluation')
     run_notebook('02-revision-analysis.ipynb', ROOT / '05-evaluation')
 
@@ -132,7 +132,7 @@ def stage_6_verify_outputs(_):
     run_script('check_backward_compat.py', d, ['--hashes'])
 
 
-# The 2027 revision, in the order of 05-evaluation/preregistration.md.
+# The December 2026 revision, in the order of 05-evaluation/preregistration.md.
 REVISION_CALIBRATION = [['--import-published'], ['--split-published'],
                         ['--experiment', 'e3_main'], ['--experiment', 'e3_rand'],
                         ['--experiment', 'e1'], ['--experiment', 'e4'], ['--experiment', 'e5']]
@@ -148,7 +148,8 @@ REVISION_RUNS = [['--exp', 'e3_main', '--seeds', '15-94'],
                  ['--select-best', 'e1_tuning'],
                  ['--exp', 'e1_best', '--seeds', '15-94'],
                  ['--exp', 'e4', '--seeds', '15-94'],
-                 ['--exp', 'e5', '--seeds', '15-94']]
+                 ['--exp', 'e5', '--seeds', '15-94'],
+                 ['--exp', 'e5_wta', '--seeds', '15-94']]   # second round of the review
 # The ceiling runner takes the gains of the arms with the published mapping, so
 # the one new gain of E4 is passed by hand.
 REVISION_CEILINGS = [['--task', 'interval4', '--seeds', '15-94'],
@@ -158,7 +159,7 @@ REVISION_CEILINGS = [['--task', 'interval4', '--seeds', '15-94'],
 
 
 def stage_7_revision(args):
-    """The 2027 revision: calibrations, stimulus check, runs, ceilings and corrections."""
+    """The December 2026 revision: calibrations, stimulus check, runs, ceilings and corrections."""
     w = ['--workers', str(args.workers)]
     for extra in REVISION_CALIBRATION:
         run_script('calibrate_revision.py', ROOT / '03-data-preparation', extra + w)
@@ -180,7 +181,7 @@ STAGES = [
     ('4', 'Phase 04 · experiments and modeling notebooks', stage_4_experiments),
     ('5', 'Phase 05 · comparative evaluation and revision analysis', stage_5_evaluation),
     ('6', 'Checks of the outputs, wirings, statistics and hashes', stage_6_verify_outputs),
-    ('7', '2027 revision · every experiment (only when asked for)', stage_7_revision),
+    ('7', 'December 2026 revision · every experiment (only when asked for)', stage_7_revision),
 ]
 DEFAULT_STAGES = ['0', '1', '2', '3', '4', '5', '6']
 

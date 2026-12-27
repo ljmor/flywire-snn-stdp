@@ -94,11 +94,11 @@ It is the most important methodological finding of the phase, and it was hidden.
 
 We replaced the task with the discrimination of the **inter-pulse interval** of the courtship song, the time between the clicks that a male produces with his wing. It is one of the main cues a female uses to recognize her species (Bennet-Clark & Ewing, 1969). Our network covers only the first stage of the song pathway. In the fly the selectivity for the interval appears further downstream (Baker et al., 2022; Zhou et al., 2015), so the interval is a proxy task imposed on this circuit.
 
-It had the property we needed. Two songs with the same carrier have the same spectrum (cosine 0.99996), so **the interval is not in the rate code of the input**. The input-only ceiling dropped to 0.226 with the five seeds of the time, and it was 0.223 over the sixty runs of the final design. The 2027 revision found that the strength of the pulses still changes with the class, and that the input read like the networks names 0.350 to 0.453 of the songs.
+It had the property we needed. Two songs with the same carrier have the same spectrum (cosine 0.99996), so **the interval is not in the rate code of the input**. The input-only ceiling dropped to 0.226 with the five seeds of the time, and it was 0.223 over the sixty runs of the final design. The December 2026 revision found that the strength of the pulses still changes with the class, and that the input read like the networks names 0.350 to 0.453 of the songs.
 
 A design decision came with the change. **The readout counts spikes in a window, with no temporal resolution.** A readout with temporal resolution would read the interval straight from the input and bring the ceiling back. By counting, the network has to turn temporal structure into differences in firing rate.
 
-This change turned a negative result that could not be interpreted into a positive and significant one. With tones, plasticity made the connectome slightly worse. With songs, on the same five seeds, it improved it by **+0.314** (p = 0.0047), and the connectome with plasticity beat the random network with plasticity by +0.452 (p = 0.0006). The central finding appeared at once. **Plasticity pays off on the biological topology** (+0.314), and much less on the controls (+0.120, not significant, on the degree-preserving control, and −0.016 on the random network). With fifteen seeds the published values are +0.309, +0.164 and −0.001, as [`results.md`](results.md) reports. Their direction is the same. On the 80 seeds of the 2027 revision they are +0.334, +0.226 and +0.023, so the gain of the configuration model is significant after all.
+This change turned a negative result that could not be interpreted into a positive and significant one. With tones, plasticity made the connectome slightly worse. With songs, on the same five seeds, it improved it by **+0.314** (p = 0.0047), and the connectome with plasticity beat the random network with plasticity by +0.452 (p = 0.0006). The central finding appeared at once. **Plasticity pays off on the biological topology** (+0.314), and much less on the controls (+0.120, not significant, on the degree-preserving control, and −0.016 on the random network). With fifteen seeds the published values are +0.309, +0.164 and −0.001, as [`results.md`](results.md) reports. Their direction is the same. On the 80 seeds of the December 2026 revision they are +0.334, +0.226 and +0.023, so the gain of the configuration model is significant after all.
 
 The ceiling check became a **permanent metric**. Every run now reports `input_accuracy` next to the accuracy of the network.
 
@@ -311,6 +311,16 @@ The same pass corrected this log and `results.md` where they still stated publis
 
 ---
 
+## The second round of the review: one more run (27 December 2026)
+
+The second round of the review asked for one new arm, the random graph with one sign per neuron with the WTA pool and without STDP. Its rules went into the preregistration first (section R2, commit a31e5d7, pushed before the run). The arm is `e5_wta` in [`revision_specs.py`](revision_specs.py). It runs at the gain of the STDP arm of Rd, 10.075 nA, like every other WTA-only arm, so it needed no calibration.
+
+Before the run we checked that the new entry worked with one throwaway job on seed 999, which belongs to no set of seeds and enters no analysis. Then `06-deployment/check_backward_compat.py` passed. The 80 runs, seeds 15 to 94, took 13.8 minutes on four workers, 0.88 hours of computing in all. Every line records commit a31e5d7 and a clean tree. The analysis is in Part 7 of the [revision notebook](../05-evaluation/02-revision-analysis.ipynb). STDP adds nothing to that graph beyond the pool, so the gain we had reported for it came from the pool.
+
+The texts of this phase, its scripts and the docstrings of `snnlib/` now call the revision by its month, December 2026, instead of 2027. No code changed. The [results](results.md) gained notes where the second round changed a reading, on the ceiling, on the pool and on the spike counts. The notes of the four notebooks give the stricter ceiling too.
+
+---
+
 ## Where the phase stands
 
 ```
@@ -326,7 +336,7 @@ The same pass corrected this log and `results.md` where they still stated publis
   plot_threshold_validation.py   figure of the threshold validation
   energy_frontier.py             energy-accuracy frontier of the SNN
   baseline_ann.py                energy-accuracy frontier of conventional networks
-  revision_specs.py              arms of the 2027 revision, written as data
+  revision_specs.py              arms of the December 2026 revision, written as data
   revision_runner.py             runs them in parallel and resumes if stopped
   input_ceiling_runner.py        input-only ceiling, read like the networks
   e3_stimulus_check.py           checks the songs of E3 before any network runs
@@ -335,7 +345,7 @@ The same pass corrected this log and `results.md` where they still stated publis
   results.md                     findings of the phase
   research-log.md                this document
   outputs/                       every result, in JSON
-  outputs/revision/              runs of the 2027 revision, one JSON line per run
+  outputs/revision/              runs of the December 2026 revision, one JSON line per run
 ```
 
 ---

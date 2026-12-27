@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks that the revision code leaves every published result untouched.
 
-The 2027 revision adds options to snnlib, such as new control wirings, new
+The December 2026 revision adds options to snnlib, such as new control wirings, new
 stimuli and extra metrics. Each new option has a default that keeps the old behavior. This
 script tests that promise in two ways.
 

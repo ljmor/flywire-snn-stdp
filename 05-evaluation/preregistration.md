@@ -1,4 +1,4 @@
-# Preregistration of the 2027 revision
+# Preregistration of the December 2026 revision
 
 We wrote this file before running any of the experiments it describes. Git keeps the date of every version, so the history shows which rules existed before which runs. If we change a rule after a run, the old text stays and a dated note goes under [Deviations](#deviations).
 

@@ -1,4 +1,4 @@
-"""Operating point of the arms added in the 2027 revision.
+"""Operating point of the arms added in the December 2026 revision.
 
 The rule is the one of calibrate.py. A bisection on the input gain w_input
 brings each arm to a mean rate of 10 Hz, within 5%, averaged over seeds 0 to 4.

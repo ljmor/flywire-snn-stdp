@@ -2,7 +2,7 @@
 
 Evaluation: the final comparison of the three wirings.
 
-This log follows the phase in chronological order. It records how the evaluation took shape, what we found when we checked it again and what we changed. The current results are in [`results.md`](results.md), and the code is in the notebooks [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), for the published evaluation, and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb), for the revision of 2027.
+This log follows the phase in chronological order. It records how the evaluation took shape, what we found when we checked it again and what we changed. The current results are in [`results.md`](results.md), and the code is in the notebooks [`01-comparative-evaluation.ipynb`](01-comparative-evaluation.ipynb), for the published evaluation, and [`02-revision-analysis.ipynb`](02-revision-analysis.ipynb), for the revision of December 2026.
 
 A few terms first. The project compares **spiking neural networks** (SNNs), networks whose neurons communicate with brief electrical events called **spikes**. One is wired like the auditory circuit of Johnston's organ (JO), the fly's ear, taken from the FlyWire **connectome** (Dorkenwald et al., 2024). The other two are random controls of the same size. An **Erdős–Rényi** graph keeps only the number of connections, and a **configuration model** also keeps how many connections enter and leave each neuron. Each wiring runs with fixed weights (static) and with **spike-timing-dependent plasticity** (STDP), a local learning rule, and each of these six combinations is an experimental **arm**. A **seed** fixes the random generators so that a run can be repeated. A linear **readout** names one of five songs from the spike counts of the network, so the **chance level** of the task is 0.200. Two arms are compared seed by seed with a **paired t-test**. Its **p-value** is the probability of a difference at least this large if there were none. The size of a difference is given by **Cohen's d**, the difference in units of standard deviation. The **input-only ceiling** is the accuracy of the same readout on the input layer alone, and the **operating point** is the common firing rate of 10 Hz at which every network starts. The **integration window** is how much of the response the readout counts, and the **difficulty gradient** compares the songs two at a time. **Selectivity** and **coverage** describe how concentrated the response is, and the mean weight change |Δw| and the **drift** say how much the weights moved and whether they settled.
 
@@ -288,18 +288,37 @@ Zenodo did not archive version 1.1.0. Its GitHub integration answered the releas
 
 ---
 
+## The second round of the review (27 December 2026)
+
+On 26 December 2026 Omar Ruiz-Vivanco sent a second round of his simulated review. He had read the revised manuscript, the summary we wrote for the directors and the corrected thesis, and he had analyzed the stored runs of version 1.1.1 again. He asked for four changes and several small ones. We checked every number he gave against the stored runs before doing anything, and all of them came out the same.
+
+We then wrote a new section of the [preregistration](preregistration.md#second-round-of-the-review) and pushed it, with the one new arm, before that arm ran. The section also says which of the analyses were not blind, because Omar or we had already computed them.
+
+What we found, all in Part 7 of the [revision notebook](02-revision-analysis.ipynb) and in Section 13.7 of [`results.md`](results.md):
+
+- **Seeds 15 to 44 had been run before.** The C version of the model that Omar wrote in the first round ran seeds 0 to 44 with the published songs, and its results reached us before the preregistration. So those seeds were not unseen, as we had written. On seeds 45 to 94 alone every confirmatory test keeps its sign, and every significant one stays significant. Two claims of equivalence, H3.2 and H5.4, need all 80 seeds, and the extra gain of the connectome from STDP (H1.4) is +0.054 there, just above the margin. A dated deviation in the preregistration records the overlap.
+- **STDP adds nothing to Rd beyond the WTA pool.** The new arm, Rd with the pool and without STDP, scores 0.606, and Rd with STDP + WTA 0.587. H5.4 is −0.018 and equivalent within ±0.05. So the +0.103 of H5.3 came from the pool, and STDP itself helps only the wirings that keep the degrees. Section 14 changed with it.
+- **A stricter ceiling.** The better of two readouts of the input layer alone. Four of the six published arms beat it, and neither Erdős–Rényi arm does.
+- **Smaller points.** Without learning the real weights hurt (−0.061 and −0.053). With the spikes of the WTA pool counted, the connectome still needs 26% fewer spikes per correct answer than the configuration model (7,443 against 10,066). That count is now the main one. The two static arms that fire unevenly do not change any contrast once their rates enter a regression. H1.5 shares its corrected p-value with H1.1 because of how Holm's method steps down.
+
+Besides Part 7 and Section 13.7 we rewrote Section 14, the limitations and two of the next steps, and added dated notes to Sections 1, 3, 13.2, 13.3, 13.5 and 13.6. A dated note in the published notebook says the same. One rounding was wrong in the table of Section 13.3. The configuration model with tied weights and the WTA pool alone scores 0.4675, which rounds up to 0.468, not 0.467. Omar also pointed out that we called the revision "the 2027 revision" although it was done in December 2026. Every text of the repository now calls it the December 2026 revision. The branch `revision-2027` keeps its name, and the preregistration kept its rules and only changed its title.
+
+Before the commit we read every number of this round against the stored runs, in the repository, the article, the thesis, the abstracts and the summary for the directors. A few places still gave the first-round ceiling alone, quoted the spikes without the pool in a current claim, or said 115 hours instead of 117. We fixed them in the results of phases 03 and 04, in the deployment guide and in the notes of the phase 04 notebooks. Short notes in Parts 2, 5 and 6 of the revision notebook now point to Part 7. Section 13 says that its spike counts before Section 13.7 leave out the pool.
+
+---
+
 ## Where the phase stands
 
 ```
 05-evaluation/
   01-comparative-evaluation.ipynb   every metric and the verdict
-  02-revision-analysis.ipynb        analysis of the 2027 revision, one part per experiment and one for the corrections
-  preregistration.md                rules of the 2027 revision, written before its runs
+  02-revision-analysis.ipynb        analysis of the December 2026 revision, one part per experiment, one for the corrections and one for the second round
+  preregistration.md                rules of the December 2026 revision, written before its runs
   results.md                        findings of the phase and next steps
   research-log.md                   this document
 ```
 
-Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the 2027 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended`, `05-revision-weights-2x2`, `05-revision-channel-mapping`, `05-revision-dale` and `05-revision-energy-exact`.
+Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-interaction`, `05-readout-convergence`, `05-spike-efficiency`, `05-latency-integration-window`, `05-difficulty-gradient`, `05-representation`, `05-weight-change-vs-accuracy` and, from the December 2026 revision, `05-revision-interval-only`, `05-revision-ceiling-by-window`, `05-revision-factorial-extended`, `05-revision-weights-2x2`, `05-revision-channel-mapping`, `05-revision-dale`, `05-revision-energy-exact` and, from the second round, `05-revision-stdp-over-wta` and `05-revision-ceiling-strict`.
 
 ---
 
@@ -309,7 +328,7 @@ Figures, in `docs/figures/`: `05-accuracy-by-topology`, `05-topology-plasticity-
 - **The advantage over the degree-preserving control is moderate.** It was +0.107 on the fifteen published seeds and is +0.081 on 80 new seeds, and it should always be reported with its interval.
 - **The readout is linear.** A non-linear decoder could change the order of the topologies, and not necessarily in the same way for all of them.
 - **What does the real wiring do with the published songs?** E1 places the lead in where the connections go, not in their weights, and E4 shows it with and without learning once the mapping is random. With songs that differ only in the interval the lead disappears (E3), and in the published songs the class is also carried by how much input arrives (E2). So the real wiring may be better at reading how much input arrives. No experiment has tested that directly.
-- **Why does the WTA pool help the connectome and hurt the configuration model?** Without STDP it moves them in opposite directions, by about 0.03 each. We have not looked into it.
+- **Why does the WTA pool help the connectome and hurt the configuration model?** Without STDP it moves them in opposite directions, by about 0.03 each. It also lifts the two random graphs, by 0.048 and 0.121. We have not looked into it.
 - **Is the readout short of training songs?** It fits one weight per neuron and class from 100 songs. On the input layer, a single sum of spikes beats the full readout of the 123 neurons. A readout with fewer features, or more training songs, might read the networks differently.
 
 ---

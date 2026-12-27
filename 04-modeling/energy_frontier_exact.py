@@ -1,4 +1,4 @@
-"""Accuracy-energy frontier with exact counts of synaptic events (2027 revision).
+"""Accuracy-energy frontier with exact counts of synaptic events (December 2026 revision).
 
 energy_frontier.py estimated the synaptic events of a spiking network from its
 spikes and the MEAN out-degree of the network. It counted the 500 ms window by

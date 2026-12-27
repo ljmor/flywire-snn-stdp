@@ -1,4 +1,4 @@
-"""Statistics of the 2027 revision, as fixed in 05-evaluation/preregistration.md.
+"""Statistics of the December 2026 revision, as fixed in 05-evaluation/preregistration.md.
 
 The unit of analysis is the seed. Two arms that share a seed receive the same
 songs and the same noise, so we always compare them seed by seed, through the

@@ -31,7 +31,7 @@ def mean_rate(C, topology, stdp, wta, w_input, seed, n_stimuli=5,
               split=False):
     """Mean firing rate of the network for a short sequence of songs.
 
-    The options added in 2027 keep the published behavior by default.
+    The options added in the revision keep the published behavior by default.
     `stimulus` chooses the songs (see evaluation.Stimuli), `map_mode` the
     channel mapping (with 'random', the mapping seed is the run seed, as in
     run_experiments.py). With `split=True` the function returns a dict with
@@ -63,7 +63,7 @@ def tune_w_input(C, topology, stdp, wta, target_hz, seeds=(0, 1, 2),
     stable. Each step averages several seeds, so the calibration does not
     depend on one particular realization.
 
-    Added in 2027, all off by default. `stimulus`, `window_ms` and `map_mode`
+    Added in the December 2026 revision, all off by default. `stimulus`, `window_ms` and `map_mode`
     go to mean_rate(). If the target is out of reach at `hi` and `retry_hi` is
     given, the search starts again with that upper bound.
     """

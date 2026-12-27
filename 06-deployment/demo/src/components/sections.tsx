@@ -789,14 +789,15 @@ export function FindingSection() {
         <blockquote className="quote">
           <p>
             Each feature of the real wiring{' '}
-            <span className="accent">makes the same local rule learn
-            better</span>, with fewer spikes.
+            <span className="accent">makes the same learning network more
+            accurate</span>, with fewer spikes.
           </p>
           <footer>
             One sign per neuron, the number of connections of each neuron and
             the real pattern of connections each add accuracy to a network of
-            the same size that learns with STDP. A plain random wiring gets
-            nothing from the rule.
+            the same size that learns with STDP and an inhibitory pool. The rule
+            itself needs the number of connections of each neuron. On the two
+            random wirings it adds nothing beyond the pool.
           </footer>
         </blockquote>
       </FadeIn>
